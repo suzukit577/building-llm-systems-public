@@ -63,7 +63,7 @@ SQLiteへはProviderが確定した完了・不完全の`ExperimentRun`を保存
 - `frontend/src`: ルート、APIクライアント、ページ構成
 - `components`: 再利用する章表示と実験UI
 
-行数だけを理由に分割しない。異なるdomain concept、外部integration、persistence、state lifecycle、security boundary、test boundaryが混在する場合だけ再構成する。現在の章別固定ケースは`domain/labs/foundations.py`と`controls.py`に分け、共通集計を`common.py`、解決を`catalog.py`が所有する。
+行数だけを理由にファイルを分割しない。異なる業務概念、外部サービスとの連携、永続化、状態の管理期間、セキュリティ上の境界、テストの対象範囲が混在する場合に限って構成を見直す。章ごとの固定ケースは`domain/labs/foundations.py`と`controls.py`に分け、共通の集計処理は`common.py`に、章に対応する実験の検索と比較は`catalog.py`にまとめている。
 
 ## 検証
 
@@ -115,4 +115,4 @@ uv run --cache-dir .uv-cache pip-audit
 
 ## 2026-11-22 のデータ処理整備
 
-[実践手順](DATA_ENGINEERING_PRACTICE.md)と既存 transaction テストを更新した。検証結果は [品質記録](../QUALITY.md)に記載した。実 API・実データ復旧・本人の理解確認は未実施。独立レビューと commit・push は今回行っていない。
+[実践手順](DATA_ENGINEERING_PRACTICE.md)と既存のトランザクションのテストを更新した。結果は[品質記録](../QUALITY.md)に記載した。この作業では実際のAPIを使った検証、実データでの復旧、手順を本人が理解できたかの確認、独立レビュー、コミットとプッシュは行っていない。

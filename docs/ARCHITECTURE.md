@@ -18,7 +18,7 @@ Browser
 
 ## 責任の分け方
 
-| 層 | 所有する責任 |
+| 層 | 担当する処理 |
 | --- | --- |
 | React | 入力、実験条件、結果、実行経路の表示 |
 | FastAPI | HTTP契約、入力検証、依存関係の解決、エラー変換 |
@@ -26,7 +26,7 @@ Browser
 | Services | OpenAI呼び出しと複数回実行の順序 |
 | Infrastructure | SQLite接続、スキーマ、実行記録の追記と読出し |
 
-モデルは文章や操作案を生成する。アプリケーションは検証、認可、承認、実行、状態、予算、保存を所有する。
+モデルは文章や操作案を生成する。アプリケーションは出力を検証し、認可と承認を経て操作を実行する。状態、予算、データの保存もアプリケーション側で管理する。
 
 ## REST APIの境界
 
@@ -66,7 +66,7 @@ UIとPythonの境界には`/api/v1`のREST APIを使う。Pydantic契約からOp
 
 ## モデル実行
 
-OpenAI Python SDKを直接利用する。`openai_runner.py`が一回の呼び出しを`ExperimentRun`へ変換し、`run_workflow.py`が1〜5回の逐次実行と保存順序を所有する。
+OpenAI Python SDKを直接使う。`openai_runner.py`は1回の呼び出し結果を`ExperimentRun`に変換する。`run_workflow.py`は1〜5回の呼び出しを順に実行し、結果を保存する順序を決める。
 
 - APIキーはサーバーだけが読む
 - `Host`は`127.0.0.1`と`localhost`だけを受け入れる
