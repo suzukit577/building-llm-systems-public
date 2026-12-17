@@ -1,5 +1,5 @@
 import { AlertCircle, CheckCircle2, Clock3, LoaderCircle, Play, RotateCcw, Sigma, XCircle } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { RunExecutionTrace } from "@/components/experiments/run-execution-trace";
 import { api } from "@/frontend/src/api/client";
@@ -27,6 +27,7 @@ export function ExperimentRunner({
   allowedModels,
   runPolicy,
 }: ExperimentRunnerProps) {
+  const noticeId = useId();
   const [model, setModel] = useState(allowedModels[0]);
   const [instruction, setInstruction] = useState(defaultInstruction);
   const [input, setInput] = useState(defaultInput);
@@ -158,6 +159,10 @@ export function ExperimentRunner({
             value={input}
           />
         </label>
+        <p className="inline-alert" id={noticeId}>
+          入力と開発者指示をOpenAI APIへ送信します。実行回数は{repetitions}
+          回で、API利用料が発生します。入力と応答はこのPCのSQLiteに保存します。個人情報や機密情報を含まない架空の例だけを使ってください。
+        </p>
         <div className="runner-actions">
           <button className="icon-action" onClick={resetInputs} title="入力を初期値へ戻す" type="button">
             <RotateCcw aria-hidden="true" size={17} />
@@ -166,6 +171,7 @@ export function ExperimentRunner({
           <button
             className="primary-action"
             disabled={!apiAvailable || running || !instruction.trim() || !input.trim()}
+            aria-describedby={noticeId}
             onClick={runExperiment}
             type="button"
           >

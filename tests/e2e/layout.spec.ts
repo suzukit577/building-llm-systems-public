@@ -61,7 +61,10 @@ test("chapter keeps the main explanation short and reveals detail on demand", as
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(1);
-  await expect(page.getByRole("button", { name: "3回実行" })).toBeVisible();
+  const run = page.getByRole("button", { name: "3回実行" });
+  await expect(run).toBeVisible();
+  await expect(run).toHaveAccessibleDescription(/OpenAI API.*3回.*利用料.*SQLite.*個人情報や機密情報/);
+  await expect(workbench.getByRole("button", { name: "固定ケースで比較" })).not.toHaveAccessibleDescription(/利用料/);
 });
 
 test("chapter explanation survives independent experiment API failures", async ({ page }) => {
