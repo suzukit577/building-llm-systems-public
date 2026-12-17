@@ -1,0 +1,12 @@
+title = "Building LLM Systems secret scanning"
+
+[extend]
+useDefault = true
+
+# 公開書誌キーだけを対象にし、同じfile内の未知のtoken候補は検出対象へ残す
+[allowlist]
+description = "Public bibliography key mistaken for a generic API key"
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^holtzman2020neural$''']
+paths = ['''(^|/)src/building_llm_systems/content/chapters\.json$''']

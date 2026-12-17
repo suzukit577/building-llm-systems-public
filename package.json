@@ -1,0 +1,50 @@
+{
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "katex": "0.19.0",
+    "lucide-react": "1.57.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-router-dom": "7.18.8"
+  },
+  "private": true,
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@playwright/test": "1.64.1",
+    "vitest": "5.0.3",
+    "@vitejs/plugin-react": "6.1.2",
+    "@types/react-dom": "19.3.0",
+    "@types/node": "26.6.5",
+    "vite": "8.3.8",
+    "@vitest/coverage-v8": "5.0.3",
+    "@biomejs/biome": "2.5.15",
+    "typescript": "6.0.3",
+    "concurrently": "10.0.6"
+  },
+  "name": "building-llm-systems",
+  "scripts": {
+    "dev": "concurrently --kill-others --names api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "uv run --cache-dir .uv-cache uvicorn building_llm_systems.main:app --reload --host 127.0.0.1 --port 8000",
+    "dev:web": "vite --config vite.config.ts --host 127.0.0.1 --port 3000",
+    "build": "vite build --config vite.config.ts",
+    "start": "uv run --cache-dir .uv-cache uvicorn building_llm_systems.main:app --host 127.0.0.1 --port 3000",
+    "lint": "biome check frontend components tests vite.config.ts playwright.config.ts vitest.config.ts",
+    "lint:python": "uv run --cache-dir .uv-cache ruff check src scripts tests/python && uv run --cache-dir .uv-cache ruff format --check src scripts tests/python",
+    "format": "biome check --write frontend components tests vite.config.ts playwright.config.ts vitest.config.ts && uv run --cache-dir .uv-cache ruff format src scripts tests/python",
+    "typecheck": "tsc --noEmit && uv run --cache-dir .uv-cache mypy src scripts tests/python",
+    "test": "vitest run && uv run --cache-dir .uv-cache pytest",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:serve": "npm run build && npm run start",
+    "audit:web": "npm audit --audit-level=low",
+    "audit:python": "uv run --cache-dir .uv-cache python scripts/audit_python_dependencies.py",
+    "audit": "npm run audit:web && npm run audit:python",
+    "check": "npm run lint && npm run lint:python && npm run typecheck && npm test && npm run build"
+  },
+  "description": "A technical study and executable reference implementation for observable, evaluable, and controllable LLM systems.",
+  "version": "0.2.0"
+}

@@ -1,0 +1,17 @@
+{
+  "editor.wordWrap": "on",
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+  "python.analysis.typeCheckingMode": "basic",
+  "[python]": {
+    // Ruffはproject lock内のCLIをtaskから実行し、extension publisher要件を維持する。
+    "editor.formatOnSave": false,
+    "editor.codeActionsOnSave": {}
+  },
+  "workbench.editorAssociations": {
+    "*.copilotmd": "vscode.markdown.preview.editor",
+    "*.parquet": "duckdb.dataFileViewer",
+    "*.csv": "duckdb.dataFileViewer",
+    "*.tsv": "duckdb.dataFileViewer",
+    "*.xlsx": "duckdb.dataFileViewer"
+  }
+}

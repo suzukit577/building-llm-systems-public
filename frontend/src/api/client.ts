@@ -1,0 +1,66 @@
+import type {
+  ExperimentRequest,
+  ExperimentResource,
+  ExperimentResponse,
+  LabComparison,
+  LabSpecification,
+  ResponseFormat,
+  RunsPayload,
+  RuntimeConfig,
+} from "@/frontend/src/types";
+
+const API_ROOT = "/api/v1";
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_ROOT}${path}`, init);
+  if (!response.ok) {
+    // Providerの内部情報を推測せず、serverが公開した安全なdetailだけを表示する
+    const payload = (await response.json().catch(() => null)) as { detail?: string } | null;
+    throw new ApiError(payload?.detail ?? "リクエストに失敗しました", response.status);
+  }
+  return (await response.json()) as T;
+}
+
+function jsonRequest(body: unknown, method = "POST", signal?: AbortSignal): RequestInit {
+  return {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  };
+}
+
+export const api = {
+  runtime: () => request<RuntimeConfig>("/runtime-config"),
+  runs: {
+    list: (chapter?: string) =>
+      request<RunsPayload>(`/runs${chapter ? `?chapter=${encodeURIComponent(chapter)}` : ""}`),
+    create: (body: {
+      chapterSlug: string;
+      model: string;
+      developerInstruction: string;
+      input: string;
+      repetitions: number;
+      responseFormat: ResponseFormat;
+    }) => request<RunsPayload>("/runs", jsonRequest(body)),
+  },
+  experiment: <Resource extends ExperimentResource>(
+    resource: Resource,
+    body: ExperimentRequest<Resource>,
+    signal?: AbortSignal,
+  ) => request<ExperimentResponse<Resource>>(`/experiments/${resource}`, jsonRequest(body, "POST", signal)),
+  labs: {
+    specification: (chapterSlug: string) => request<LabSpecification>(`/labs/${encodeURIComponent(chapterSlug)}`),
+    compare: (chapterSlug: string, candidateId: string) =>
+      request<LabComparison>(`/labs/${encodeURIComponent(chapterSlug)}/comparisons`, jsonRequest({ candidateId })),
+  },
+};

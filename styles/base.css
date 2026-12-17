@@ -1,0 +1,257 @@
+:root {
+  --ink: #18242c;
+  --muted: #61717c;
+  --paper: #ffffff;
+  --canvas: #f3f6f7;
+  --line: #d8e0e4;
+  --teal: #126c72;
+  --teal-dark: #0d5257;
+  --blue: #2f62a0;
+  --coral: #bd4f3f;
+  --green: #2f7457;
+  --yellow: #d49b29;
+  --dark: #15242a;
+  --radius: 6px;
+  --shadow: 0 10px 28px rgb(24 36 44 / 8%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 17px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 92px;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: Inter, "Noto Sans JP", "Yu Gothic", sans-serif;
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+.content-width {
+  margin-inline: auto;
+  max-width: 1180px;
+  padding-inline: 28px;
+  width: 100%;
+}
+
+.app-header {
+  background: rgb(255 255 255 / 96%);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.header-inner {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-inline: auto;
+  max-width: 1240px;
+  min-height: 68px;
+  padding: 10px 28px;
+}
+
+.brand {
+  align-items: center;
+  display: inline-flex;
+  gap: 11px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  align-items: center;
+  background: var(--teal);
+  border-radius: 5px;
+  color: white;
+  display: inline-flex;
+  height: 38px;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 38px;
+}
+
+.brand strong,
+.brand small {
+  display: block;
+  letter-spacing: 0;
+}
+
+.brand strong {
+  font-size: 0.9375rem;
+}
+
+.brand small {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  margin-top: 2px;
+}
+
+.app-header nav {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
+
+.app-header nav a {
+  align-items: center;
+  border-radius: 5px;
+  color: #455660;
+  display: inline-flex;
+  font-size: 0.875rem;
+  font-weight: 650;
+  gap: 7px;
+  padding: 9px 11px;
+  text-decoration: none;
+}
+
+.app-header nav a:hover {
+  background: #e9f0f2;
+  color: var(--ink);
+}
+
+.app-header nav a.active {
+  background: #dce9eb;
+  color: var(--teal-dark);
+}
+
+.eyebrow {
+  color: var(--teal);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.eyebrow.light {
+  color: #8fd0cd;
+}
+
+.primary-action,
+.secondary-action,
+.icon-action {
+  align-items: center;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 750;
+  gap: 8px;
+  justify-content: center;
+  min-height: 40px;
+  text-decoration: none;
+}
+
+.primary-action {
+  background: var(--teal);
+  border: 1px solid var(--teal);
+  color: white;
+  padding: 9px 15px;
+}
+
+.primary-action:hover {
+  background: var(--teal-dark);
+}
+
+.secondary-action {
+  background: var(--paper);
+  border: 1px solid #b9c7cd;
+  color: var(--ink);
+  padding: 8px 13px;
+}
+
+.icon-action {
+  background: var(--paper);
+  border: 1px solid #b9c7cd;
+  color: var(--ink);
+  padding: 8px;
+  width: 40px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.sr-only {
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .content-width,
+  .header-inner {
+    padding-inline: 18px;
+  }
+
+  .brand small {
+    display: none;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-header nav a {
+    font-size: 0;
+    height: 40px;
+    width: 40px;
+  }
+
+  .app-header nav a svg {
+    height: 19px;
+    width: 19px;
+  }
+}
+
+@media (max-width: 420px) {
+  .header-inner {
+    padding-inline: 14px;
+  }
+
+  /* 狭い画面では記号をブランド導線として残し、ナビゲーションとの衝突を避ける。 */
+  .brand strong {
+    display: none;
+  }
+}

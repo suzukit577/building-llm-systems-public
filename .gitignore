@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.uv-cache/
+
+# Node / Vite
+node_modules/
+coverage/
+dist/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# dotenv
+.env
+.env.*
+!.env.example
+.secrets/
+
+# Logs / temp
+*.log
+tmp/
+temp/
+
+# Local runtime data
+**/data/*.db
+**/data/*.db-*
+!**/data/.gitkeep
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+.idea/
+
+# Coding Agents
+.claude/*
+!.claude/rules/
+!.claude/rules/**
+!.claude/settings.json
+CLAUDE.local.md
+.agent-handoff.md
+/.ai/reviews/
+/.codex/config.toml
