@@ -1,5 +1,9 @@
 # Building LLM Systems
 
+When a language model proposes an action, what should the application check before it acts?
+This eight-chapter guide in Japanese pairs each design question with a Python experiment, from checking evidence to enforcing tool permissions and stopping an agent loop.
+[Browse the chapters](#章構成) or [run the experiments locally](#クイックスタート) with fictional data and no API key. Live OpenAI calls are optional.
+
 本リポジトリは、LLMを組み込んだシステムでモデルに任せてはいけない責任を見つけ、それを検証、権限、状態、評価、停止条件として実装する方法を、技術ガイドと設計実験で確かめるプロジェクトです。
 
 ![Building LLM Systemsのホーム画面](docs/assets/building-llm-systems-overview.jpg)
