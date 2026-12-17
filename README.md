@@ -1,86 +1,16 @@
 # Building LLM Systems
 
-A language model can suggest a tool call. How does the application decide whether to run it?
+[日本語](docs/ja/README.md) · [Run the examples](#quick-start) · [Chapters](#eight-design-questions) · [Documentation in Japanese](docs/README.md)
 
-This Japanese guide pairs eight design questions with Python experiments. You can check which claims a source supports, test tool permissions, and see what stops an agent loop.
+A language model suggests a tool call. Who has permission to run it? What should the application check first, and what should it record if the call fails?
 
-[Browse the chapters](#章構成) or [run the experiments locally](#クイックスタート). The examples use fictional data and work without an API key. You can also run them against the OpenAI API for a fee.
+This Japanese-language handbook pairs eight design questions with Python experiments. The chapters, controls and examples are in Japanese. You can read the guide, step through a decision and compare two rules on the same fictional inputs without an API key.
 
-モデルがツールの実行を提案したとき、誰の権限で、どこまで許可するのか。こうした判断をアプリケーション側でどう実装するか、全8章の解説とPythonの実験で確かめます。
+![The Japanese handbook and its interactive experiments](docs/assets/building-llm-systems-overview.jpg)
 
-![Building LLM Systemsのホーム画面](docs/assets/building-llm-systems-overview.jpg)
+## Quick start
 
-## 何を確かめるか
-
-モデルの出力を受け取ってからアプリケーションが次の処理に進むまでに、何を記録し、何を検査し、どこで処理を止めるかを調べます。
-
-| 観点 | 確認すること |
-| --- | --- |
-| 観測 | 入力、出力、根拠、使用量、待ち時間、失敗の原因を分けて記録できるか |
-| 評価 | 同じ入力例と判定基準を使い、形式の正しさ、課題の達成度、重大な失敗の有無を個別に評価できるか |
-| 制御 | アプリケーション側で権限、予算、停止条件、保存、再試行を管理しているか |
-
-実験ごとに、どの条件を固定し、何が分かり、何がまだ分からないかをコードとともに示します。特定の方法がどの場面でも正しいとは限りません。
-
-## 読む・動かす・実装を追う
-
-各章では、一つの設計上の問題を次の手順で調べます。
-
-1. 解説を読み、失敗の原因と、アプリケーション側で判断すべきことを確認します。
-2. Pythonの実験で、入力例を一つ選んで判定の過程を追い、固定ケースで設計の違いを比較します。APIキーは不要です。
-3. 実モデルを試す場合は、同じ入力をOpenAI APIへ1〜5回送ります。まとめて実行した結果から、応答の状態、出力、使用量、待ち時間を比較します。
-4. 判定処理を実装したファイルと、その動作を確かめるテストを読みます。
-
-OpenAI APIを使わない場合も、章本文、制御シミュレーター、固定ケース比較を利用できます。すべての例は架空データです。
-
-## 章構成
-
-| 章 | 設計問題 | 中心となる問い |
-| --- | --- | --- |
-| 1 | 確率・サンプリング・不確実性 | 同じ入力から異なる出力が得られるシステムをどうテストするか |
-| 2 | 契約と評価 | 形式が正しい出力をいつ受け入れられるか |
-| 3 | コンテキスト・記憶・状態 | 会話の履歴をどこに保存し、誰が次の入力を組み立てるか |
-| 4 | 検索と証拠 | 検索した文書はどの主張をどこまで支持するか |
-| 5 | ツールと副作用 | 誰の権限でモデルの提案を外部操作へ変えるか |
-| 6 | エージェントループと制御 | どの予算と停止条件で反復を許容するか |
-| 7 | 協調と引き継ぎ | 分業は独立した情報を増やし、失敗を減らすか |
-| 8 | 本番運用と人間の判断 | 誰がどの証拠でリリースと停止に責任を負うか |
-
-`/handbook`から各章の解説と実験を開けます。章ごとに独立しているので、いま取り組んでいる課題に近い章から読めます。
-
-[章構成と説明順](docs/CURRICULUM.md#通読時の説明順)では、出力の受け入れから状態・根拠、操作・反復、分業・運用判断へ進む流れを示します。今後の点検順と完了条件は[プロジェクト引き継ぎ](docs/maintainers/PROJECT_HANDOFF.md#次の作業と完了条件)に記録します。
-
-## アーキテクチャ
-
-```text
-React + TypeScript
-  -> /api/v1 REST + OpenAPI
-      -> FastAPI + Pydantic
-          -> Pythonの判断規則と固定ケース比較
-          -> OpenAI Responses API（任意）
-          -> SQLiteの実行記録
-```
-
-ブラウザーは表示と操作を担当します。Python側で入力を検証し、判断規則、使用できるモデル、出力の上限、再試行、保存を管理します。モデルの出力をそのまま事実や認可済みの操作とみなしたり、永続状態として採用したりはしません。
-
-詳細は[アーキテクチャ](docs/ARCHITECTURE.md)と[設計判断](docs/ENGINEERING_DECISIONS.md)を参照してください。
-
-### 技術スタック
-
-| 層 | 技術 |
-| --- | --- |
-| 実行環境 | Python 3.13、FastAPI、Uvicorn、Pydantic 2 |
-| モデルAPI | OpenAI Python SDK、Responses API |
-| 永続化 | Python標準`sqlite3`、WAL、追記型の実行記録 |
-| Web UI | React 19、TypeScript 6、Vite 8、React Router 7、KaTeX |
-| 品質管理 | uv、Ruff、mypy、pytest、Biome、Vitest、Playwright、pip-audit、npm audit、Gitleaks |
-| 開発・実行 | uv、npm、Vite開発サーバー、FastAPI単一プロセス配信 |
-
-## クイックスタート
-
-Python 3.13、[uv](https://docs.astral.sh/uv/)、Node.js 24以上を使用します。
-
-### 初回のみ
+Install Python 3.13, [uv](https://docs.astral.sh/uv/), Node.js 24 or later and npm. From the repository root, run the setup commands once. Copy the example configuration only if you do not already have a local `.env` file.
 
 ```bash
 cp .env.example .env
@@ -88,36 +18,53 @@ uv sync --locked --cache-dir .uv-cache
 npm ci
 ```
 
-OpenAI APIを使わない場合は、`.env`の`OPENAI_API_KEY`を空のままにします。
+Leave `OPENAI_API_KEY` empty for the built-in experiments. Start the development servers with `npm run dev`, then open the [handbook](http://127.0.0.1:3000/handbook), the [home page](http://127.0.0.1:3000) or the [API documentation](http://127.0.0.1:8000/api/docs).
 
-### 起動するたびに
+### Compare two checks without a model call
 
-```bash
-npm run dev
-```
+1. Open [Chapter 2, Contracts and evaluation](http://127.0.0.1:3000/chapters/contracts-evaluation).
+2. Under **比較する候補案** (candidate), choose **証拠まで検査** (check the evidence).
+3. Select **固定ケースで比較** (compare fixed cases). Inspect the baseline and candidate decisions on six inputs. Which answers pass the format check even though their claims lack supporting evidence?
 
-- Web UI: `http://127.0.0.1:3000`
-- 技術ガイド: `http://127.0.0.1:3000/handbook`
-- REST API文書: `http://127.0.0.1:8000/api/docs`
+The decisions come from fixed rules. They describe what happens on those six cases only. Each chapter links to the implementation and its tests.
 
-### APIキーなしで試す実験
+### Optional paid runs
 
-[契約と評価](http://127.0.0.1:3000/chapters/contracts-evaluation)を開き、「比較する候補案」で「証拠まで検査」を選んで「固定ケースで比較」を押します。6件の入力について、基準案と候補案の判定を見比べられます。ここで使うのはあらかじめ用意した入力と判定規則です。
+For live model calls, supply a project key in the local `.env` file or the server environment. The environment takes precedence. Never put a key in `.env.example`. Choose a model, inspect the fictional input and developer instructions, then select one to five repetitions. Each request sends those materials to the OpenAI API and incurs charges. Compare status, output, usage and latency across runs.
 
-実モデルを実行すると、入力と開発者指示をOpenAI APIへ送信し、利用料が発生します。入力と応答はこのPCのSQLiteに保存します。個人情報や機密情報を含まない架空の例だけを使ってください。[送信内容と保存先](docs/GETTING_STARTED.md#ローカルデータ)も確認できます。
+The server stores inputs and responses in `data/app.db` on your computer. Use fictional inputs without personal or confidential information. See [local data handling](docs/GETTING_STARTED.md#ローカルデータ) and [security](docs/SECURITY.md).
 
-## 品質と制約
+To serve the built UI and API from one local process, run `npm run build` followed by `npm run start`. The [API documentation](http://127.0.0.1:3000/api/docs) then shares port 3000 with the UI.
 
-`npm run check`はPythonとTypeScriptのリント、型検査、単体テスト、文書方針、Viteビルドを実行します。`npm run test:e2e`はデスクトップとモバイルの実画面を検証し、`npm run audit`は固定した依存関係を既知脆弱性情報と照合します。CIではGitleaksが追跡対象とGit履歴も走査します。
+## Eight design questions
 
-固定ケースで比較できるのは、用意した架空の入力に判断規則を適用した結果です。未登録の入力や実際の業務データ全体に対する性能、モデル更新後の挙動は保証しません。[品質と検証](docs/QUALITY.md)に検証結果を、[セキュリティ](docs/SECURITY.md)にデータの送信先と保存範囲を記載しています。
+| Chapter | Topic | Question |
+| --- | --- | --- |
+| 1 | Sampling and uncertainty | How do you test a system whose answers vary on identical inputs? |
+| 2 | Contracts and evaluation | When is a well-formed response acceptable? |
+| 3 | Context, memory and state | Who stores the history and constructs the next input? |
+| 4 | Retrieval and evidence | Which claims does a passage support? |
+| 5 | Tools and side effects | Whose authority permits an external action? |
+| 6 | Agent loops | What budget and stopping rules govern another iteration? |
+| 7 | Collaboration and handoffs | Does dividing the work add independent evidence or reduce errors? |
+| 8 | Operations and human judgment | Who can release or stop the system, and what evidence do they need? |
 
-## ドキュメント
+Start with any chapter or follow the [suggested sequence](docs/CURRICULUM.md#通読時の説明順). Each experiment identifies the conditions held fixed, the observations and the limits of the comparison. The [maintenance notes](docs/maintainers/PROJECT_HANDOFF.md#次の作業と完了条件) describe planned evaluations.
 
-[ドキュメント索引](docs/README.md)から、セットアップ、章構成、アーキテクチャ、設計判断、セキュリティ、品質、依存関係の記録へ移動できます。
+## How the application handles a request
 
-## データとライセンス
+React and TypeScript render the guide and collect choices. The browser calls the FastAPI server through `/api/v1`. Python and Pydantic validate requests, enforce permissions, limit model selection and output, and control retries. A model response by itself cannot authorize a tool call or establish a fact. The server records runs in SQLite using write-ahead logging.
 
-章の例と比較用の固定ケースには、教材用に作成した架空の入力を使います。固定ケースの実行に外部データの取得は不要です。実モデルに送る入力と応答は[ローカルデータ](docs/GETTING_STARTED.md#ローカルデータ)として扱い、配布物には含めません。
+The UI uses Vite, React Router and KaTeX. The backend runs under Uvicorn and uses the OpenAI Python SDK for optional Responses API calls. See the [architecture](docs/ARCHITECTURE.md) and [design decisions](docs/ENGINEERING_DECISIONS.md).
 
-本リポジトリの独自成果物は[MIT License](LICENSE)で提供します。第三者の商標、引用、[依存ライブラリ](docs/compliance/DEPENDENCIES.md)には、それぞれの権利者が定める条件が適用されます。
+## Verification
+
+- `npm run check` runs Python and TypeScript linting, type checks, unit tests, documentation checks and the Vite build.
+- `npm run test:e2e` exercises the desktop and mobile layouts in Playwright.
+- `npm run audit` checks locked dependencies for known vulnerabilities. CI also scans tracked files and Git history with Gitleaks.
+
+The fixed cases cannot establish performance on unfamiliar inputs, real operational data or future model versions. The [quality report](docs/QUALITY.md) describes the checks and their limits.
+
+## Data and license
+
+All teaching examples and fixed inputs are fictional. No external dataset is required. Local model inputs and responses are excluded from the distribution. The [MIT License](LICENSE) covers original work. Third-party trademarks, quotations and [dependencies](docs/compliance/DEPENDENCIES.md) remain subject to their respective terms.

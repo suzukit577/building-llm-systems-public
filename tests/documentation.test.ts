@@ -32,7 +32,10 @@ describe("documentation architecture", () => {
       // 本文中のfilenameだけではnavigationにならないため、indexの有用性を保つ明示linkを要求する
       expect(index, `${file} is missing from docs/README.md`).toContain(`(${relativePath})`);
     }
-    expect(readFileSync("README.md", "utf8")).toContain("(docs/README.md)");
+    const overview = readFileSync("README.md", "utf8");
+    expect(overview).toContain("(docs/README.md)");
+    expect(overview).toContain("(docs/ja/README.md)");
+    expect(readFileSync("docs/ja/README.md", "utf8")).toContain("(../../README.md)");
   });
 
   it("keeps relative Markdown links valid", () => {
@@ -67,12 +70,17 @@ describe("documentation architecture", () => {
     }
   });
 
-  it("keeps reader-facing headings Japanese-first", () => {
+  it("uses English for the entry page and Japanese for the handbook and detailed guides", () => {
     for (const file of currentDocuments) {
       const headings = [...readFileSync(file, "utf8").matchAll(/^#{1,4} (.+)$/gm)].map((match) => match[1]);
       for (const heading of headings) {
-        // プロジェクト名は固有名詞として維持し、それ以外は索引だけでも日本語で辿れる状態を要求する
-        if (file === "README.md" && heading === "Building LLM Systems") continue;
+        // 英語の入口と日本語の教材を分け、日本語版でも固有のプロジェクト名を保つ
+        if (file === "README.md") {
+          expect(heading).toMatch(/[a-z]/i);
+          expect(heading).not.toMatch(/[ぁ-んァ-ヶ一-龠々]/u);
+          continue;
+        }
+        if (file === "docs/ja/README.md" && heading === "Building LLM Systems") continue;
         expect(heading, `${file} has an English-only heading: ${heading}`).toMatch(/[ぁ-んァ-ヶ一-龠々]/u);
       }
     }
