@@ -48,7 +48,7 @@ def test_runtime_config_exposes_controls_without_secret(client: TestClient) -> N
     assert response.status_code == 200
     assert response.json() == {
         "apiAvailable": False,
-        "allowedModels": ["gpt-6-luna", "gpt-6.1-sol", "qwen2.5:3b", "qwen2.5:7b"],
+        "allowedModels": ["gpt-6-luna", "gpt-6.1-sol", "qwen2.5:3b", "qwen2.5:7b", "gemma3:4b", "llama3.1:8b"],
         "runPolicy": {
             "maxDeveloperInstructionChars": 4000,
             "maxInputChars": 8000,
@@ -57,7 +57,7 @@ def test_runtime_config_exposes_controls_without_secret(client: TestClient) -> N
             "timeoutSeconds": 30.0,
             "maxRetries": 0,
             "providerStore": False,
-            "localModels": ["qwen2.5:3b", "qwen2.5:7b"],
+            "localModels": ["qwen2.5:3b", "qwen2.5:7b", "gemma3:4b", "llama3.1:8b"],
             "localTimeoutSeconds": 120,
             "localPersistedFields": [
                 "id",

@@ -2,13 +2,13 @@
 
 [日本語](docs/ja/README.md) · [Run the examples](#quick-start) · [Chapters](#eight-design-questions) · [Documentation](docs/README.md)
 
-A rail ticket costs ¥9,000. The travel policy allows up to ¥9,000. The 7B model finds the right policy, quotes the right limit and still says to hold the claim. Where did the decision go wrong?
+A rail ticket costs ¥9,000. The travel policy allows up to ¥9,000. Qwen 2.5 7B finds the right policy, quotes the right limit and still says to hold the claim. Where did the decision go wrong?
 
 The eight chapters follow a decision from the first model response to a human review. Use fixed examples without a model, run a local model through Ollama, or compare calls to the OpenAI API. The handbook and controls are in English. The [Japanese edition](docs/ja/CHAPTERS.md) includes all eight chapters.
 
 ![A rail claim with retrieved policies, one call, four roles and human approval](docs/assets/expense-experiment.png)
 
-The 3B model shown here accepted the same ticket. [Compare both models on all four claims](docs/QUALITY.md#local-travel-claim-results).
+Qwen 2.5 3B, shown here, accepted the same ticket. [Compare both Qwen sizes, Gemma and Llama on all four claims](docs/QUALITY.md#local-travel-claim-results).
 
 ## Quick start
 
@@ -36,7 +36,7 @@ Start [Ollama](https://ollama.com/) and run `ollama pull qwen2.5:3b`. In any cha
 
 For the [travel claim experiment](http://127.0.0.1:3000/chapters/retrieval-evidence#expense), also run `ollama pull nomic-embed-text-v2-moe`. Select **Search policies**, then **Run next call**. Reload the page, select **Load saved run** and run the remaining calls. A valid proposal still requires your approval. The application can write one mock claim per run to SQLite. It makes no payment.
 
-In [four fictional cases](docs/QUALITY.md#local-travel-claim-results), four roles took about five times as long as a single call with the same evidence. Neither model got more decisions right. The larger model cited the rail limit correctly and still chose to hold the claim. [Reproduce the comparison](docs/GETTING_STARTED.md#run-ollama-locally) and check which failures a citation test would miss.
+On [four fictional claims](docs/QUALITY.md#local-travel-claim-results), Llama 3.1 8B changed the rail decision from hold to submit when four roles reviewed the same evidence. Its score rose from two to three correct actions. Gemma 3 4B passed every evidence check with four roles and still held an eligible hotel claim. [Reproduce the comparison](docs/GETTING_STARTED.md#run-ollama-locally) to see why the evidence and action scores differ.
 
 ### Optional paid runs
 

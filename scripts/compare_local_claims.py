@@ -21,6 +21,14 @@ def summarize(runs: list[ExpenseRun]) -> dict[str, object]:
     for method, span in (("no_context", slice(0, 1)), ("single", slice(1, 2)), ("four_roles", slice(2, 6))):
         groups = [run.observations[span] for run in runs]
         metrics[method] = {
+            "decisions": {
+                run.request.case_id: {
+                    "action": group[-1].proposal.action,
+                    "correct": group[-1].correct,
+                    "supported": group[-1].supported,
+                }
+                for run, group in zip(runs, groups, strict=True)
+            },
             "correct_actions": sum(group[-1].correct for group in groups),
             "evidence_passes": sum(group[-1].supported for group in groups),
             "median_ms": median(sum(o.latency_ms for o in group) for group in groups),

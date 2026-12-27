@@ -7,7 +7,7 @@ from pydantic import Field, model_validator
 from building_llm_systems.models.base import ApiModel
 from building_llm_systems.models.records import ResponseFormat
 
-ChatModel = Literal["qwen2.5:3b", "qwen2.5:7b"]
+ChatModel = Literal["qwen2.5:3b", "qwen2.5:7b", "gemma3:4b", "llama3.1:8b"]
 LOCAL_MODELS = cast(tuple[ChatModel, ...], get_args(ChatModel))
 AllowedModel = Literal["gpt-6-luna", "gpt-6.1-sol", ChatModel]
 ALLOWED_MODELS = cast(tuple[AllowedModel, ...], get_args(AllowedModel))

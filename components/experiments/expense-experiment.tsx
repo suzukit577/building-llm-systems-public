@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { api } from "@/frontend/src/api/client";
-import type { ExpenseRequest, ExpenseRun } from "@/frontend/src/types";
+import { type ExpenseRequest, type ExpenseRun, expenseModels } from "@/frontend/src/types";
 import "@/styles/expense.css";
 
 const lastRun = "expense-run-id";
@@ -122,8 +122,9 @@ export function ExpenseExperiment({ chapter }: { chapter: number }) {
             <label>
               Chat model
               <select name="model">
-                <option>qwen2.5:3b</option>
-                <option>qwen2.5:7b</option>
+                {expenseModels.map((model) => (
+                  <option key={model}>{model}</option>
+                ))}
               </select>
             </label>
             <label>

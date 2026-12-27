@@ -1,5 +1,18 @@
 import { expect, test } from "@playwright/test";
 
+test("the travel claim menu matches the local models allowed by the API", async ({ page }) => {
+  const config = await page.request.get("/api/v1/runtime-config");
+  expect(config.ok()).toBe(true);
+  const { localModels } = (await config.json()).runPolicy;
+  await page.goto("/chapters/coordination-handoffs#expense");
+  const select = page.getByRole("combobox", { name: "Chat model" });
+  await expect(select.getByRole("option")).toHaveText(localModels);
+  for (const model of localModels) {
+    await select.selectOption(model);
+    await expect(select).toHaveValue(model);
+  }
+});
+
 // 実モデルに依存せず、保存済みの段階から再開し承認の再送に同じIDを使うことを検査する
 test("resume a local claim and retry a lost confirmation", async ({ page }) => {
   const decisions: unknown[] = [];

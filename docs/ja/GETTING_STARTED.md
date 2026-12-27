@@ -49,12 +49,14 @@ Viteは`/api`を`8000`へプロキシする。両プロセスともループバ�
 
 ## Ollamaで各章の実験を実行する
 
-[Ollama](https://ollama.com/)を `127.0.0.1:11434` で起動します。デスクトップアプリが起動済みならそのまま使えます。未起動の場合は別のターミナルで `OLLAMA_NO_CLOUD=1 ollama serve` を実行します。1つ目は章の実験用、2つ目は旅費規程の検索用、3つ目はモデルの規模を比較する場合に使います。
+[Ollama](https://ollama.com/)を `127.0.0.1:11434` で起動します。デスクトップアプリが起動済みならそのまま使えます。未起動の場合は別のターミナルで `OLLAMA_NO_CLOUD=1 ollama serve` を実行します。各章では生成モデルを一つ選びます。旅費の実験には、規程を検索する `nomic-embed-text-v2-moe` も必要です。全モデルを比較する場合は次の五つを取得してください。
 
 ```sh
 ollama pull qwen2.5:3b
 ollama pull nomic-embed-text-v2-moe
 ollama pull qwen2.5:7b
+ollama pull gemma3:4b
+ollama pull llama3.1:8b
 ```
 
 各章の「Model」でOllamaのモデルを選び、架空の入力と送信先を確認してから「Repetitions」で1〜5回を指定します。第2章では「Text (no schema)」と「JSON Schema」を切り替えられます。モデルのタグが同じでも中身が変わるため、`ollama list` の識別値を[実測条件](QUALITY.md#旅費申請の実測結果)と照合してください。モデルの重みは別途取得し、それぞれのライセンスに従います。
@@ -69,11 +71,13 @@ ollama pull qwen2.5:7b
 
 [生成](https://docs.ollama.com/api/chat)と[埋め込み](https://docs.ollama.com/api/embed)にはローカルのOllamaを使います。失敗時に有料のAPIへ切り替える処理はありません。
 
-ブラウザーを使わずに[4例の比較](QUALITY.md#旅費申請の実測結果)を再現するには、3つのモデルを用意し、Ollamaを起動した状態で次のコマンドを順に実行します。各コマンドは一時DBを使い、ローカルで埋め込みを4回、チャットを24回実行します。採点結果、トークン数、所要時間をJSONで出力し、人の承認に進む前に終了します。
+ブラウザーを使わずに[4例の比較](QUALITY.md#旅費申請の実測結果)を再現するには、五つのモデルを用意し、Ollama を起動した状態で次のコマンドを順に実行します。2 回目は逆順に実行します。各コマンドは一時DBを使い、ローカルで埋め込みを4回、チャットを24回実行します。各申請の判断と二つの採点結果、トークン数、所要時間をJSONで出力し、人の承認に進む前に終了します。
 
 ```bash
 uv run --locked python scripts/compare_local_claims.py --model qwen2.5:3b
+uv run --locked python scripts/compare_local_claims.py --model gemma3:4b
 uv run --locked python scripts/compare_local_claims.py --model qwen2.5:7b
+uv run --locked python scripts/compare_local_claims.py --model llama3.1:8b
 ```
 
 ## OpenAI APIを使う場合

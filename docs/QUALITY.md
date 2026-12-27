@@ -8,6 +8,35 @@ This record covers checks on the current tree and the limits of what they establ
 
 ## Local travel claim results
 
+### Four models on 28 December 2026
+
+Llama 3.1 8B was the only model to change a final decision when given four roles instead of one call with the same two policy passages. It switched the ¥9,000 rail ticket from hold to submit. Gemma 3 4B passed all four evidence checks with four roles but held the ¥12,000 hotel claim despite citing the inclusive ¥13,000 limit. All four models held that eligible claim in all three conditions.
+
+We ran hotel, rail, taxi and dinner in that order on each model. Hotel and rail qualify, taxi exceeds its limit and dinner has no current policy. The [scoring code](../src/building_llm_systems/domain/expense.py) compares the proposed action with the expected action. For an evidence pass the source ID and limit must match the retrieved current policy. Dinner requires a hold with no source or limit. The condition without retrieval always fails that check. The prose explanation is ungraded.
+
+| Model | Method | Correct action | Evidence pass | Median ms per claim, first / reverse | Tokens per pass |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Qwen 2.5 3B | No policies | 2/4 | 0/4 | 1,227.5 / 1,282.0 | 713 |
+| Qwen 2.5 3B | One call | 3/4 | 1/4 | 1,694.5 / 1,826.5 | 1,112 |
+| Qwen 2.5 3B | Four roles | 3/4 | 2/4 | 7,706.5 / 8,541.0 | 5,917 |
+| Gemma 3 4B | No policies | 2/4 | 0/4 | 1,606.5 / 1,895.5 | 693 |
+| Gemma 3 4B | One call | 3/4 | 2/4 | 2,887.5 / 3,184.0 | 1,124 |
+| Gemma 3 4B | Four roles | 3/4 | 4/4 | 12,139.5 / 13,991.5 | 5,922 |
+| Qwen 2.5 7B | No policies | 2/4 | 0/4 | 2,280.5 / 2,236.5 | 685 |
+| Qwen 2.5 7B | One call | 2/4 | 3/4 | 3,401.0 / 3,485.0 | 1,055 |
+| Qwen 2.5 7B | Four roles | 2/4 | 3/4 | 20,902.5 / 20,053.0 | 6,176 |
+| Llama 3.1 8B | No policies | 2/4 | 0/4 | 1,996.5 / 1,995.0 | 644 |
+| Llama 3.1 8B | One call | 2/4 | 1/4 | 2,355.5 / 2,522.0 | 941 |
+| Llama 3.1 8B | Four roles | 3/4 | 2/4 | 15,348.0 / 14,762.0 | 4,948 |
+
+The first pass followed the model order in the table. The second reversed it. The per-claim actions, evidence checks and total tokens for each method matched across passes. Count only the final proposal for four roles but sum input and output tokens and elapsed time over all four calls. Each pass covers the same four cases. The medians exclude retrieval, database writes and browser time. The 32 embedding requests took 206–2,034 ms each.
+
+We used Ollama 0.40.26 with `qwen2.5:3b` (`357c53fb659c`), `gemma3:4b` (`68ceab7e468a`), `qwen2.5:7b` (`845dbda0ea48`), `llama3.1:8b` (`46e0c10c039e`) and `nomic-embed-text-v2-moe:latest` (`ff9c2f10ef5e`). Each run kept two current passages and used temperature 0, seed 577, a 4,096-token context and an output limit of 256 tokens. Across both passes the [comparison script](../scripts/compare_local_claims.py) completed 192 local chat calls. No approval was submitted.
+
+[Repeat the experiment](GETTING_STARTED.md#run-ollama-locally) to inspect the per-case decisions. Two passes on the same four claims cannot establish a model ranking. Hardware, caching, model revisions and the runtime can affect the measurements. The earlier Qwen runs below used a different Ollama version.
+
+### Two Qwen sizes on 27 December 2026
+
 The 27 December 2026 comparison used four fictional claims per model, one run per claim, in the order hotel, rail, taxi and dinner. Hotel and rail qualify. Taxi exceeds the limit. Dinner has no current policy. The [case definitions and scoring](../src/building_llm_systems/domain/expense.py) are independent of the model. The [setup guide](GETTING_STARTED.md#travel-claims) describes the controls.
 
 | Model | Method | Correct action | Evidence check passed | Median time per claim (ms) | Total tokens, four claims |

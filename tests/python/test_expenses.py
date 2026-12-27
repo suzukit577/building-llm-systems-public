@@ -64,6 +64,17 @@ def complete(client: TestClient, url: str) -> dict[str, Any]:
     return data
 
 
+@pytest.mark.parametrize("tag", ["gemma3:4b", "llama3.1:8b"])
+def test_other_local_models_survive_every_saved_step(client: TestClient, model: dict[str, Any], tag: str) -> None:
+    """追加モデルのタグを再開後も保持し、同名のクラウド版は受け付けない"""
+    url = start(client, model=tag)
+    for step in range(len(STAGES)):
+        assert client.post(f"{url}/steps/{step}").status_code == 200
+        assert client.get(url).json()["request"]["model"] == tag
+    assert len(model["calls"]) == len(STAGES)
+    assert client.post(ROOT, json={**REQUEST, "model": f"{tag}-cloud"}).status_code == 422
+
+
 def test_expense_checkpoints_isolate_comparisons_and_commit_one_claim(
     client: TestClient, model: dict[str, Any], tmp_path: Path
 ) -> None:

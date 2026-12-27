@@ -48,7 +48,7 @@ The handbook and chapter pages share the same text. Pydantic validates `chapters
 - SQLite at `data/app.db`, outside Git
 - OpenAI with `store=False`, `0` retries, a `30`-second timeout and an 800-token output limit
 - Allowed OpenAI models `gpt-6-luna` and `gpt-6.1-sol`
-- Local chat models `qwen2.5:3b` and `qwen2.5:7b`, with `nomic-embed-text-v2-moe:latest` for travel policy retrieval
+- Local chat models `qwen2.5:3b`, `qwen2.5:7b`, `gemma3:4b` and `llama3.1:8b`, with `nomic-embed-text-v2-moe:latest` for travel policy retrieval
 - Allowed Host values `127.0.0.1` and `localhost` only
 - Browser writes from local `Origin` values only
 
@@ -101,7 +101,7 @@ On 2026-11-15, the project retained its central theme and established a [reading
 | B1. Map claims to evidence | Existing eight chapters, fixed cases, reference implementation and quality record | Completed 2026-11-15. Cross-checked theses, experiment plans and implementations in all eight chapters. Ran all 18 candidates. Recorded the [mapping and limitations](../QUALITY.md#chapter-claims-and-evidence). | Readers can trace each claim to a computed rule, assumed result or live observation. |
 | B2. Check baseline and candidate failure conditions | B1, shared cases and decision rules per chapter | Fixed comparisons exist. A full review across chapters is pending. | Distinguish critical failures, overrejection, cost and latency. Identify unmeasured items and limits on unfamiliar inputs. |
 | B3. Check chapter transitions in the text | B1 and B2 | Eight English chapters and a separate Japanese edition. | Explain what each chapter resolves and what it leaves for later decisions. Edit `chapters.json` as needed and update content tests and rendering. |
-| B4. Identify questions needing live observations | B1–B3, fixed conditions and transfer scope | Measured four claims on two local models. OpenAI calls were not repeated. | Record whether observations are needed and why any were omitted. For live runs, distinguish a few repetitions from population performance and record conditions and limits in the quality record. |
+| B4. Identify questions needing live observations | B1–B3, fixed conditions and transfer scope | Completed [two passes with four local models](../QUALITY.md#local-travel-claim-results) on Ollama 0.40.26. The default and OpenAI path are unchanged. | Record whether observations are needed and why any were omitted. For live runs, distinguish a few repetitions from population performance and record conditions and limits in the quality record. |
 
 The main guide is complete when readers can choose a design based on observed failures, the scope of the rules and remaining unknowns. A candidate need not outperform the baseline in every case. Track status and results here and in the [quality record](../QUALITY.md) without another ledger.
 

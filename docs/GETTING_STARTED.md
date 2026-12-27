@@ -51,12 +51,14 @@ Press `Ctrl+C` in the terminal running `npm run dev` to stop. The configuration 
 
 ## Run Ollama locally
 
-Start [Ollama](https://ollama.com/) on `127.0.0.1:11434`. If the desktop app is already serving this address, use that instance. Otherwise run `OLLAMA_NO_CLOUD=1 ollama serve` in another terminal. Download the first model for chapter runs, the second for travel policy search and the third only to compare model sizes.
+Start [Ollama](https://ollama.com/) on `127.0.0.1:11434`. If the desktop app is already serving this address, use that instance. Otherwise run `OLLAMA_NO_CLOUD=1 ollama serve` in another terminal. Pick one chat model for the chapters. The travel experiment also needs `nomic-embed-text-v2-moe` for retrieval. Download all five models only if you plan to repeat the full comparison.
 
 ```sh
 ollama pull qwen2.5:3b
 ollama pull nomic-embed-text-v2-moe
 ollama pull qwen2.5:7b
+ollama pull gemma3:4b
+ollama pull llama3.1:8b
 ```
 
 Choose an Ollama model under **Model** in any chapter. Use only fictional text. Set **Repetitions** to 1–5 and check the destination above the run button. Chapter 2 offers **Text (no schema)** and **JSON Schema**. The model tags can change, so compare the digests from `ollama list` with the [measurements](QUALITY.md#local-travel-claim-results). Model weights are downloaded separately and remain subject to their respective licenses.
@@ -71,11 +73,13 @@ Choose an Ollama model under **Model** in any chapter. Use only fictional text. 
 
 The [Ollama chat](https://docs.ollama.com/api/chat) and [embedding](https://docs.ollama.com/api/embed) requests use the local server. The app never switches to a paid service after an error.
 
-To reproduce the [comparison](QUALITY.md#local-travel-claim-results) without the browser, run the commands below in order with Ollama running and the three models installed. Each command uses a temporary database, makes four embedding requests and 24 local chat calls, and prints the scores, token counts and timings as JSON. It stops before human approval.
+To reproduce the [comparison](QUALITY.md#local-travel-claim-results) without the browser, run the commands below in order with Ollama running and all five models installed. For the second pass, reverse the order of the four commands. Each command uses a temporary database, makes four embedding requests and 24 local chat calls, and prints each decision, its two checks, token counts and timings as JSON. It stops before human approval.
 
 ```bash
 uv run --locked python scripts/compare_local_claims.py --model qwen2.5:3b
+uv run --locked python scripts/compare_local_claims.py --model gemma3:4b
 uv run --locked python scripts/compare_local_claims.py --model qwen2.5:7b
+uv run --locked python scripts/compare_local_claims.py --model llama3.1:8b
 ```
 
 ## Optional OpenAI API access

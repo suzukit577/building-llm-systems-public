@@ -242,9 +242,11 @@ export type ExperimentResource = keyof ExperimentContracts;
 export type ExperimentRequest<Resource extends ExperimentResource> = ExperimentContracts[Resource]["request"];
 export type ExperimentResponse<Resource extends ExperimentResource> = ExperimentContracts[Resource]["response"];
 
+export const expenseModels = ["qwen2.5:3b", "qwen2.5:7b", "gemma3:4b", "llama3.1:8b"] as const;
+
 export type ExpenseRequest = {
   caseId: "rail" | "hotel" | "taxi" | "meals";
-  model: "qwen2.5:3b" | "qwen2.5:7b";
+  model: (typeof expenseModels)[number];
   currentOnly: boolean;
   topK: number;
 };
