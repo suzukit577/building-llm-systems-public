@@ -1,105 +1,107 @@
-# ドキュメント規約
+# Documentation standard
 
-この規約は、Building LLM Systemsの現行ドキュメントすべてへ常時適用する。新規文書、コード変更に伴う更新、生成資料、ポートフォリオ表現のレビュー基準である。
+[日本語](../ja/maintainers/DOCUMENTATION_STANDARD.md) · [Documentation](../README.md)
 
-## 1. 対象読者と文書階層
+This standard applies to all current Building LLM Systems documentation. Use it to review new documents, updates accompanying code changes, generated materials and portfolio descriptions.
 
-文書は一つの主対象だけを持つ。
+## 1. Audience and layout
 
-| 区分 | 配置 | 目的 |
+Choose one main audience per document.
+
+| Category | Location | Purpose |
 | --- | --- | --- |
-| ポートフォリオ入口 | `/README.md` | 価値、実装証拠、代表判断、最短起動 |
-| 文書案内 | `/docs/README.md` | 現在の文書を目的別に探すための索引 |
-| 利用者向け | `/docs/*.md` | セットアップ、章構成、構成、セキュリティ、品質 |
-| 保守者向け | `/docs/maintainers/*.md` | 規約、方針、引き継ぎ |
-| 適合性の証跡 | `/docs/compliance/*.md` | 日付付き一覧、ライセンス、脆弱性判断 |
-| 生成成果物 | `/output/<format>/` | 正本から再生成できる配布物 |
+| Portfolio entry | `/README.md` | Purpose, implementation evidence, representative decisions and quick start |
+| Navigation | `/docs/README.md` | Find current documents by task |
+| Reader guides | `/docs/*.md` | Setup, curriculum, architecture, security and quality |
+| Maintainer guides | `/docs/maintainers/*.md` | Standards, policies and handoff |
+| Compliance evidence | `/docs/compliance/*.md` | Dated inventories, licenses and vulnerability decisions |
+| Japanese editions | `/docs/ja/` | Japanese overview, index and corresponding guides |
+| Generated artifacts | `/output/<format>/` | Distributable files regenerated from their inputs |
 
-保守・適合性文書も公開リポジトリ上では公開情報である。秘密情報、顧客名、認証情報、非公開のリクエストIDを記載しない。
+Maintainer and compliance documents are also public in a public repository. Exclude secrets, customer names, credentials and nonpublic request IDs.
 
-## 2. 必須のナビゲーション
+## 2. Required navigation
 
-- ルートのREADMEは`docs/README.md`へリンクする
-- `docs/README.md`は現行のMarkdown文書すべてへリンクする
-- 新しい文書は目的に合う階層へ置き、同じコミットで索引へ追加する
-- 相対リンクを使い、移動時は参照元も同じコミットで更新する
+- Link the root README to `docs/README.md`.
+- Link the documentation index to every current Markdown document under `docs/`. Link the Japanese index to all Japanese editions.
+- Put new documents in the appropriate directory and add them to the index in the same commit.
+- Use relative links. Update incoming references in the same commit when moving a document.
 
-## 3. 情報ごとの正本
+## 3. Where to edit each topic
 
-同じ詳細を複数文書へ複製しない。要約は許可するが、詳細の正本へリンクする。
+Avoid maintaining the same details in multiple places. A summary may link to the document that explains the details.
 
-| 情報 | 正本 |
+| Topic | File to consult or update |
 | --- | --- |
-| プロジェクトの目的と実装済み機能の要約 | `README.md` |
-| セットアップ手順とローカルデータ | `docs/GETTING_STARTED.md` |
-| 背景となる考え方と章構成 | `docs/CURRICULUM.md` |
-| 実行時境界と記録 | `docs/ARCHITECTURE.md` |
-| トレードオフとフレームワーク方針 | `docs/ENGINEERING_DECISIONS.md` |
-| セキュリティとデータ処理 | `docs/SECURITY.md` |
-| 最新の検証結果と制約 | `docs/QUALITY.md` |
-| 依存関係の正確なバージョン | `package.json`とロックファイル。依存関係一覧は特定日時点の記録 |
-| 各章の本文 | `src/building_llm_systems/content/chapters.json` |
+| Purpose and implemented features | `README.md` |
+| Setup and local data | `docs/GETTING_STARTED.md` |
+| Background and chapter organization | `docs/CURRICULUM.md` |
+| Runtime boundaries and records | `docs/ARCHITECTURE.md` |
+| Trade-offs and framework choices | `docs/ENGINEERING_DECISIONS.md` |
+| Security and data handling | `docs/SECURITY.md` |
+| Latest verification and limitations | `docs/QUALITY.md` |
+| Exact dependency versions | `package.json` and lockfiles. The inventory records a particular date. |
+| Chapter text | `src/building_llm_systems/content/chapters.json` |
 
-## 4. ポートフォリオ上の表現
+## 4. Portfolio descriptions
 
-- 公開上の中心命題は「不確実で誤りうるLLMを、観測・評価・制御できるソフトウェアシステムとして扱うための設計」とし、技術ガイド、設計実験、参照実装の役割をこの命題へ接続する
-- 確立済みの方法論、唯一の正解、本番利用の保証として表現せず、前提、観測、失敗条件、適用限界をrepository evidenceと対応づける
-- 「個人学習プロジェクト」「学習記録」を概要説明に使わない
-- 「学習」は、章を読む、実験する、実装演習を行うという読者の行為を説明する場合に限って使う
-- 実装済み、演習、計画、過去の実装を明確に分ける
-- ソースコードから読み込まれていないフレームワークを技術スタックへ載せない
-- テスト数、監査結果、モデル名、バージョン、保存期間は確認日または正本を示す
-- 「secure」「production-ready」「complete」など無条件の保証表現を使わない
-- スクリーンショットは現行UIから再取得し、秘密情報、ローカルパス、開発用表示を含めない
-- 未検証項目を削除して見栄えを整えず、品質記録へ制約として残す
+- Explain how the handbook, experiments and reference implementation support the design of observable, testable and controllable software around uncertain, fallible models.
+- Connect assumptions, observations, failures and limitations to repository evidence. Avoid presenting an established methodology, a unique solution or a production guarantee.
+- Do not describe the project as a personal learning project or learning log.
+- Reserve “learning” for reader activities such as reading, experimentation and implementation exercises.
+- Distinguish implemented behavior, exercises, plans and past implementations.
+- List only frameworks imported by the source in the technology stack.
+- Give the verification date or relevant file for test counts, audit results, model names, versions and retention periods.
+- Avoid unconditional guarantees such as “secure,” “production-ready” and “complete.”
+- Recapture screenshots from the current UI. Exclude secrets, local paths and development indicators.
+- Preserve unverified items as limitations in the quality record.
 
-## 5. READMEの構成
+## 5. README structure
 
-READMEは次の順序を基本とする。
+Use this order as a starting point.
 
-1. プロジェクト名と一文の目的
-2. 現行UIの証跡
-3. 問題設定とアプローチ
-4. 実装済み機能
-5. アーキテクチャと設計判断
-6. 章立て
-7. クイックスタート
-8. 品質の証跡と制約
-9. ドキュメント案内
-10. ライセンス
+1. Project name and one-sentence purpose
+2. Evidence from the current UI
+3. Problem and approach
+4. Implemented features
+5. Architecture and engineering decisions
+6. Chapters
+7. Quick start
+8. Quality evidence and limitations
+9. Documentation links
+10. License
 
-内部引き継ぎ、長い依存関係表、完全なセットアップ説明をREADMEへ置かない。
+Keep internal handoffs, long dependency tables and full setup instructions outside the README.
 
-## 6. 表記規則
+## 6. Writing conventions
 
-- 一段落一論点とし、見出しだけで情報の位置を予測できるようにする
-- ルートの`README.md`は英語で書き、`docs/ja/README.md`と相互にリンクする。日本語版の概要、教材と詳細資料は見出し、表の列名、手順、判断理由も日本語で書く
-- プロジェクト名、コード識別子、API名、規格名、引用元の正式名称は英語のままでよい
-- 技術用語は原則として日本語を先に書き、必要な場合だけ初出で英語を併記する
-- 英語の識別子を本文で示す場合は、`code style`または「日本語（English）」の形にする
-- マーケティング形容詞より、観測可能な挙動とトレードオフを書く
-- 「XではなくY」「Xを超えてY」の反復で文章を組み立てず、対象、条件、結果を直接書く
-- 導入、箇条書き、結論に同じ主張を複製しない。要約が必要な場合は詳細の正本へリンクする
-- 項目数や文の長さを揃えるために内容を足さない。列挙数は確認できる事実と論点から決める
-- 抽象的な標語や引用風の強調を置かず、見出しには処理、観測量、判断条件を示す
-- 数式には記号の定義、仮定、設計での用途、適用限界を付ける。数理的表現だけで保証範囲を広げない
-- 本文中の数式記号も`\(...\)`によるインラインTeXで記述し、表示数式と異なる字形や添字表現を作らない
-- 見出し番号は長期的な仕様文書だけで使い、短いガイドでは使わない
-- 現行ファイル名は大文字のスネークケース、素材は小文字のケバブケースを使う
-- 古い名称`workshop`は過去の経緯を説明する場合以外に使わない
+- Give each paragraph one topic. Make headings specific enough to locate information.
+- Write the root README and primary reader, maintainer and compliance guides in English. Link each to its Japanese edition under `docs/ja/` and back. Use `docs/ja/README.md` for the project overview and `docs/ja/index.md` for the documentation index.
+- In the Japanese overview, teaching materials and detailed guides, write headings, table headers, steps and decision rationales in Japanese.
+- Preserve official project names, identifiers, API and standard names and source titles in English where appropriate.
+- In Japanese, introduce technical terms in Japanese first. Include English on first use only where needed. Format English identifiers as `code style` or Japanese followed by the English term in parentheses.
+- Describe observable behavior and trade-offs directly. Avoid promotional adjectives and repeated rhetorical contrasts.
+- Avoid repeating a claim in the introduction, list and conclusion. Link a summary to the detailed explanation.
+- Do not add content merely to equalize item counts or sentence lengths. Let facts and issues determine the list.
+- Avoid abstract slogans and decorative quotations. Use headings that identify a process, observable quantity or decision condition.
+- Define notation, assumptions, design use and limits for each formula. Mathematical notation does not increase the scope of a guarantee.
+- Use inline TeX `\(...\)` for symbols in prose to preserve the same glyphs and subscripts as displayed equations.
+- Reserve numbered headings for long-lived specifications. Omit them in short guides.
+- Use uppercase snake case for current document filenames except `docs/ja/index.md`. Use lowercase kebab case for assets.
+- Use the retired name `workshop` only in historical explanations.
 
-## 7. 更新対応表
+## 7. Updates by type of change
 
-| 変更内容 | 必須の文書作業 |
+| Change | Required documentation work |
 | --- | --- |
-| 利用者に見える挙動 | READMEの要約、関連ガイド、スクリーンショットを確認 |
-| ルート、記録、データフロー | アーキテクチャとセキュリティ文書を確認 |
-| 章の内容 | カリキュラム、内容テスト、技術ガイド、章ページを確認 |
-| 依存関係またはモデル | 設計判断、セキュリティ、一覧、適合性記録を確認 |
-| テストまたは運用証跡 | 品質記録の日付と結果を更新 |
-| 新規文書 | 適切な階層へ配置し、文書索引へ追加 |
-| 現行文書の廃止 | リンクを移し、Git履歴で追跡できる状態で削除理由を記録 |
+| User-visible behavior | Check the README summary, relevant guides and screenshots. |
+| Routes, records or data flow | Check architecture and security. |
+| Chapter content | Check curriculum, content tests, handbook and chapter pages. |
+| Dependency or model | Check decisions, security, inventory and compliance records. |
+| Tests or operational evidence | Update dates and results in the quality record. |
+| New document | Choose the appropriate directory and update the index. |
+| Retired document | Redirect links and record the reason for removal so it is traceable in Git history. |
 
-## 8. 自動検査とレビュー
+## 8. Automated checks and review
 
-`tests/documentation.test.ts`は必須文書、索引登録、相対リンク、旧パスを検査する。自動検査だけでは文章品質や正本の重複を完全には判断できないため、レビューではこの規約を直接確認する。
+`tests/documentation.test.ts` checks required documents, index entries, relative links and retired paths. Review this standard directly as well. Automated checks cannot fully assess writing quality or duplication of information.

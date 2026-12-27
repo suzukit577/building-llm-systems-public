@@ -1,152 +1,149 @@
-# 依存関係の適合性レビュー
+# Dependency compliance review
 
-調査基準日: 2026-10-04
-対象: Building LLM Systems 0.2.0の現行実行環境
+[日本語](../ja/compliance/DEPENDENCY_COMPLIANCE_REVIEW.md) · [Documentation](../README.md)
 
-本書は技術、ライセンス、データ処理の判断材料であり、法務、購買、情報管理上の最終承認ではない。バージョンと監査結果の正本はロックファイルと[品質と検証](../QUALITY.md)である。
+Review date 2026-10-04. Scope covers the runtime reviewed for Building LLM Systems 0.2.0.
 
-## 要約
+This record informs technical, licensing and data handling decisions. Final approval remains with legal, procurement and information management. Check the lockfiles for versions and [quality and verification](../QUALITY.md) for audit results.
 
-| 分類 | 確認基準 | 判断 | 必要条件 |
+## Summary
+
+| Category | Criterion | Assessment | Conditions |
 | --- | --- | --- | --- |
-| VS Code | Microsoft公式 | 適合 | `ms-python.python`と`ms-python.vscode-pylance`だけを推奨 |
-| VS Code | 別途ライセンス手配不要 | 条件付き適合 | 公式VS Codeで開発・テスト用途に使用し、各規約を受諾 |
-| VS Code | 脆弱性対策可能 | 適合 | 本体と拡張機能の自動更新、署名検証を維持 |
-| Pythonパッケージ | 別途ライセンス手配不要 | 適合 | OSSの表示義務と再配布条件を遵守 |
-| Pythonパッケージ | 脆弱性対策可能 | 適合 | `uv.lock`、`pip-audit`、定期更新を継続 |
-| npmパッケージ | 別途ライセンス手配不要 | 適合 | OSSの表示義務と再配布条件を遵守 |
-| npmパッケージ | 脆弱性対策可能 | 適合 | 直接依存の正確なバージョン、ロック、`npm audit`を継続 |
-| OpenAI API | モデル個別ライセンス手配不要 | 条件付き | API契約、課金、社内の外部サービス承認が必要 |
-| OpenAI API | 入力が学習へ利用されない | 適合 | データ共有へ明示的に同意しない |
-| OpenAI API | プロバイダー側ログ | 残り得る | 通常の不正利用監視は最大30日。ZDRは別途承認 |
-| Ollama／ローカルモデル | 現行実行環境 | 対象外 | 再導入時は実行ファイルとモデルを別々に再審査 |
+| VS Code | Official Microsoft extensions | Meets | Recommend only `ms-python.python` and `ms-python.vscode-pylance`. |
+| VS Code | No separate license procurement | Conditional | Use official VS Code for development and testing and accept the applicable terms. |
+| VS Code | Vulnerability management available | Meets | Keep automatic updates and signature checks enabled for the editor and extensions. |
+| Python packages | No separate license procurement | Meets | Observe open source attribution and redistribution requirements. |
+| Python packages | Vulnerability management available | Meets | Maintain `uv.lock`, `pip-audit` and regular updates. |
+| npm packages | No separate license procurement | Meets | Observe open source attribution and redistribution requirements. |
+| npm packages | Vulnerability management available | Meets | Use exact direct versions, a lockfile and `npm audit`. |
+| OpenAI API | No separate license for each model | Conditional | API agreement, billing and internal external-service approval are required. |
+| OpenAI API | Inputs excluded from training | Meets | Do not explicitly opt in to data sharing. |
+| OpenAI API | Provider logs | May be retained | Ordinary abuse monitoring can retain logs for up to 30 days. ZDR requires separate approval. |
+| Ollama and local models | Current runtime | Out of scope | Review the executable and each model separately if reintroduced. |
 
-## VS Code拡張機能
+## VS Code extensions
 
-`.vscode/extensions.json`が推奨するのは次の2件だけである。Ruffなどの非Microsoft拡張機能は推奨せず、プロジェクトで固定したCLIをVS Codeタスクから実行する。
+`.vscode/extensions.json` recommends only the two extensions below. The project uses pinned CLI tools through VS Code tasks in place of non-Microsoft extensions such as Ruff.
 
-| 拡張機能 | Microsoft公式である根拠 | ライセンスの根拠と該当部分 | 判断 |
+| Extension | Microsoft provenance | License evidence | Assessment |
 | --- | --- | --- | --- |
-| Python `ms-python.python` | [Marketplace](https://www.marketplace.visualstudio.com/itemdetails?itemName=ms-python.python)の発行元はMicrosoftで、[パッケージ情報](https://github.com/microsoft/vscode-python/blob/main/package.json)は作成者をMicrosoft Corporationとする | パッケージ情報はMITを示す。Marketplaceでの配布にはMarketplace Termsも適用される | 公式。通常の開発利用に別途有償ライセンス購入は不要 |
-| Pylance `ms-python.vscode-pylance` | [Marketplace](https://marketplace.visualstudio.com/items?itemName=ms-python.vscode-pylance)では、Python拡張機能の既定言語サポートとしてMicrosoftが配布している | [Pylanceライセンス](https://marketplace.visualstudio.com/items/ms-python.vscode-pylance/license)は、Visual Studioの製品・サービスでアプリケーションを開発・テストするための導入と利用を許可する | 公式VS Codeでの本用途に適合。非公式VS Codeビルドでの利用は許諾前提から外れる |
+| Python `ms-python.python` | The [Marketplace](https://www.marketplace.visualstudio.com/itemdetails?itemName=ms-python.python) identifies Microsoft as publisher. The [package metadata](https://github.com/microsoft/vscode-python/blob/main/package.json) names Microsoft Corporation as author. | Package metadata specifies MIT. Marketplace Terms also apply to Marketplace distribution. | Official. Ordinary development use requires no separate paid license. |
+| Pylance `ms-python.vscode-pylance` | Microsoft distributes it through the [Marketplace](https://marketplace.visualstudio.com/items?itemName=ms-python.vscode-pylance) as the Python extension’s default language support. | The [Pylance license](https://marketplace.visualstudio.com/items/ms-python.vscode-pylance/license) permits installation and use to develop and test applications with Visual Studio products and services. | Fits this use in official VS Code. Unofficial builds fall outside the licensing assumptions reviewed. |
 
-「別途license手配不要」は、termsが存在しないという意味ではない。組織が承認した公式VS Code distributionを使い、Pylanceをstandalone再配布しない。
+Applicable terms remain in force even when no additional purchase is needed. Use an organization-approved official distribution of VS Code. Do not redistribute Pylance on its own.
 
-### 脆弱性対策
+### Vulnerability management
 
-[VS Code Extension Marketplace](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace)は、Marketplace拡張機能の署名、導入時の署名検証、拡張機能更新の自動確認・適用を説明している。したがって次を運用条件とする。
+The [VS Code Extension Marketplace guide](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace) describes extension signing, verification during installation and automatic update checks and installation. The review therefore sets these operating conditions.
 
-- VS Code本体と拡張機能の自動更新を有効にする
-- 署名検証を無効化しない
-- 無効化した拡張機能は自動更新されないため、再有効化前にバージョンを確認する
-- Repositoryを開く前にWorkspace Trustを確認する
-- Microsoftのセキュリティ情報と拡張機能のリリースを定期確認する
+- Enable automatic updates for VS Code and its extensions.
+- Leave signature verification enabled.
+- Check the version before re-enabling an extension because disabled extensions do not update automatically.
+- Check Workspace Trust before opening a repository.
+- Review Microsoft security information and extension releases regularly.
 
-Python拡張機能は[MarketplaceのData and telemetry節](https://www.marketplace.visualstudio.com/itemdetails?itemName=ms-python.python)で利用データ送信と`telemetry.telemetryLevel`への追従を説明している。テレメトリー要件は組織のVS Code方針で設定する。
+The Python extension’s [Data and telemetry section](https://www.marketplace.visualstudio.com/itemdetails?itemName=ms-python.python) describes usage data transmission and how the extension respects `telemetry.telemetryLevel`. Configure telemetry according to the organization’s VS Code policy.
 
-## Pythonパッケージ
+## Python packages
 
-### ライセンス
+### Licensing
 
-直接依存関係はいずれも寛容なOSSライセンスで、パッケージ利用自体に有償ライセンス購入は通常要求されない。再配布時は著作権表示、ライセンス本文、通知を維持する。
+The reviewed direct dependencies use permissive open source licenses. Ordinary package use generally requires no paid license purchase. Preserve copyright statements, license texts and notices on redistribution.
 
-| パッケージ群 | 一次情報 | 該当部分 |
+| Package group | Primary source | License |
 | --- | --- | --- |
 | FastAPI | [fastapi/LICENSE](https://github.com/fastapi/fastapi/blob/master/LICENSE) | MIT |
 | Starlette | [starlette LICENSE](https://github.com/Kludex/starlette/blob/master/LICENSE.md) | BSD-3-Clause |
 | Pydantic / settings | [pydantic LICENSE](https://github.com/pydantic/pydantic/blob/main/LICENSE) / [settings LICENSE](https://github.com/pydantic/pydantic-settings/blob/main/LICENSE) | MIT |
 | OpenAI Python SDK | [openai-python LICENSE](https://github.com/openai/openai-python/blob/main/LICENSE) | Apache-2.0 |
 | Uvicorn | [uvicorn LICENSE](https://github.com/Kludex/uvicorn/blob/master/LICENSE.md) | BSD-3-Clause |
-| uv / Ruff | [uv LICENSE](https://github.com/astral-sh/uv/blob/main/LICENSE-APACHE) / [ruff LICENSE](https://github.com/astral-sh/ruff/blob/main/LICENSE) | MIT / Apache-2.0 dual、MIT |
+| uv / Ruff | [uv LICENSE](https://github.com/astral-sh/uv/blob/main/LICENSE-APACHE) / [ruff LICENSE](https://github.com/astral-sh/ruff/blob/main/LICENSE) | Dual MIT / Apache-2.0 for uv, MIT for Ruff |
 | mypy / pytest | [mypy LICENSE](https://github.com/python/mypy/blob/master/LICENSE) / [pytest LICENSE](https://github.com/pytest-dev/pytest/blob/main/LICENSE) | MIT |
 | pip-audit | [pip-audit LICENSE](https://github.com/pypa/pip-audit/blob/main/LICENSE) | Apache-2.0 |
 
-### 脆弱性対策
+### Vulnerability management
 
-- `uv.lock`が成果物URLとハッシュを固定する
-- ローカルセットアップは`uv sync --locked`を使う
-- `pip-audit`で実行時・開発時依存関係を公開脆弱性データベースへ照合する
-- Ruff、mypy、pytestで入力契約、ソース方針、失敗分岐を検査する
-- 直接読み込むパッケージを直接依存関係として宣言し、間接依存関係へ依存しない
+- `uv.lock` pins artifact URLs and hashes.
+- Local setup uses `uv sync --locked`.
+- `pip-audit` checks runtime and development packages against published vulnerability databases.
+- Ruff, mypy and pytest check input contracts, source policies and failure paths.
+- Declare directly imported packages as direct dependencies. Avoid relying on transitive installation.
 
-監査結果は実施時点で公開済みの脆弱性情報に限られ、未公開脆弱性がない保証ではない。
+Audits cover only published advisories available at the time. They cannot rule out undisclosed vulnerabilities.
 
-## npmパッケージ
+## npm packages
 
-React、React Router、Vite、Vitest、KaTeXはMIT、LucideはISC、TypeScriptとPlaywrightはApache-2.0、BiomeはMIT／Apache-2.0のデュアルライセンスである。利用に別途有償ライセンス購入は通常要求されないが、再配布条件は維持する。
+The reviewed packages generally require no additional paid license. Redistribution conditions still apply.
 
-情報源と該当部分:
+| License | Packages and references |
+| --- | --- |
+| MIT | [React](https://github.com/facebook/react/blob/main/LICENSE), [React Router](https://github.com/remix-run/react-router/blob/main/LICENSE.md), [Vite](https://github.com/vitejs/vite/blob/main/LICENSE), Vitest and [KaTeX](https://github.com/KaTeX/KaTeX/blob/main/LICENSE) |
+| ISC | [Lucide](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
+| Apache-2.0 | [TypeScript](https://github.com/microsoft/TypeScript/blob/main/LICENSE.txt) and [Playwright](https://github.com/microsoft/playwright/blob/main/LICENSE) |
+| Dual MIT / Apache-2.0 | [Biome](https://github.com/biomejs/biome) |
 
-- [React LICENSE](https://github.com/facebook/react/blob/main/LICENSE): MIT
-- [React Router LICENSE](https://github.com/remix-run/react-router/blob/main/LICENSE.md): MIT
-- [Vite LICENSE](https://github.com/vitejs/vite/blob/main/LICENSE): MIT
-- [KaTeX LICENSE](https://github.com/KaTeX/KaTeX/blob/main/LICENSE): MIT
-- [Lucide LICENSE](https://github.com/lucide-icons/lucide/blob/main/LICENSE): ISC
-- [TypeScript LICENSE](https://github.com/microsoft/TypeScript/blob/main/LICENSE.txt): Apache-2.0
-- [Playwright LICENSE](https://github.com/microsoft/playwright/blob/main/LICENSE): Apache-2.0
-- [Biome licenses](https://github.com/biomejs/biome): MIT / Apache-2.0 dual
+`package-lock.json` pins resolved versions and integrity hashes. Install with `npm ci`. Follow the [npm audit documentation](https://docs.npmjs.com/auditing-package-dependencies-for-security-vulnerabilities/) to audit all production and development dependencies when the lockfile changes and before release.
 
-`package-lock.json`は解決済みバージョンと完全性ハッシュを固定し、導入は`npm ci`を使う。[npm audit公式文書](https://docs.npmjs.com/auditing-package-dependencies-for-security-vulnerabilities/)に従い、ロック変更時とリリース前に本番・開発依存関係の全体を監査する。
+## OpenAI API and SDK
 
-## OpenAI APIとSDK
+### Library and service
 
-### ライブラリとサービスの区別
+The [official SDK](https://developers.openai.com/api/docs/libraries), `openai`, is an Apache-2.0 open source client library requiring no separate purchase. Model calls use the OpenAI API service. They require an account, credits or billing, applicable service terms and data processing approval.
 
-`openai`はApache-2.0のOSSクライアントライブラリで、ライブラリ利用の追加購入は不要である。モデル呼び出しはOpenAI APIサービスであり、アカウント、クレジット／課金、適用されるサービス規約、データ処理承認が別に必要である。[SDK公式文書](https://developers.openai.com/api/docs/libraries)
+The project confines the Python SDK to the server and allows `gpt-6-luna` and `gpt-6.1-sol`. The review cited the [model catalog](https://developers.openai.com/api/docs/models) for the first model’s focus on cost-sensitive high-volume workloads and the second’s balance of performance and cost. Chapter comparisons run one to five calls sequentially with `store=False`, `0` retries and a `30`-second timeout.
 
-本プロジェクトはOpenAI Python SDKをサーバーへ閉じ込め、モデルを`gpt-6-luna`と`gpt-6.1-sol`の許可リストに限定する。[OpenAI公式モデル一覧](https://developers.openai.com/api/docs/models)は、前者を費用重視の大量処理向け、後者を性能と費用の均衡向けとして掲載している。章別比較は1〜5回を逐次実行し、`store=False`、再試行`0`、タイムアウト`30`秒を指定する。
+### Training and provider retention
 
-### 学習利用とプロバイダー側の保持
+The review recorded the following conditions from [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data).
 
-[OpenAIのデータ制御](https://developers.openai.com/api/docs/guides/your-data)の該当部分:
+- API data is excluded from model training and improvement unless the customer explicitly opts in to sharing.
+- The training data entry for `/v1/responses` is “No.”
+- Ordinary abuse monitoring logs may contain prompts and responses and may be kept for up to 30 days.
+- Eligible customers can configure Modified Abuse Monitoring or Zero Data Retention (ZDR) after approval.
+- `store=false` prevents creation of a stored Responses API response. It does not switch ordinary abuse monitoring to ZDR.
+- Without ZDR, supported models may keep a prompt cache as application state. The encrypted cache is local to the GPU and may persist for up to 24 hours.
 
-- APIデータは明示的なデータ共有への同意がない限り、モデルの学習／改善へ利用しない
-- `/v1/responses`の「学習へのデータ使用」は「なし」
-- 通常の不正利用監視ログはプロンプト／レスポンスを含み得て最大30日保持される
-- Eligible customerは承認後にModified Abuse MonitoringまたはZero Data Retentionを設定できる
-- `store=false`はResponses APIの保存済みレスポンスを作らない指定で、通常の不正利用監視をZDRへ変更する指定ではない
-- ZDRが有効でない場合、対応モデルのプロンプトキャッシュがアプリケーション状態として保持され得る。暗号化されたキャッシュはGPUローカルに置かれ、最大保持期間は24時間である
+Under these conditions the service meets the requirement to exclude input from training. Default settings do not meet a requirement for no provider retention at all. Check organization and project sharing and retention settings before use.
 
-したがって「学習利用なし」には適合するが、「プロバイダー側に一切残らない」には通常設定では適合しない。組織／プロジェクトのデータ共有と保持設定を利用前に確認する。
+### Local retention
 
-### ローカルでの保持
+Chapter comparisons store inputs, outputs, response status, usage, latency, request IDs and instruction hashes in `data/app.db`. They exclude API keys, Authorization headers, developer instruction text and raw SDK objects. Provider and local retention are independent. `store=False` does not remove SQLite records.
 
-章別比較の入力、出力、応答状態、使用量、待ち時間、リクエストID、指示のハッシュは`data/app.db`へ保存する。APIキー、Authorizationヘッダー、開発者指示、未加工のSDKオブジェクトは保存しない。プロバイダー側とローカル側の保持は独立しており、`store=False`はSQLiteを削除しない。
+## Historical Ollama vulnerability review
 
-## Ollamaの脆弱性記録
+The current runtime includes neither Ollama nor local models. This section preserves an earlier review request and decisions to revisit if they return.
 
-Ollamaとローカルモデルは現行実行環境に存在しない。この節は過去の審査要求と、将来再導入する場合の判断記録である。
+### Reported vulnerabilities
 
-### 報告された脆弱性
-
-| CVE | 根本原因 | 攻撃による影響 |
+| CVE | Cause | Potential impact |
 | --- | --- | --- |
-| `CVE-2026-42248` | Windows更新機能がダウンロードした更新実行ファイルの完全性・真正性を検証しない | 更新応答へ介入できる攻撃者が悪意ある実行ファイルを供給し得る |
-| `CVE-2026-42249` | HTTP応答ヘッダー由来の値を未検証でローカルパスへ使い、パストラバーサルを許す | スタートアップディレクトリなどへ任意の実行ファイルを書き込み、永続的なコード実行につながり得る |
+| `CVE-2026-42248` | The Windows updater failed to check the integrity and authenticity of a downloaded executable. | An attacker able to interfere with the update response could supply a malicious executable. |
+| `CVE-2026-42249` | An unchecked HTTP response header supplied part of a local path, allowing traversal. | An arbitrary executable could be written to a location such as the startup directory, potentially resulting in persistent code execution. |
 
-情報源と該当部分:
+The review drew on four sources.
 
-- [CERT Polskaの分析](https://cert.pl/en/posts/2026/04/CVE-2026-42248/): Windows版`0.12.10`から`0.17.5`を検証済みの脆弱な範囲とし、2件を連鎖すると自動・永続的なコード実行になり得ると説明する。
-- [GitHub Advisory CVE-2026-42249](https://github.com/advisories/GHSA-7mp6-jmch-f3fh): 攻撃者が制御するヘッダーを`filepath.Join`へ渡し、準備ディレクトリ外へ書き込めると説明する。
-- [Ollama PR #16100](https://github.com/ollama/ollama/pull/16100): Windows更新処理の堅牢化と検証テストを追加したマージコミット`3d5a011`。
-- [堅牢化コミットとv0.24.0の比較](https://github.com/ollama/ollama/compare/3d5a011...v0.24.0): `v0.24.0`が堅牢化コミットを祖先に含むことを示す。
+- [CERT Polska’s analysis](https://cert.pl/en/posts/2026/04/CVE-2026-42248/) identified Windows versions `0.12.10` through `0.17.5` as confirmed vulnerable and described the potential for automatic, persistent code execution when the issues are combined.
+- [GitHub’s advisory for CVE-2026-42249](https://github.com/advisories/GHSA-7mp6-jmch-f3fh) described an attacker-controlled header passed to `filepath.Join` and the risk of writes outside the staging directory.
+- [Ollama PR #16100](https://github.com/ollama/ollama/pull/16100) introduced Windows updater protections and verification tests in merge commit `3d5a011`.
+- The [comparison with v0.24.0](https://github.com/ollama/ollama/compare/3d5a011...v0.24.0) shows that `v0.24.0` includes the hardening commit in its ancestry.
 
-### バージョンと自動更新の判断
+### Versions and automatic updates
 
-`0.24.0`以上は上記の堅牢化コミットを含むため、この2件だけを理由にWindows自動更新を停止しない。自動更新を止めると後続のセキュリティ修正を受け取れない期間が生じる。次を運用条件にする。
+The review concluded that versions `0.24.0` and later include the hardening commit. These two issues alone therefore did not warrant disabling Windows automatic updates, which could delay subsequent security fixes. The review specified these operating conditions.
 
-- `0.24.0`以上かつ組織が承認した現行バージョンを使う
-- バージョン一覧とリリースノート／コミットの確認を継続する
-- 自動更新または管理配布のどちらかでセキュリティ更新を適時適用する
-- 外向き通信、更新元、エンドポイント保護を監視し、将来の更新機能の脆弱性を別途評価する
+- Use a current, organization-approved release at least as recent as `0.24.0`.
+- Continue reviewing version lists, release notes and commits.
+- Apply security updates promptly through automatic updates or managed distribution.
+- Monitor outbound traffic, update sources and endpoint protection. Evaluate future updater vulnerabilities separately.
 
-`0.24.0`以上という条件は、Ollama全体に他の脆弱性がないことを意味しない。
+Meeting the `0.24.0` minimum does not exclude other vulnerabilities in Ollama.
 
-### ローカル限定運用とログ
+### Local-only operation and logs
 
-[Ollama FAQ](https://docs.ollama.com/faq)は、ローカル実行のプロンプト／データをOllama側が見ないと説明する。一方、クラウド上のモデルは外部処理経路である。同FAQはクラウド機能を無効化する`OLLAMA_NO_CLOUD=1`も示す。
+The [Ollama FAQ](https://docs.ollama.com/faq) states that Ollama does not see prompts or data from local runs. Cloud models involve external processing. The FAQ also describes `OLLAMA_NO_CLOUD=1` to disable cloud features.
 
-ローカル限定運用では、ローカルモデルを選ぶだけに依存せず次を明示する。
+For local-only operation, explicitly configure the following settings in addition to choosing a local model.
 
 ```text
 OLLAMA_HOST=127.0.0.1:11434
@@ -156,25 +153,25 @@ OLLAMA_DEBUG=0
 OLLAMA_DEBUG_LOG_REQUESTS=0
 ```
 
-[Ollamaの環境設定ソース](https://github.com/ollama/ollama/blob/main/envconfig/config.go)の該当部分では、`OLLAMA_NOHISTORY`はreadline履歴を無効化し、`OLLAMA_DEBUG_LOG_REQUESTS`は推論リクエストのディスクログを制御する。これは全ローカル成果物を消す設定ではない。GUIのチャット履歴、モデルファイル、アプリケーション／OSログ、端末履歴、クラッシュダンプ、呼び出し元アプリケーションのログを別に確認する。起動後に有効設定を確認し、履歴ファイルが生成されないことを実機で検証する。
+The [environment configuration code](https://github.com/ollama/ollama/blob/main/envconfig/config.go) identifies `OLLAMA_NOHISTORY` as the control for disabling readline history and `OLLAMA_DEBUG_LOG_REQUESTS` as the control for writing inference requests to disk. Local artifacts can still remain. Check GUI chat history, model files, application and operating system logs, terminal history, crash dumps and caller logs separately. Confirm effective settings after startup and verify on the target device that no history file is created.
 
-### Ollama Cloudの扱い
+### Ollama Cloud
 
-Ollama Cloudを使う場合は、ローカル推論とは別サービスとして審査する。[Ollama FAQ](https://docs.ollama.com/faq)は、クラウド上のモデルでプロンプト／レスポンスをサービス提供のため処理するが、その内容を保存・記録せず、学習にも使わないと説明する。契約、アカウント、リージョン、利用メタデータ、機能変更を利用時点で再確認する。
+Review Ollama Cloud separately from local inference. The [Ollama FAQ](https://docs.ollama.com/faq) states that cloud models process prompts and responses to provide the service without storing, logging or training on their contents. Recheck contracts, account, region, usage metadata and feature changes at the time of use.
 
-### モデルのライセンス
+### Model licensing
 
-Ollama実行ファイルのライセンスと、ダウンロードするモデルのライセンスは別である。モデルカード／レジストリにある利用範囲、商用利用、再配布、帰属表示、許容用途をモデル単位で確認する。小規模な3Bモデルを短時間の学習用途だけに使う場合も、用途の狭さだけでライセンス条件は消えない。
+The Ollama executable and downloaded models have separate licenses. For each model, check the model card or registry for scope, commercial use, redistribution, attribution and acceptable use. Even a small 3B model used briefly for learning remains subject to its license.
 
-## 承認確認表
+## Approval checklist
 
-- [x] 推奨extensionがMicrosoft公式の2件だけであることを確認
-- [x] プロジェクト本体へMIT Licenseを適用
-- [ ] 公式VS CodeとPylance利用termsを組織条件へ照合
-- [ ] OSS notice / license条件を確認
-- [x] `pip-audit`と`npm audit`が許容状態であることを確認
-- [ ] OpenAI API契約、課金、プロジェクト予算を承認
-- [ ] OpenAIのデータ共有へ明示的に同意していないことを確認
-- [ ] 通常の保持期間またはZDR要件を確認
-- [ ] 架空データ限定とローカルSQLiteの保持を承認
-- [ ] Ollama再導入時はバージョン、ネットワーク、ログ、モデルライセンスを再審査
+- [x] Confirm only the two official Microsoft extensions are recommended.
+- [x] Apply the MIT License to the project itself.
+- [ ] Check official VS Code and Pylance terms against organizational requirements.
+- [ ] Check open source notices and license conditions.
+- [x] Confirm that `pip-audit` and `npm audit` results are acceptable.
+- [ ] Approve the OpenAI API agreement, billing and project budget.
+- [ ] Confirm there has been no explicit opt-in to OpenAI data sharing.
+- [ ] Check standard retention periods or ZDR requirements.
+- [ ] Approve fictional-only input and local SQLite retention.
+- [ ] If Ollama returns, reassess version, network, logs and model licenses.

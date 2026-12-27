@@ -1,91 +1,87 @@
-# 章構成と設計の背景
+# Curriculum and design background
 
-## 位置づけ
+[日本語](ja/CURRICULUM.md) · [Documentation](README.md)
 
-Building LLM Systemsは、LLMを使うアプリケーションで、モデルに任せずにコードで確かめるべきことを解説する。各章に実験と参照実装がある。
+## Audience and purpose
 
-PythonとWeb APIの基礎を知っている開発者を対象とする。機械学習の専門知識は必要ない。ここで扱う方法は検討例であり、実験条件のもとで分かったことと、その条件だけでは判断できないことを区別する。
+Building LLM Systems explores which checks developers should implement in code when using a language model. Each chapter includes an experiment and a reference implementation.
 
-## 全章を通した問い
+Basic Python and web API experience is enough. No machine learning background is required. The designs are examples to examine. Each chapter distinguishes what an experiment established under its conditions from what remains unknown.
 
-モデルの出力をそのまま利用できないとき、アプリケーションは何を所有すべきか。
+## The question behind the chapters
 
-この問いを三つの責任へ分ける。
+When model output cannot be used as received, what should the application own?
 
-| 責任 | 確認する対象 |
+| Responsibility | What to check |
 | --- | --- |
-| 観測 | 入力、出力、証拠、状態、使用量、失敗原因を記録できるか |
-| 評価 | 契約、課題達成、重大失敗を事前に定めた条件で判定できるか |
-| 制御 | 権限、予算、停止、再試行、保存をモデルの外側で決められるか |
+| Observation | Can we record inputs, outputs, evidence, state, usage and causes of failure? |
+| Evaluation | Can we check contracts, task completion and critical failures against criteria set in advance? |
+| Control | Can the application decide permissions, budgets, stopping, retries and storage outside the model? |
 
-## 8つの設計問題
+## Eight design questions
 
-各章は独立して読める。順に読むと、モデルの出力を受け入れる条件から、運用を続けるかどうかの判断までを学べる。
+Each chapter stands alone. In sequence, they move from accepting one response to deciding whether to continue operating a system.
 
-| 章 | 設計問題 | アプリケーション側で判断・管理すること |
+| Chapter | Design question | Application responsibilities |
 | --- | --- | --- |
-| 1 確率・サンプリング・不確実性 | 同じ入力から異なる出力をどうテストするか | 実行条件と観測記録 |
-| 2 契約と評価 | 形式が正しい出力をいつ受け入れるか | 構文、意味、根拠の検証 |
-| 3 コンテキスト・記憶・状態 | 何を保存し、今回の入力へ何を含めるか | 状態、選択、圧縮、削除 |
-| 4 検索と証拠 | 検索結果がどの主張を支持するか | 来歴、有効期間、主張との対応 |
-| 5 ツールと副作用 | 誰の権限で外部操作を実行するか | 認可、承認、冪等性、監査 |
-| 6 エージェントループと制御 | 反復をいつ止め、どこから再開するか | 予算、終端状態、チェックポイント |
-| 7 協調と引き継ぎ | 分業が本当に失敗を減らしたか | 役割契約、型付き引き継ぎ、比較 |
-| 8 本番運用と人間の判断 | 誰がリリースと停止を判断するか | 判断材料、責任者、段階公開、復旧 |
+| 1. Probability, sampling and uncertainty | How do we test different outputs from identical inputs? | Run conditions and observation records |
+| 2. Contracts and evaluation | When can we accept well-formed output? | Syntax, meaning and evidence checks |
+| 3. Context, memory and state | What should we save and include in the current input? | State, selection, compression and deletion |
+| 4. Retrieval and evidence | Which claims do the retrieved results support? | Provenance, period of validity and claim mapping |
+| 5. Tools and side effects | Whose authority permits an external operation? | Authorization, approval, idempotency and audit |
+| 6. Agent loops and control | When should iteration stop and where can it resume? | Budgets, terminal states and checkpoints |
+| 7. Collaboration and handoffs | Did dividing work actually reduce failures? | Role contracts, typed handoffs and comparisons |
+| 8. Production operations and human judgment | Who decides whether to release or stop? | Evidence for the decision, accountable people, staged rollout and recovery |
 
-## 通読時の説明順
+## Suggested reading order
 
-中心の問いと8章の独立性は維持し、通読ではモデル出力から運用判断まで責任を広げる。各段階で、前の段階だけでは判断できなかったことと、今回追加する観測・評価・制御を対応付ける。
+The central question stays the same as the scope grows from individual outputs to operational decisions. Each stage adds observations, evaluations or controls needed to answer questions left open by the previous stage.
 
-| 段階 | 章 | 示す内容 | 次へ進む理由 |
+| Stage | Chapters | What to examine | What follows |
 | --- | --- | --- | --- |
-| 出力を観測し、受け入れ条件を決める | 1・2 | 出力の変動、完了・不完全状態、形式と内容の検査を分ける | 受け入れ判断には、今回使った状態と根拠も必要になる |
-| 入力の状態と根拠を管理する | 3・4 | 保存した情報の選択、現在の入力への組立て、検索結果と主張の対応を追う | 根拠を持つ提案でも、外部操作の権限は別に判断する必要がある |
-| 操作と反復を制御する | 5・6 | 提案・認可・承認・実行を分け、予算、停止、再開の所有先を確かめる | 処理を分担すると、引き継ぎと失敗の責任も増える |
-| 分業と運用判断を評価する | 7・8 | 引き継ぎの契約、品質と費用の比較、リリース・停止の判断材料を確認する | 固定条件で確かめた範囲と、実利用へ持ち越す未確認事項を示す |
+| Observe output and define acceptance | 1–2 | Distinguish variation, complete and incomplete responses, format and content checks. | Acceptance also depends on the state and evidence used. |
+| Manage input state and evidence | 3–4 | Trace the selection and assembly of stored information and the links between retrieval and claims. | Even a well-supported proposal needs separate authorization to act. |
+| Control actions and iteration | 5–6 | Separate proposal, authorization, approval and execution. Identify who owns budgets, stopping and resumption. | Dividing work adds responsibility for handoffs and failures. |
+| Evaluate collaboration and operations | 7–8 | Examine handoff contracts, quality and cost comparisons and evidence for release or shutdown. | State what the fixed conditions established and what needs checking in use. |
 
-各章の結論は、どの入力を、どの規則で、どこまで受け入れるかという形で記述する。基準案と候補案を同じケースで比較し、重大失敗の減少だけでなく、正常な入力の過剰な拒否、追加費用、待ち時間も適用限界として読む。計測されていない項目は未計測とする。
+Each conclusion specifies which inputs a rule accepts and how far that acceptance extends. Compare baseline and candidate on the same cases. Along with any reduction in critical failures, examine overrejection of valid inputs, incremental cost and latency. Mark unmeasured quantities as such.
 
-一入力の制御実験、固定ケースの計算結果、仮定した `declared` 結果、実モデルの観測を区別する。特に第7章の協調比較は実際の複数Agent実行の効果を検証したものではない。登録済みケースでの規則の動作と、未知入力やモデル更新後の性能も区別する。
+Distinguish a single-input control experiment, computed fixed results, assumed `declared` results and live observations. In particular, Chapter 7 does not test the effects of running multiple agents. Results on registered cases cannot predict performance on unfamiliar inputs or after model updates.
 
-これは章をつなぐ説明方針であり、章横断の新しい評価ジョブや独立画面を追加する計画ではない。章本文と実験の正本は既存のcontent層に保ち、説明の点検順と残件は [プロジェクト引き継ぎ](maintainers/PROJECT_HANDOFF.md#次の作業と完了条件) で管理する。
+This sequence connects the chapters without adding a cross-chapter evaluation job or a separate screen. Maintain chapter text and experiments in the existing content layer. The [project handoff](maintainers/PROJECT_HANDOFF.md#next-steps-and-completion-criteria) tracks review order and outstanding work.
 
-## 各章の構成
+## Inside a chapter
 
-章ページは次の順に進む。
+1. **Question.** Identify the current state, problem and decision.
+2. **Explanation.** Follow the process, main theory, concrete examples and failures.
+3. **Experiment design.** Choose what to vary, what to hold fixed and when to reject the design.
+4. **Experiment.** Observe Python rules, fixed comparisons and optional live runs separately.
+5. **Reference implementation.** Read the decision logic and tests.
+6. **Evaluation.** Distinguish observations, checks of understanding and limits of applicability.
 
-1. **問い:** 現在の状態、起きる問題、設計判断を確認する
-2. **解説:** 処理の流れ、中心理論、具体例、失敗例を読む
-3. **実験設計:** 変える条件、固定する条件、棄却条件を決める
-4. **設計実験:** Python規則、固定ケース比較、任意のモデル実行を分けて観測する
-5. **参照実装**　判定処理とそのテストを読む。
-6. **評価:** 観測結果、理解確認、適用限界を区別する
+Expand the supplementary material on ontology, epistemology, normative reasoning, equations, detailed terms and implementation exercises after the main explanation to examine assumptions or implementation more closely.
 
-存在論・認識論・規範論、数式、詳細な用語、実装演習は補助資料として折りたたむ。中心の説明を読んだ後、前提や実装を深く確認するときに開く。
+## Three kinds of experiment
 
-## 三つの実験
-
-| 実験 | データと外部接続 | 確認できること |
+| Experiment | Data and connections | What you can check |
 | --- | --- | --- |
-| 一入力の制御実験 | 架空入力、外部接続なし | Python規則が一つの入力をどう処理するか |
-| 固定ケース比較 | 章ごとの架空ケース、外部接続なし | 登録済みケースで候補案が基準案より失敗を減らすか |
-| モデル反復実行 | OpenAI API、ローカルSQLiteへ保存 | 同batchで1〜5回観測した応答状態、出力、使用量、待ち時間の差と章固有の検査 |
+| Single-input control | Fictional input, offline | How Python rules process one input |
+| Fixed-case comparison | Fictional cases per chapter, offline | Whether the candidate reduces failures on registered cases |
+| Repeated model calls | OpenAI API with local SQLite storage | Differences in status, output, usage and latency across one to five calls in one batch, plus chapter-specific checks |
 
-固定ケース比較の費用と待ち時間は相対値であり、API料金や実時間ではない。登録済みケースを通過しても、未登録入力や実利用分布に対する性能は証明しない。
+Fixed costs and latencies are relative values. They do not represent API prices or elapsed time. Passing registered cases cannot establish performance on unregistered input or the real distribution of use.
 
-## 数学と哲学を使う範囲
+## Mathematics and philosophy
 
-数式は、対象と観測量の関係を曖昧にしないために使う。各式には記号、仮定、設計上の用途、適用限界を付ける。
+Equations make the relationship between a subject and its observable quantities precise. Each includes notation, assumptions, design use and limitations.
 
-存在論・認識論・規範論は、次の三点を分けるために使う。
+- **Ontology** asks which states, events and relationships represent the subject.
+- **Epistemology** asks what observations establish and where generalization fails.
+- **Normative reasoning** asks which losses, permissions and responsibilities guide the choice.
 
-- 対象をどの状態、イベント、関係として表すか
-- 観測から何を知ることができ、何を一般化できないか
-- どの損失、権限、責任に基づいて設計を選ぶか
+Tie the analysis to examples, fixed cases and specific responsibilities in code before drawing conclusions.
 
-抽象的な議論だけで結論を出さず、具体例、固定ケース、コード上の責任へ接続する。
-
-## 参照資料
+## References
 
 - [OpenAI SDKs and CLI](https://developers.openai.com/api/docs/libraries)
 - [OpenAI Agents SDK](https://developers.openai.com/api/docs/guides/agents/sdk)

@@ -1,8 +1,10 @@
-# アーキテクチャ
+# Architecture
 
-## システム境界
+[日本語](ja/ARCHITECTURE.md) · [Documentation](README.md)
 
-Building LLM Systemsは、一人の利用者がローカルで動かす技術ガイドと参照実装である。ブラウザーは表示と操作を担当し、判断規則、モデル接続、保存はPython実行環境に置く。
+## System boundary
+
+Building LLM Systems combines a handbook and a reference implementation for one person running it locally. The browser handles display and interaction. Python runs the decision rules, talks to the model and stores results.
 
 ```text
 Browser
@@ -14,93 +16,93 @@ Browser
               -> SQLite
 ```
 
-開発時はViteが`3000`、Uvicornが`8000`で動き、Viteが`/api`をプロキシする。本番相当のローカル実行では、FastAPIがビルド済みSPAとAPIを`3000`から配信する。
+During development, Vite runs on `3000` and proxies `/api` to Uvicorn on `8000`. In a local production-style run, FastAPI serves the built single-page application and API on `3000`.
 
-## 責任の分け方
+## Responsibilities
 
-| 層 | 担当する処理 |
+| Layer | Responsibilities |
 | --- | --- |
-| React | 入力、実験条件、結果、実行経路の表示 |
-| FastAPI | HTTP契約、入力検証、依存関係の解決、エラー変換 |
-| Domain | 契約、検索、権限、状態遷移、停止条件、固定ケースの採点 |
-| Services | OpenAI呼び出しと複数回実行の順序 |
-| Infrastructure | SQLite接続、スキーマ、実行記録の追記と読出し |
+| React | Display inputs, experiment conditions, results and execution paths |
+| FastAPI | Define HTTP contracts, validate input, resolve dependencies and map errors |
+| Domain | Apply contracts, retrieval, permissions, transitions, stopping rules and scoring for fixed cases |
+| Services | Orchestrate OpenAI calls and repeated runs |
+| Infrastructure | Manage SQLite connections and schema, append and read run records |
 
-モデルは文章や操作案を生成する。アプリケーションは出力を検証し、認可と承認を経て操作を実行する。状態、予算、データの保存もアプリケーション側で管理する。
+The model generates text or proposes an action. The application validates the output, checks authorization and obtains approval before acting. It also manages state, budget and persistence.
 
-## REST APIの境界
+## REST API
 
-UIとPythonの境界には`/api/v1`のREST APIを使う。Pydantic契約からOpenAPIを生成し、同じ挙動をReact、curl、pytestから検証できるようにする。
+React and Python communicate through `/api/v1`. Pydantic contracts generate OpenAPI so React, curl and pytest can exercise the same behavior.
 
-| メソッド | パス | 責務 |
+| Method | Path | Behavior |
 | --- | --- | --- |
-| `GET` | `/api/v1/health` | プロセスの健全性 |
-| `GET` | `/api/v1/runtime-config` | API利用可否、モデル許可リスト、実行上限 |
-| `GET` / `POST` | `/api/v1/runs` | 直近20件に含まれる各バッチの保存済み実行をすべて取得。POSTではモデルを1〜5回実行し、保存失敗時は500と保存確認済みの件数を返して停止 |
-| `POST` | `/api/v1/experiments/*` | 章ごとの一入力に対する判断過程 |
-| `GET` | `/api/v1/labs/{chapter_slug}` | 固定した設計案、ケース、判断規則 |
-| `POST` | `/api/v1/labs/{chapter_slug}/comparisons` | 基準案と候補案の固定ケース比較 |
+| `GET` | `/api/v1/health` | Report process health. |
+| `GET` | `/api/v1/runtime-config` | Report API availability, allowed models and run limits. |
+| `GET` / `POST` | `/api/v1/runs` | GET returns every saved run from each batch represented among the 20 most recent records. POST makes one to five model calls. On a storage failure, stop and return 500 with the count confirmed saved. |
+| `POST` | `/api/v1/experiments/*` | Show how the chapter’s rules decide on one input. |
+| `GET` | `/api/v1/labs/{chapter_slug}` | Return fixed designs, cases and decision rules. |
+| `POST` | `/api/v1/labs/{chapter_slug}/comparisons` | Compare a baseline and candidate on fixed cases. |
 
-対話型API文書は`/api/docs`、OpenAPI JSONは`/api/v1/openapi.json`で公開する。Python内部はスネークケース、通信形式はキャメルケースに統一する。
+Interactive documentation is available at `/api/docs` and OpenAPI JSON at `/api/v1/openapi.json`. Python uses snake_case internally and camelCase on the wire.
 
-## 章ページの実行経路
+## Three paths through a chapter
 
-一つの章には三つの確認方法がある。目的が異なるため、結果を同じ証拠として扱わない。
+The paths answer different questions. Keep their evidence distinct.
 
 ```text
-一入力の制御実験
-  -> 純粋なPython規則
-  -> 判断過程を表示
+Single-input control experiment
+  -> Apply pure Python rules
+  -> Show how the decision was reached
 
-固定ケース比較
-  -> 基準案と候補案を同じケースへ適用
-  -> 通過数、重大失敗、相対的な費用と待ち時間を比較
+Fixed-case comparison
+  -> Apply the baseline and candidate to the same cases
+  -> Compare passes, critical failures, relative cost and latency
 
-任意のモデル実行
-  -> OpenAI Responses APIを1〜5回呼び出す
-  -> 完了・不完全の状態、出力、使用量、待ち時間をSQLiteへ追記
-  -> 保存値からbatch単位の差と章固有の契約検査を再計算
+Optional live model run
+  -> Call the OpenAI Responses API one to five times
+  -> Append completion status, output, usage and latency to SQLite
+  -> Recompute batch differences and chapter-specific checks from stored values
 ```
 
-制御実験と固定ケース比較は架空データだけを使い、OpenAI APIへ送信せずSQLiteにも保存しない。権限、復旧、リリースの比較は候補ごとのPython方針を同じ入力へ適用する。協調処理は複数Agentを実行せず、仮定したケース結果を`declared`として表示する。固定ケースの費用と待ち時間は設計間の相対値であり、API料金や実測時間ではない。
+Control experiments and fixed comparisons use only fictional data. They neither call OpenAI nor write to SQLite. Permission, recovery and release comparisons apply each candidate’s Python policy to identical inputs. The collaboration comparison uses assumed case outcomes labeled `declared`. It runs no agents. Costs and latencies in fixed cases are relative units with no direct interpretation as API charges or measured durations.
 
-## モデル実行
+## Model execution
 
-OpenAI Python SDKを直接使う。`openai_runner.py`は1回の呼び出し結果を`ExperimentRun`に変換する。`run_workflow.py`は1〜5回の呼び出しを順に実行し、結果を保存する順序を決める。
+The application uses the OpenAI Python SDK directly. `openai_runner.py` converts a single result to an `ExperimentRun`. `run_workflow.py` sequences one to five calls and controls when results are saved.
 
-- APIキーはサーバーだけが読む
-- `Host`は`127.0.0.1`と`localhost`だけを受け入れる
-- Browserからの状態変更は許可したlocal `Origin`だけを受け入れる
-- モデルは許可リストから選ぶ
-- `store=False`、再試行`0`、タイムアウト`30`秒をサーバーで固定する
-- 出力上限は800トークンとし、ブラウザーから変更できない
-- Providerが確定した完了または不完全応答を一回ごとに保存し、後続callの失敗時も保存済み記録を残す
-- `status`、不完全理由、reasoning tokenを出力と分け、不完全応答を完了標本の評価へ混ぜない
-- 使用量が欠落した応答を0トークンとして保存せず、観測不能な失敗として扱う
-- 第2章では指示だけでJSONを求めるText出力とProviderが強制するJSON Schemaを切り替え、保存した出力へ同じ契約検査を適用する
-- プロバイダーのエラー本文をブラウザーや通常ログへ返さない
+- Only the server reads the API key.
+- Accept only `127.0.0.1` and `localhost` as `Host` values.
+- Accept browser requests that modify state only from an allowed local `Origin`.
+- Choose models from an allowlist.
+- The server fixes `store=False`, retries at `0` and timeout at `30` seconds.
+- The browser cannot override the 800-token output limit.
+- Save each complete or incomplete response as soon as the provider finalizes it. Keep saved records if a subsequent call fails.
+- Store `status`, the reason for incompleteness and reasoning token counts separately from the output. Exclude incomplete responses from evaluation of completed samples.
+- Missing usage means the observation failed. Never save it as zero tokens.
+- In Chapter 2, switch between Text with instructions requesting JSON and provider-enforced JSON Schema. Apply the same contract checks to saved outputs.
+- Keep provider error bodies out of the browser and ordinary logs.
 
-LangChain、LangGraph、OpenAI Agents SDKは現時点の実行時依存関係ではない。状態管理や復旧に必要になった場合、同じ課題と評価条件でSDK直接利用と比較してから導入する。
+LangChain, LangGraph and the OpenAI Agents SDK are absent from the current runtime. If state management or recovery calls for one of them, compare it against direct SDK use on the same task and evaluation conditions before adoption.
 
-## データ
+## Data
 
-SQLiteへ保存するのは`ExperimentRun`だけである。
+SQLite stores only `ExperimentRun` records.
 
-| 保存する | 保存しない |
+| Saved | Excluded |
 | --- | --- |
-| 章、batch ID、モデル、応答形式、入力、出力 | APIキー、Authorizationヘッダー |
-| 完了・不完全の状態、不完全理由 | 開発者指示の本文 |
-| 入出力・reasoningのトークン数、待ち時間 | 未加工のSDK応答、エラー本文 |
-| 指示のSHA-256、リクエストID、実行日時 | 反復回数 |
+| Chapter, batch ID, model, response format, input and output | API key and Authorization header |
+| Complete or incomplete status, reason for incompleteness | Developer instruction text |
+| Input, output and reasoning token counts, latency | Raw SDK response and error body |
+| Instruction SHA-256, request ID and run time | Requested repetition count |
 
-開発者指示は本文ではなく照合用ハッシュだけを保存するため、保存済み記録だけから同じ呼び出しを完全には再構成できない。画面上の「入力を初期値へ戻す」は現行の章データへ戻す操作であり、過去の呼び出しを再現する操作ではない。
+Only a hash of the developer instructions is available for comparison. Stored records alone cannot reconstruct the exact call. The **入力を初期値へ戻す** control resets the input to current chapter defaults. It cannot replay an earlier call.
 
-## 章データ
+## Chapter data
 
-章本文と実験プロンプトの正本は`src/building_llm_systems/content/`に置く。章に必要な説明、分析枠組み、実験条件、参照実装の件数と形式はPydantic contractで検証する。TypeScriptも同じJSONを読み、技術ガイドの一覧と章ページで別の本文を管理しない。
+Edit chapter text and experimental prompts in `src/building_llm_systems/content/`. Pydantic checks the number and shape of explanations, analytical frameworks, experiment conditions and implementation references. TypeScript reads the same JSON for the guide and chapter pages.
 
-`/handbook`は8章の入口だけを表示する。詳細な解説、実験、参照実装は`/chapters/<slug>`へ集約し、各章を単独で読めるようにする。
+`/handbook` lists the eight chapters. Each `/chapters/<slug>` page stands on its own, with explanations, experiments and implementation references.
 
-## ライフサイクル
+## Lifecycle
 
-SQLiteファイルは`data/app.db`に置き、Git管理しない。起動時に章データを検証し、SQLiteは`PRAGMA user_version`による前進migrationを適用する。新しすぎる、または既知の契約と一致しないschemaでは配信を開始しない。ローカル単一利用者を対象とするため、ログイン、テナント、遠隔同期、分散キューは持たない。
+The local SQLite file `data/app.db` stays out of Git. Startup validates chapter data and applies forward migrations using `PRAGMA user_version`. A newer or unrecognized schema prevents startup. The application has no login, tenants, remote synchronization or distributed queue because it targets one local user.

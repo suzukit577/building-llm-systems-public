@@ -1,3 +1,3 @@
 """型検証済みcurriculum dataのpackage"""
 
-# JSONをpackage dataとして保持し、Python runtimeとReact buildが同じ正本を読む
+# Python はパッケージに含めた chapters.json を実行時に読み、React は同じファイルをビルド時に取り込む

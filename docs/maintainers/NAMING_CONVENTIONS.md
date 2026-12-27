@@ -1,22 +1,27 @@
-# 命名規約
+# Naming conventions
 
-## プロジェクト名の表記
+[日本語](../ja/maintainers/NAMING_CONVENTIONS.md) · [Documentation](../README.md)
 
-- プロジェクト名: `Building LLM Systems`
-- リポジトリ名、Python配布名: `building-llm-systems`
-- Python import package: `building_llm_systems`
-- 現行資料で`workshop`、`session`、`lecture`を使わない
-- 8つの単位は「章」、6段階の進め方は「フェーズ」と呼ぶ
-- 章を選ぶ画面は「技術ガイド」、解説と実験を扱う単位は「章ページ」、条件を変えて観測する部分は「設計実験」と呼ぶ
-- 設計判断に対応する実在のソースとテストは「参照実装」と呼び、学習者が未完成コードを補う実装演習とは区別する
-- Pythonの固定規則を操作する部分は「バックエンド制御シミュレーター」と呼び、「決定論的な実験」と表示しない
-- `Lab`、`ハンドブック`、`Notebook`を利用者向け名称として使わない
+## Project and interface names
 
-## 章の識別子
+| Use | Name |
+| --- | --- |
+| Project | `Building LLM Systems` |
+| Repository and Python distribution | `building-llm-systems` |
+| Python import package | `building_llm_systems` |
 
-人が見る章番号は`1`から`8`、ルートとデータベースのキーは番号なしのケバブケースによるスラッグを使う。
+- Avoid `workshop`, `session` and `lecture` in current materials.
+- Call the eight units chapters (章) and the six steps phases (フェーズ).
+- Use 技術ガイド for the chapter selector, 章ページ for the page containing the explanation and experiment, and 設計実験 for the part where readers vary conditions and observe results.
+- Use 参照実装 for real source and tests tied to a design decision. Distinguish them from implementation exercises in which learners fill in unfinished code.
+- Call the interactive Python rules バックエンド制御シミュレーター. Avoid the label 決定論的な実験.
+- Keep `Lab`, `ハンドブック` and `Notebook` out of user-facing names.
 
-| 番号 | スラッグ |
+## Chapter identifiers
+
+Display chapter numbers `1` to `8`. Use unnumbered kebab-case slugs for routes and database keys.
+
+| Number | Slug |
 | --- | --- |
 | 1 | `probability-sampling-uncertainty` |
 | 2 | `contracts-evaluation` |
@@ -27,42 +32,46 @@
 | 7 | `coordination-handoffs` |
 | 8 | `production-human-judgment` |
 
-スラッグはSQLiteの永続キーである。変更時は教材、ルート、保存済み記録の移行を同時に設計する。
+Slugs persist as SQLite keys. Plan content, routing and stored-record migration together before changing one.
 
-## ソースファイル
+## Source files
 
-- Pythonのモジュール／パッケージ: スネークケース
-- Pythonのクラス: パスカルケース、関数／変数: スネークケース
-- Reactコンポーネントのファイル名: ケバブケース、公開名: パスカルケース
-- TypeScript補助ファイル名: ケバブケース、公開名: キャメルケースまたはパスカルケースの型
-- Pythonテスト: `test_<responsibility>.py`
-- TypeScriptテスト: `<responsibility>.test.ts`
-- ブラウザーテスト: `tests/e2e/<surface>.spec.ts`
-- スタイルシート: 一つのUI画面または責任ごとのケバブケース
-- 生成成果物: `output/<format>/`配下の小文字ケバブケース
+| Item | Convention |
+| --- | --- |
+| Python modules and packages | snake_case |
+| Python classes, functions and variables | PascalCase for classes, snake_case for functions and variables |
+| React components | kebab-case files, PascalCase exports |
+| TypeScript helpers | kebab-case files, camelCase exports or PascalCase types |
+| Python tests | `test_<responsibility>.py` |
+| TypeScript tests | `<responsibility>.test.ts` |
+| Browser tests | `tests/e2e/<surface>.spec.ts` |
+| Stylesheets | kebab-case per screen or responsibility |
+| Generated artifacts | Lowercase kebab-case under `output/<format>/` |
 
-章ごとのアプリケーションディレクトリを作らない。共有ルートが検証済み教材データを描画し、画面構造のずれを防ぐ。
+Avoid separate application directories for each chapter. Shared routes render validated material to keep page structures aligned.
 
-## RESTリソース
+## REST resources
 
-- バージョン接頭辞は`/api/v1`
-- コレクションは複数形名詞を使う: `/runs`
-- 計算処理は作成される観測リソースとして名詞化する: `/contract-evaluations`
-- リソース識別子はパス、絞り込み条件はクエリー、変更内容は本文へ置く
-- Python内部はスネークケース、JSON通信形式はキャメルケース
-- エラー詳細は秘密情報やプロバイダー本文を含まない安定した表現にする
+- Prefix versions with `/api/v1`.
+- Use plural nouns for collections, such as `/runs`.
+- Name computations after the observation resource they create, such as `/contract-evaluations`.
+- Put identifiers in paths, filters in queries and changes in bodies.
+- Use snake_case within Python and camelCase for JSON on the wire.
+- Return stable error details without secrets or provider response bodies.
 
-## ドメイン語彙
+## Domain vocabulary
 
-- `model`（モデル）: プロバイダーが公開する条件付き確率モデル
-- `sampling`（サンプリング）: トークン選択を含む確率的生成過程
-- `run`（実行）: 一つのプロバイダーリクエストと観測記録
-- `context`（コンテキスト）: 現在のリクエストへ送る内容
-- `memory`（記憶）: 状態を保存し、コンテキストへ選択するアプリケーション方針
-- `proposal`（提案）: 実行権限を持たない、モデル生成の操作候補
-- `approval`（承認）: 明示的な許可判断
-- `checkpoint`（チェックポイント）: 実行を再開できる確定済み状態
-- `evidence`（証拠）: 主張を支持する観測または情報源。真理そのものではない
-- `decision`（判断）: 人が決めるか、方針に従って決まる採用・棄却・リリースの判断
+| Term | Meaning |
+| --- | --- |
+| `model` (モデル) | A conditional probability model exposed by a provider |
+| `sampling` (サンプリング) | A stochastic generation process including token selection |
+| `run` (実行) | One provider request and the corresponding observation |
+| `context` (コンテキスト) | Content sent with the current request |
+| `memory` (記憶) | An application policy for storing state and selecting it for context |
+| `proposal` (提案) | A model-generated candidate action without execution authority |
+| `approval` (承認) | An explicit decision to grant permission |
+| `checkpoint` (チェックポイント) | Committed state from which execution can resume |
+| `evidence` (証拠) | An observation or source supporting a claim, with no guarantee of truth |
+| `decision` (判断) | Acceptance, rejection or release determined by a person or policy |
 
-実装が「保存状態をコンテキストへ選んだ」ことを「モデルが記憶した」と表現しない。
+When the application selects stored state for context, describe that operation directly. Avoid saying the model remembered it.

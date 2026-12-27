@@ -1,61 +1,65 @@
-# 依存関係の方針
+# Dependency policy
 
-## 正本
+[日本語](../ja/maintainers/DEPENDENCY_POLICY.md) · [Documentation](../README.md)
 
-| エコシステム | 直接指定 | 解決済みロック |
+## Where versions are specified
+
+| Ecosystem | Declared in | Resolved by |
 | --- | --- | --- |
 | Python | `pyproject.toml` | `uv.lock` |
 | Web | `package.json` | `package-lock.json` |
-| 実行環境のバージョン | `.python-version`, `.nvmrc` | CIのセットアップ |
+| Runtime versions | `.python-version`, `.nvmrc` | CI setup |
 
-Pythonは`uv sync --locked`、Webは`npm ci`で導入する。手作業でロックファイルだけを編集しない。
+Install Python dependencies with `uv sync --locked` and web dependencies with `npm ci`. Do not edit a lockfile by hand in isolation.
 
-## 追加基準
+## Adding a dependency
 
-依存関係を追加する前に、標準ライブラリまたは既存依存で実現できないか確認する。追加時は次を記録する。
+First check whether the standard library or an existing dependency can do the job. When adding a package, record
 
-- 実装上の必要性と標準ライブラリでは不足する理由
-- ライセンスと再配布条件
-- 保守状況とリリース頻度
-- 公開された脆弱性情報と更新手段
-- 間接依存関係、ネイティブビルド、インストールスクリプト
-- ネットワーク、テレメトリー、秘密情報、データ保持への影響
-- 削除または代替への移行経路
+- the implementation need and where the standard library falls short
+- license and redistribution conditions
+- maintenance activity and release frequency
+- published vulnerabilities and update mechanisms
+- transitive dependencies, native builds and installation scripts
+- effects on network traffic, telemetry, secrets and data retention
+- a path for removal or replacement.
 
-ソースコードから直接読み込むパッケージは直接依存関係へ宣言する。間接依存関係の偶然の存在へ依存しない。
+Declare packages imported directly in source as direct dependencies. Never rely on their incidental presence through another package.
 
-## 現在の責務分担
+## Current responsibilities
 
-- FastAPI / Starlette: HTTP、OpenAPI、ミドルウェア、静的配信
-- Pydantic / pydantic-settings: 通信契約と環境設定
-- OpenAI Python SDK: Responses API接続
-- Python標準`sqlite3`: 永続化。ORMは追加しない
-- React / React Router: 表示とブラウザールート
-- Lucide React: アイコン
-- Vite: フロントエンドのビルドと開発用プロキシ
-- Ruff / mypy / pytest: Pythonの品質管理
-- Biome / TypeScript / Vitest / Playwright: Webの品質管理
+| Packages | Responsibility |
+| --- | --- |
+| FastAPI / Starlette | HTTP, OpenAPI, middleware and static files |
+| Pydantic / pydantic-settings | Wire contracts and environment configuration |
+| OpenAI Python SDK | Responses API integration |
+| Python `sqlite3` | Persistence without an ORM |
+| React / React Router | Rendering and browser routes |
+| Lucide React | Icons |
+| Vite | Frontend builds and the development proxy |
+| Ruff / mypy / pytest | Python quality checks |
+| Biome / TypeScript / Vitest / Playwright | Web quality checks |
 
-同じ責任を持つライブラリを並行導入しない。
+Avoid parallel libraries for the same responsibility.
 
-## OpenAIとの境界
+## OpenAI boundary
 
-- 直接リクエストには公式`openai` Pythonパッケージを使う
-- モデルはサーバーの許可リストで管理する
-- APIキーはGit管理外の`.env`またはサーバーのOS環境変数からだけ読む
-- Responses API requestへ`store=False`を明示する
-- SDKの自動再試行は`0`とし、処理全体の再試行をアプリケーション方針で判断する
-- LangChain、LangGraph、Agents SDKは比較評価なしに共通実行環境へ導入しない
+- Use the official `openai` Python package for direct requests.
+- Maintain the model allowlist on the server.
+- Read the API key only from an untracked `.env` or the server’s operating system environment.
+- Specify `store=False` on Responses API requests.
+- Set SDK retries to `0`. Application policy determines whether to retry the entire operation.
+- Compare LangChain, LangGraph or the Agents SDK with the baseline before adding any of them to the shared runtime.
 
-## バージョン方針
+## Version policy
 
-`pyproject.toml`は互換範囲、`uv.lock`は実際の解決済みバージョンを記録する。`package.json`の直接依存関係は正確なバージョンを保存する。
+`pyproject.toml` records compatible ranges and `uv.lock` records resolved versions. Save exact versions of direct dependencies in `package.json`.
 
-依存関係の更新は一つのエコシステム単位で行い、API移行、ロック差分、脆弱性情報、テスト結果をレビューする。メジャー更新は挙動変更として扱う。
+Update one ecosystem at a time. Review API migrations, lockfile differences, vulnerability information and test results. Treat major upgrades as behavior changes.
 
-[Dependabot](../../.github/dependabot.yml)は、ReactとReact DOMの通常更新を同じグループにまとめる。両方のバージョンをそろえて動作を確認する。その他の依存関係は、マイナー更新とパッチ更新をuv、npm、GitHub Actionsごとにまとめ、メジャー更新は個別に確認する。セキュリティ更新にはこのグループ分けを適用しない。
+[Dependabot](../../.github/dependabot.yml) groups routine React and React DOM updates. Align the two versions and verify them together. For other packages, group minor and patch updates by uv, npm and GitHub Actions. Review major upgrades individually. This grouping excludes security updates.
 
-## 検証
+## Verification
 
 ```bash
 uv sync --locked --cache-dir .uv-cache
@@ -65,6 +69,6 @@ npm run test:e2e
 npm run audit
 ```
 
-`npm run audit`はnpmの全ロック依存と、`uv.lock`からexportした全依存グループを検査する。ローカルproject自身は公開packageではないためPython監査対象から除外する。Security workflowはpull request、`main`へのpush、週次schedule、手動実行で同じコマンドを実行する。
+`npm run audit` checks all locked npm dependencies and all groups exported from `uv.lock`. The Python audit excludes the local project itself because it is unpublished. The security workflow runs the same command on pull requests, pushes to `main`, a weekly schedule and manual runs.
 
-監査0件は実行日時点の既知脆弱性情報に対する結果である。修正版がない脆弱性は、到達可能性、入力経路、権限、代替パッケージを評価し、抑止策と期限を適合性レビューへ記録する。例外を設ける場合は脆弱性ID、理由、緩和策、失効日を記録し、監査コマンドへ無期限の除外を追加しない。
+Zero findings reflects only known advisories on the audit date. If there is no fix, assess reachability, input paths, permissions and alternatives. Record mitigations and a deadline in the compliance review. For any exception, record the vulnerability ID, justification, mitigation and expiry date. Do not add indefinite exclusions to audit commands.

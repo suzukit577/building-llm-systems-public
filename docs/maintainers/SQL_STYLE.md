@@ -1,18 +1,20 @@
-# SQLコーディング規約
+# SQLite conventions
 
-## 目的
+[日本語](../ja/maintainers/SQL_STYLE.md) · [Documentation](../README.md)
 
-Python 標準の `sqlite3` を安全に使い、SQL の構造、実行時の値、row grain、日時、保存対象、transaction 境界を review できる状態に保つ。この文書を Building LLM Systems の project-local SQL profile とする。
+## Purpose
 
-## 適用範囲
+These are the SQL conventions for Building LLM Systems. They cover safe use of Python’s standard `sqlite3` module and help reviewers inspect SQL structure, runtime values, row granularity, timestamps, stored data and transaction boundaries.
 
-- `src/building_llm_systems/infrastructure/` の SQLite connection、schema、repository。
-- SQLite の挙動を確認する test。
-- `data/app.db` に保存するモデル実行。
+## Scope
 
-## 値と SQL を分離する
+- SQLite connections, schema and repositories in `src/building_llm_systems/infrastructure/`
+- Tests of SQLite behavior
+- Model runs saved in `data/app.db`
 
-実行時に決まる値は SQL 文字列へ補間せず、`sqlite3` の `?` placeholder と parameter sequence を使う。
+## Separate values from SQL
+
+Pass runtime values as a sequence for `sqlite3` placeholders (`?`).
 
 ```python
 query_select_runs = """
@@ -26,50 +28,50 @@ query_select_runs = """
 rows = connection.execute(query_select_runs, (chapter_slug, limit)).fetchall()
 ```
 
-- f-string、`str.format()`、文字列結合、`%` 演算で値を SQL へ埋め込まない。
-- Table 名、column 名、sort direction、operator は placeholder へ bind できない。固定 SQL を選ぶか、code 内の allowlist から写像する。
-- 動的な identifier が不要な設計を優先する。
-- 複数行または再利用する SQL は、役割が分かる `query_<動作>_<対象>` へ格納する。
-- 固定した短い `PRAGMA`、transaction 制御文、単純な query literal は直接実行できるが、実行時 data を含めない。
+- Never embed values with f-strings, `str.format()`, concatenation or `%`.
+- Placeholders cannot bind table names, column names, sort directions or operators. Choose fixed SQL or map through an allowlist in code.
+- Prefer designs that avoid dynamic identifiers.
+- Store multiline or reusable SQL in descriptively named variables of the form `query_<action>_<target>`.
+- Short fixed `PRAGMA` statements, transaction controls and simple query literals may run directly if they contain no runtime data.
 
-`tests/python/test_sql_policy.py` は、`execute()`、`executemany()`、`executescript()` へ f-string、連結、format call 等で組み立てた SQL を渡す変更と、parameter のない `?` placeholder を検出する。識別子、row grain、transaction の意味は review でも確認する。
+`tests/python/test_sql_policy.py` detects SQL built with f-strings, concatenation, format calls and similar expressions passed to `execute()`, `executemany()` or `executescript()`. It also detects `?` placeholders without parameters. Review identifiers, row granularity and transaction semantics manually too.
 
-## Schema と row grain
+## Schema and row granularity
 
-| Table | 一行の意味 | Key |
+| Table | One row represents | Key |
 | --- | --- | --- |
-| `experiment_runs` | Providerが完了・不完全と確定した一回の model request | `id` |
+| `experiment_runs` | One model request the provider marked complete or incomplete | `id` |
 
-- `SELECT *` を新規 SQL へ追加せず、repository が返す contract に必要な column を明示する。既存 query を変更するときも明示列へ移行する。
-- `INSERT` は対象 column を明示する。
-- `NOT NULL`、`CHECK`、`PRIMARY KEY` は application validation の代替ではなく、永続化境界の invariant として保つ。
-- Schema の正本は `infrastructure/database.py` である。既存 DB と互換でない変更には migration または明示的な再作成手順と回帰 test を用意する。
+- Explicitly select columns required by the repository contract. Avoid `SELECT *` in new queries and switch existing queries to explicit columns when editing them.
+- List target columns in `INSERT`.
+- Preserve `NOT NULL`, `CHECK` and `PRIMARY KEY` as persistence invariants alongside application validation.
+- Define the schema in `infrastructure/database.py`. For incompatible changes, provide a migration or explicit recreation procedure along with regression tests.
 
-## 日時、単位、NULL
+## Timestamps, units and nulls
 
-- `created_at` と `updated_at` は UTC の timezone-aware `datetime` から ISO 8601 文字列として保存する。
-- `latency_ms` は millisecond、token 数は個数として保存し、別単位を同じ column へ混ぜない。
-- `NULL` は値が存在しない場合に使う。空文字や `0` で未観測を代用しない。
-- `request_id` は provider が返した場合だけ保存し、API key、Authorization header、未加工 SDK object を保存しない。
+- Store `created_at` and `updated_at` as ISO 8601 strings from timezone-aware UTC `datetime` values.
+- Store `latency_ms` in milliseconds and token counts as counts. Never mix units in a column.
+- Use `NULL` for absent values. Neither an empty string nor `0` represents an unobserved value.
+- Save `request_id` only when the provider returns it. Never save API keys, Authorization headers or raw SDK objects.
 
-## Transaction、connection、保存境界
+## Transactions, connections and persistence
 
-- Connection は repository operation ごとに短く開き、context manager で commit／rollback と close を管理する。
-- 複数 statement が一つの invariant を作る場合は同じ transaction に入れる。
-- Transaction 中に OpenAI API 呼び出しや長時間処理を行わない。
-- Foreign key を有効にし、local single-user の read/write 競合には WAL を使う。複数 process や multi-user を追加する場合は SQLite 前提を再評価する。
-- `data/app.db` と `-wal`／`-shm` は Git 管理外であり、model input／output と同じ機密区分、保持期間、削除方針を適用する。
+- Open a short-lived connection per repository operation. Use a context manager for commit, rollback and close.
+- Put statements protecting the same invariant in one transaction.
+- Keep OpenAI calls and long-running work outside transactions.
+- Enable foreign keys and use WAL for competing local single-user reads and writes. Reevaluate SQLite assumptions before adding multiple processes or users.
+- Keep `data/app.db` and its `-wal` and `-shm` files out of Git. Apply the same sensitivity, retention and deletion policies as to model input and output.
 
-## レビューチェックリスト
+## Review checklist
 
-1. SQL と実行時の値が分離されているか。
-2. 出力一行の意味、key、取得 column が repository contract と一致するか。
-3. 日時、単位、`NULL` の意味が保存前後で変わらないか。
-4. Transaction が application invariant と一致し、外部 I/O を含まないか。
-5. Schema 変更が既存 DB と test へ与える影響を扱っているか。
-6. Query、parameter、error log から model input、output、request ID 等を不用意に公開しないか。
+1. Are SQL and runtime values separate?
+2. Do row meaning, key and selected columns match the repository contract?
+3. Are timestamps, units and `NULL` semantics preserved across storage?
+4. Does each transaction match an application invariant and exclude external I/O?
+5. Does the schema change account for existing databases and tests?
+6. Could queries, parameters or error logs expose model input, output or request IDs?
 
-## 参考仕様
+## References
 
 - [Python `sqlite3`](https://docs.python.org/3/library/sqlite3.html)
 - [Python Database API Specification v2.0](https://peps.python.org/pep-0249/)

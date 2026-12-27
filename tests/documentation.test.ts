@@ -25,12 +25,26 @@ const linkedDocuments = [...currentDocuments, "AGENTS.md"];
 
 describe("documentation architecture", () => {
   it("registers every current document in the documentation index", () => {
-    const index = readFileSync("docs/README.md", "utf8");
-
-    for (const file of docs.filter((file) => file !== "docs/README.md")) {
-      const relativePath = path.relative("docs", file);
-      // 本文中のfilenameだけではnavigationにならないため、indexの有用性を保つ明示linkを要求する
-      expect(index, `${file} is missing from docs/README.md`).toContain(`(${relativePath})`);
+    for (const indexPath of ["docs/README.md", "docs/ja/index.md"]) {
+      const japaneseOnly = indexPath === "docs/ja/index.md";
+      const index = readFileSync(indexPath, "utf8");
+      for (const file of docs) {
+        if (file === indexPath || (japaneseOnly && !file.startsWith("docs/ja/"))) continue;
+        const relativePath = path.relative(path.dirname(indexPath), file);
+        // ファイル名だけの記載と区別するため、各言語の一覧に相対リンクがあることを確かめる
+        expect(index, `${file} is missing from ${indexPath}`).toContain(`(${relativePath})`);
+      }
+    }
+    for (const file of docs.filter((file) => !file.startsWith("docs/ja/"))) {
+      const translation = file === "docs/README.md" ? "docs/ja/index.md" : file.replace("docs/", "docs/ja/");
+      expect(docs, `Missing Japanese translation for ${file}`).toContain(translation);
+      for (const [from, to] of [
+        [file, translation],
+        [translation, file],
+      ]) {
+        const target = path.relative(path.dirname(from), to);
+        expect(readFileSync(from, "utf8"), `${from} must link to ${to}`).toContain(`(${target})`);
+      }
     }
     const overview = readFileSync("README.md", "utf8");
     expect(overview).toContain("(docs/README.md)");
@@ -65,17 +79,17 @@ describe("documentation architecture", () => {
     for (const file of currentDocuments) {
       const headings = readFileSync(file, "utf8").match(/^# /gm) ?? [];
       expect(headings, `${file} must contain exactly one H1`).toHaveLength(1);
-      if (file === "README.md" || file === "docs/README.md") continue;
+      if (file === "README.md" || file === "docs/README.md" || file === "docs/ja/index.md") continue;
       expect(path.basename(file), `${file} must use uppercase snake case`).toMatch(/^[A-Z][A-Z0-9_]*\.md$/);
     }
   });
 
-  it("uses English for the entry page and Japanese for the handbook and detailed guides", () => {
+  it("uses English headings in the main documentation and Japanese headings under docs/ja", () => {
     for (const file of currentDocuments) {
       const headings = [...readFileSync(file, "utf8").matchAll(/^#{1,4} (.+)$/gm)].map((match) => match[1]);
       for (const heading of headings) {
-        // 英語の入口と日本語の教材を分け、日本語版でも固有のプロジェクト名を保つ
-        if (file === "README.md") {
+        // 日本語版の見出しでもプロジェクト名は英語のまま使う
+        if (!file.startsWith("docs/ja/")) {
           expect(heading).toMatch(/[a-z]/i);
           expect(heading).not.toMatch(/[ぁ-んァ-ヶ一-龠々]/u);
           continue;

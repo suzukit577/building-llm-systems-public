@@ -1,6 +1,6 @@
 # Building LLM Systems
 
-[日本語](docs/ja/README.md) · [Run the examples](#quick-start) · [Chapters](#eight-design-questions) · [Documentation in Japanese](docs/README.md)
+[日本語](docs/ja/README.md) · [Run the examples](#quick-start) · [Chapters](#eight-design-questions) · [Documentation](docs/README.md)
 
 A language model suggests a tool call. Who has permission to run it? What should the application check first, and what should it record if the call fails?
 
@@ -32,7 +32,7 @@ The decisions come from fixed rules. They describe what happens on those six cas
 
 For live model calls, supply a project key in the local `.env` file or the server environment. The environment takes precedence. Never put a key in `.env.example`. Choose a model, inspect the fictional input and developer instructions, then select one to five repetitions. Each request sends those materials to the OpenAI API and incurs charges. Compare status, output, usage and latency across runs.
 
-The server stores inputs and responses in `data/app.db` on your computer. Use fictional inputs without personal or confidential information. See [local data handling](docs/GETTING_STARTED.md#ローカルデータ) and [security](docs/SECURITY.md).
+The server stores inputs and responses in `data/app.db` on your computer. Use fictional inputs without personal or confidential information. See [local data handling](docs/GETTING_STARTED.md#local-data) and [security](docs/SECURITY.md).
 
 To serve the built UI and API from one local process, run `npm run build` followed by `npm run start`. The [API documentation](http://127.0.0.1:3000/api/docs) then shares port 3000 with the UI.
 
@@ -49,7 +49,7 @@ To serve the built UI and API from one local process, run `npm run build` follow
 | 7 | Collaboration and handoffs | Does dividing the work add independent evidence or reduce errors? |
 | 8 | Operations and human judgment | Who can release or stop the system, and what evidence do they need? |
 
-Start with any chapter or follow the [suggested sequence](docs/CURRICULUM.md#通読時の説明順). Each experiment identifies the conditions held fixed, the observations and the limits of the comparison. The [maintenance notes](docs/maintainers/PROJECT_HANDOFF.md#次の作業と完了条件) describe planned evaluations.
+Start with any chapter or follow the [suggested sequence](docs/CURRICULUM.md#suggested-reading-order). Each experiment identifies the conditions held fixed, the observations and the limits of the comparison. The [maintenance notes](docs/maintainers/PROJECT_HANDOFF.md#next-steps-and-completion-criteria) describe planned evaluations.
 
 ## How the application handles a request
 

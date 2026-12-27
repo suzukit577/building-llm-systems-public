@@ -1,47 +1,46 @@
-# ドキュメント索引
+# Documentation
 
-[English overview and setup](../README.md) · [日本語の概要と実行手順](ja/README.md)
+[日本語](ja/index.md) · [Project overview](../README.md)
 
-LLMの出力をどう記録し、評価し、次の処理に使うかを扱う。アプリを動かす手順、各章の解説、実装や運用上の判断を確認できる文書を目的別にまとめた。
+How should an application record, evaluate and act on model output? Use these guides to run the application, explore the eight chapters and follow the decisions behind the implementation and its operation.
 
-## はじめに読む文書
+## Using and assessing the application
 
-| 目的 | 文書 | 確認できること |
+| English | 日本語 | What you can check |
 | --- | --- | --- |
-| アプリを動かす | [セットアップ](GETTING_STARTED.md) | 必要環境、ローカル起動、保存先 |
-| 章構成を理解する | [章構成](CURRICULUM.md) | 背景、8章の説明順、実験の証拠区分、数学と哲学の役割 |
-| 実装を評価する | [アーキテクチャ](ARCHITECTURE.md) | システム境界、データ、実行時の責任 |
-| 選択理由を追う | [設計判断](ENGINEERING_DECISIONS.md) | 採用・不採用・トレードオフ |
-| 開発の変遷を確認する | [開発履歴](PROJECT_HISTORY.md) | Workshop prototype から現行構成までの節目 |
-| 安全性を確認する | [セキュリティ](SECURITY.md) | キー、データ、保持期間、脅威境界 |
-| 品質証拠を確認する | [品質と検証](QUALITY.md) | テスト、実API、ブラウザー、既知の未検証事項 |
-| 変更へ参加する | [コントリビューションガイド](CONTRIBUTING.md) | コード、教材、文書の変更手順 |
+| [Project overview](../README.md) | [プロジェクト概要](ja/README.md) | Purpose, examples and quick start |
+| [Getting started](GETTING_STARTED.md) | [セットアップ](ja/GETTING_STARTED.md) | Requirements, local startup and storage |
+| [Curriculum](CURRICULUM.md) | [章構成](ja/CURRICULUM.md) | Background, reading order, evidence types and the roles of mathematics and philosophy |
+| [Architecture](ARCHITECTURE.md) | [アーキテクチャ](ja/ARCHITECTURE.md) | System boundaries, data and runtime responsibilities |
+| [Engineering decisions](ENGINEERING_DECISIONS.md) | [設計判断](ja/ENGINEERING_DECISIONS.md) | Alternatives, trade-offs and reasons to revisit a choice |
+| [Project history](PROJECT_HISTORY.md) | [開発履歴](ja/PROJECT_HISTORY.md) | Milestones from the workshop prototype to the current design |
+| [Security](SECURITY.md) | [セキュリティ](ja/SECURITY.md) | Keys, data, retention and trust boundaries |
+| [Quality and verification](QUALITY.md) | [品質と検証](ja/QUALITY.md) | Tests, live API and browser checks, and what remains unverified |
+| [Contributing](CONTRIBUTING.md) | [変更への参加方法](ja/CONTRIBUTING.md) | How to change code, teaching materials and documentation |
 
-## 保守者向け文書
+## Maintainer guides
 
-保守文書も公開リポジトリに含まれるため、秘密情報や個人情報を記載してはならない。
+These documents are public too. Keep secrets and personal information out of them.
 
-- [ドキュメント規約](maintainers/DOCUMENTATION_STANDARD.md): 文書階層と更新ルールの正本
-- [章内容の規約](maintainers/CONTENT_STANDARD.md): 章と実験の品質基準
-- [依存関係の方針](maintainers/DEPENDENCY_POLICY.md): 依存関係の追加・更新ルール
-- [命名規約](maintainers/NAMING_CONVENTIONS.md): プロジェクト名、パス、ドメイン語彙
-- [SQLコーディング規約](maintainers/SQL_STYLE.md): SQLite、parameter binding、schema、日時、transaction の規約
-- [プロジェクト引き継ぎ](maintainers/PROJECT_HANDOFF.md): 現在地と継続作業
+| English | 日本語 | What to look up |
+| --- | --- | --- |
+| [Documentation standard](maintainers/DOCUMENTATION_STANDARD.md) | [ドキュメント規約](ja/maintainers/DOCUMENTATION_STANDARD.md) | Where to put information and when to update it |
+| [Chapter content standard](maintainers/CONTENT_STANDARD.md) | [章内容の規約](ja/maintainers/CONTENT_STANDARD.md) | Quality criteria for chapters and experiments |
+| [Dependency policy](maintainers/DEPENDENCY_POLICY.md) | [依存関係の方針](ja/maintainers/DEPENDENCY_POLICY.md) | Adding and updating packages |
+| [Naming conventions](maintainers/NAMING_CONVENTIONS.md) | [命名規約](ja/maintainers/NAMING_CONVENTIONS.md) | Project names, paths and domain vocabulary |
+| [SQL conventions](maintainers/SQL_STYLE.md) | [SQL コーディング規約](ja/maintainers/SQL_STYLE.md) | SQLite parameters, schema, timestamps and transactions |
+| [Storage, reruns and recovery](maintainers/DATA_ENGINEERING_PRACTICE.md) | [保存・再実行・復旧](ja/maintainers/DATA_ENGINEERING_PRACTICE.md) | Data contracts and checks with synthetic input |
+| [Project handoff](maintainers/PROJECT_HANDOFF.md) | [プロジェクト引き継ぎ](ja/maintainers/PROJECT_HANDOFF.md) | Current status and remaining work |
 
-## 適合性の記録
+## Compliance records
 
-次の文書は、特定日時に確認した依存関係と運用判断を記録している。現在のバージョンはロックファイルを正本とする。
+These records describe the versions and operational decisions reviewed on particular dates. For current versions, check `uv.lock` and `package-lock.json`.
 
-- [依存関係一覧](compliance/DEPENDENCIES.md)
-- [依存関係の適合性レビュー](compliance/DEPENDENCY_COMPLIANCE_REVIEW.md)
+| English | 日本語 |
+| --- | --- |
+| [Dependency inventory](compliance/DEPENDENCIES.md) | [依存関係一覧](ja/compliance/DEPENDENCIES.md) |
+| [Dependency compliance review](compliance/DEPENDENCY_COMPLIANCE_REVIEW.md) | [依存関係の適合性レビュー](ja/compliance/DEPENDENCY_COMPLIANCE_REVIEW.md) |
 
-## Web画面
+## In the application
 
-- 技術ガイド: `/handbook`
-- 章ページ: `/chapters/<slug>`
-
-技術ガイドは8章の設計問題を選ぶための索引である。章ページは、解説、設計実験、参照実装を一つの流れで確認する画面である。どちらも`src/building_llm_systems/content/chapters.json`を読み、本文と実装マップを別々に管理しない。
-
-## データ処理の実践
-
-[保存・再実行・復旧の手順](maintainers/DATA_ENGINEERING_PRACTICE.md)から、対象の契約と合成入力による検証へ進む。
+Choose one of eight design questions at `/handbook`. Each `/chapters/<slug>` page brings together the explanation, design experiments and reference implementation. Both views read `src/building_llm_systems/content/chapters.json` so the chapter text and implementation map stay together.

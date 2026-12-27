@@ -50,7 +50,7 @@ class Formalization(ApiModel):
     @field_validator("tex")
     @classmethod
     def require_ascii_tex(cls, value: str) -> str:
-        """数式の正本をKaTeXで一貫して解釈できるASCII TeXへ限定する"""
+        """KaTeX に渡す tex フィールドに ASCII 以外の文字があれば拒否する"""
 
         if not value.isascii():
             raise ValueError("texにはASCII文字だけを使用してください")

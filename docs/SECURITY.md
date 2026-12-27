@@ -1,80 +1,81 @@
-# セキュリティとデータ境界
+# Security and data boundaries
 
-## 対象範囲
+[日本語](ja/SECURITY.md) · [Documentation](README.md)
 
-Building LLM Systemsは、一人の利用者がローカル端末で動かすアプリケーションである。公開された複数利用者向けサービスとして設計していない。インターネットへ公開する場合は、認証、認可、流量制限、遠隔保存、CSRF、不正利用への対策を別途設計する。
+## Scope
 
-## 信頼境界
+Building LLM Systems runs locally for one user. Internet-facing multi-user deployment would need separate designs for authentication, authorization, rate limits, remote storage, CSRF protection and abuse prevention.
+
+## Trust boundaries
 
 ```text
-ブラウザー
-  -> ローカルFastAPI REST API
+Browser
+  -> Local FastAPI REST API
       -> OpenAI API
-      -> ローカルSQLite
+      -> Local SQLite
 ```
 
-- ブラウザーはAPIキー、プロバイダークライアント、未加工のAuthorizationヘッダーへアクセスしない
-- FastAPIは`Host`を`127.0.0.1`と`localhost`へ限定し、DNS rebindingによる別hostへの到達を拒否する
-- Browserが送る非安全methodの`Origin`をlocal URLに限定する。`Origin`を付与しないCLI clientはローカル用APIの対象として許可する
-- Pydanticは全リクエストをサーバー側で検証し、モデルを許可リストへ制限する
-- OpenAIへのリクエストは`store=False`、自動再試行`0`、タイムアウト`30`秒、出力上限800トークンを使う
-- SQLiteはProviderが確定した完了・不完全応答の入出力、状態、使用量、待ち時間、リクエストID、開発者指示のSHA-256を保存する。APIキー、Authorizationヘッダー、開発者指示の本文、プロバイダーのエラー本文は保存しない
-- ツール実行の実験は、提案、検証、認可、承認、実行を別の状態として扱う
-- `/api/v1/labs`の評価スイートは、登録済み候補案と架空の固定ケースだけを使い、外部送信とSQLite保存を行わない
-- `/api/v1/runs`は1リクエスト1〜5回の上限を検証する。実モデルの実行ボタンの直前に、入力と開発者指示の送信先、実行回数、API利用料、ローカル保存の範囲と入力禁止事項を表示する。固定ケース比較には適用しない
-- 反復実行は逐次処理し、各呼び出しが完了または不完全と確定した直後に保存する。後続呼び出しが失敗しても保存済み記録は残す
-- プロバイダーのエラー本文はブラウザーや通常ログへ返さない
+- The browser cannot access the API key, provider client or raw Authorization header.
+- FastAPI restricts `Host` to `127.0.0.1` and `localhost` to reject other hosts reached through DNS rebinding.
+- For unsafe browser methods, restrict `Origin` to local URLs. Local CLI clients that omit `Origin` are allowed.
+- Pydantic validates all requests on the server and limits models to an allowlist.
+- OpenAI requests use `store=False`, `0` automatic retries, a `30`-second timeout and an 800-token output cap.
+- SQLite saves the input, output, status, usage, latency, request ID and developer instruction SHA-256 for provider-finalized complete and incomplete responses. It excludes API keys, Authorization headers, developer instruction text and provider error bodies.
+- Tool experiments model proposal, validation, authorization, approval and execution as separate states.
+- The `/api/v1/labs` suite uses only registered candidates and fictional fixed cases. It neither sends data externally nor writes to SQLite.
+- `/api/v1/runs` permits one to five calls per request. Immediately before the live run button, the UI shows where it sends inputs and instructions, the call count, API charges, local storage scope and prohibited inputs. This applies only to live runs.
+- Run repetitions sequentially. Save each response as soon as the provider marks it complete or incomplete. Later failures leave saved records intact.
+- Never return provider error bodies to the browser or ordinary logs.
 
-## ブラウザー側の制御
+## Browser controls
 
-FastAPIはUIとAPIへ次のヘッダーを付与する。
+FastAPI adds the following headers and policies to the UI and API.
 
-- `Content-Security-Policy`: 通常画面ではsame-originのscript / style / connectだけを許可
+- `Content-Security-Policy` allows only same-origin scripts, styles and connections on ordinary pages.
 - `X-Content-Type-Options: nosniff`
 - `X-Frame-Options: DENY`
 - `Referrer-Policy: no-referrer`
-- カメラ、マイク、位置情報をPermissions Policyで無効化
+- Permissions Policy disables the camera, microphone and geolocation.
 
-SPAのフォールバックは拡張子のないブラウザールートだけへ適用し、欠落ファイルをHTMLの200応答で隠さない。
+Only extensionless browser routes receive the SPA fallback. A missing file must not be hidden behind an HTML 200 response.
 
-`/api/docs`だけはFastAPI既定のSwagger UIを表示するため、jsDelivrのscriptとstyle、および初期化用のinline scriptを専用CSPで許可する。この例外を通常画面とAPI応答へ適用しない。
+FastAPI’s default Swagger UI at `/api/docs` has a dedicated CSP allowing scripts and styles from jsDelivr and an inline initialization script. This exception does not extend to ordinary pages or API responses.
 
-## データ方針
+## Data policy
 
-- 架空データだけを入力する
-- 個人情報、顧客情報、秘密情報、未公開業務データを送らない
-- `data/app.db`とそこに含まれるモデル入出力、応答状態、使用量、待ち時間、リクエストID、指示のハッシュは利用者がローカルで管理する
-- スクリーンショット、Issue、コミットへモデル入力、リクエストID、秘密情報を含めない
-- `data/app.db`、`.env`、ローカルキャッシュはGit管理から除外する
+- Enter only fictional data. Exclude personal information, customer data, secrets and unpublished business data.
+- Users manage `data/app.db` locally, including model inputs and outputs, response status, usage, latency, request IDs and instruction hashes.
+- Keep model inputs, request IDs and secrets out of screenshots, issues and commits.
+- Exclude `data/app.db`, `.env` and local caches from Git.
 
-OpenAI APIのデータは、利用者がデータ共有へ明示的に同意しない限り、学習へ使用されない。通常の不正利用監視ログは最大30日保持され得る。`store=False`はResponses APIの保存済みレスポンスを作らない指定だが、Zero Data Retentionを有効にせず、不正利用監視ログやプロンプトキャッシュを無効化する指定でもない。情報源と適合判断は[依存関係の適合性レビュー](compliance/DEPENDENCY_COMPLIANCE_REVIEW.md)を参照する。
+The [dependency compliance review](compliance/DEPENDENCY_COMPLIANCE_REVIEW.md) records the sources and assessment for provider retention. Under the conditions reviewed, OpenAI API data is excluded from training unless the user explicitly opts in to data sharing. Ordinary abuse monitoring logs may be kept for up to 30 days. `store=False` prevents creation of a stored Responses API response. It neither enables Zero Data Retention nor disables abuse monitoring logs or prompt caching.
 
-## ローカルでの保持
+## Local retention
 
-`ExperimentRun`はモデルへの入力と出力を含む。削除UIは現時点で実装していないため、保持期間の終了時はサーバー停止後に次を削除する。
+`ExperimentRun` includes model input and output. There is currently no deletion interface. At the end of the retention period, stop the server and remove
 
-- ローカル実行: `data/app.db`と関連する`-wal` / `-shm`
-- 出力物: スクリーンショットなど、利用者が別途保存したファイル
+- `data/app.db` and its `-wal` and `-shm` files
+- separately saved artifacts such as screenshots.
 
-## 依存関係の制御
+## Dependency controls
 
-- Python依存関係は`uv.lock`、npm依存関係は`package-lock.json`で固定する
-- Python実行時パッケージは`uv sync --locked`、Webパッケージは`npm ci`で導入する
-- `.github/dependabot.yml`でuv、npm、GitHub Actionsの更新を毎週確認する
-- `npm run audit`でnpmの全ロック依存と、ローカルproject自身を除くuvの全依存グループを検査する
-- `.github/workflows/security.yml`はpull request、`main`へのpush、週次schedule、手動実行で依存関係を監査し、GitleaksでGit履歴と追跡対象を走査する
-- Ruff、mypy、Biome、TypeScript、pytest、Vitest、Playwrightを挙動変更時に実行する
+- Pin Python packages in `uv.lock` and npm dependencies in `package-lock.json`.
+- Install Python runtime packages with `uv sync --locked` and web packages with `npm ci`.
+- `.github/dependabot.yml` checks uv, npm and GitHub Actions updates weekly.
+- `npm run audit` checks all locked npm dependencies and every uv dependency group, excluding the local project itself.
+- `.github/workflows/security.yml` audits dependencies and scans Git history and tracked files with Gitleaks on pull requests, pushes to `main`, weekly schedules and manual runs.
+- Run Ruff, mypy, Biome, TypeScript, pytest, Vitest and Playwright after behavior changes.
 
-依存関係の監査はPyPIとnpmの脆弱性情報へオンラインで照会する。CIには秘密情報と書込権限を与えず、修正やロック更新を自動実行しない。依存監査は公開済みの既知脆弱性、秘密情報走査は検知ルールに合致する値だけを対象とする。いずれも0件は未知の問題がない保証ではない。
+Audits query PyPI and npm advisories online. CI receives no secrets or write permissions and performs no automatic fixes or lock updates. Dependency audits see published known vulnerabilities. Secret scanning detects values matched by its rules. A clean result cannot exclude unknown issues.
 
-## 脆弱性の報告
+## Reporting vulnerabilities
 
-サポート対象は`main`の最新commitだけである。脆弱性の詳細を公開Issueへ書かず、公開時に有効化する[GitHubの非公開脆弱性報告](https://github.com/suzukit577/building-llm-systems-public/security/advisories/new)を利用する。報告には、影響、再現条件、対象versionまたはcommit、確認できる範囲の回避策を含める。認証情報、個人情報、第三者の秘密情報は添付しない。
+Only the latest commit on `main` is supported. Use [GitHub private vulnerability reporting](https://github.com/suzukit577/building-llm-systems-public/security/advisories/new), enabled at publication, and keep details out of public issues. Include impact, conditions to reproduce, affected version or commit and any known workaround. Exclude credentials, personal information and third-party secrets.
 
-GitHubの非公開脆弱性報告は公開repositoryで利用できる機能であるため、repositoryを公開する操作と同時に有効化し、報告画面が利用できることを確認する。有効化が確認できるまでは公開完了としない。
+Private reporting is available for public repositories. Enable it when making the repository public and check that the reporting form works. Publication remains incomplete until this is verified.
 
-## 公開リポジトリの確認
+## Public repository checks
 
-公開前に現行ツリーとGit履歴を秘密情報スキャナーで検査する。生成したPNG、SQLite、テスト追跡情報に秘密情報やローカルパスが残っていないかも確認する。
+Before publication, scan the current tree and Git history for secrets. Check generated PNGs, SQLite and test traces for secrets and local paths as well.
 
-公開時にDependabot alerts、Dependabot security updates、secret scanning、push protection、非公開脆弱性報告を有効化する。設定後は、Security画面と非公開報告URLを実際に開いて確認する。
+Enable Dependabot alerts, Dependabot security updates, secret scanning, push protection and private vulnerability reporting at publication. Open the Security page and the private reporting URL to verify the configuration.

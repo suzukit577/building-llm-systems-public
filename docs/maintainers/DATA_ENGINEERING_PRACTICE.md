@@ -1,29 +1,31 @@
-# 実行記録の保存・再実行・復旧
+# Saving, rerunning and recovering model runs
 
-## 対象とデータ契約
+[日本語](../ja/maintainers/DATA_ENGINEERING_PRACTICE.md) · [Documentation](../README.md)
 
-任意の実モデル実行から SQLite へ保存する観測を扱う。固定入力の設計実験は DB を必要としない。保存先と起動は [セットアップ](../GETTING_STARTED.md)、列・日時・transaction の規約は [SQL 規約](SQL_STYLE.md)、外部送信と保持は [セキュリティ](../SECURITY.md)を正本とする。
+## Scope and data contract
 
-1行は1回のモデル応答であり、`id` が主キー、`batch_id` が逐次実行のまとまりを表す。`ExperimentRun` は入力・出力、モデル、指示 hash、応答形式、完了状態、token 数、ミリ秒の遅延、作成日時を保持する。`request_id` や過去データの指示 hash は欠損し得る。`incomplete` を `completed` と同じ成功に集計しない。
+These procedures cover observations saved in SQLite from optional live runs. Fixed design experiments require no database. See [setup](../GETTING_STARTED.md) for startup and file locations, [SQL conventions](SQL_STYLE.md) for columns, timestamps and transactions and [security](../SECURITY.md) for external transfers and retention.
 
-正本は `models/records.py` と `infrastructure/database.py`、書込み・読取りの所有者は `infrastructure/run_repository.py` である。生成内容の事実性は型や DB 制約では保証されない。架空の入力だけで検証し、実入力・出力を Git や障害ログへ転記しない。
+Each row represents one model response. `id` is the primary key and `batch_id` groups sequential runs. `ExperimentRun` stores input, output, model, instruction hash, response format, completion status, token counts, latency in milliseconds and creation time. A `request_id` or the instruction hash on older data may be missing. Keep `incomplete` separate from `completed` in success counts.
 
-## 再実行と部分失敗
+`models/records.py` and `infrastructure/database.py` define the storage format. `infrastructure/run_repository.py` owns reads and writes. Types and database constraints cannot guarantee the truth of generated content. Verify with fictional input only. Keep actual inputs and outputs out of Git and failure logs.
 
-- 保存は追記であり、同じ `id` の再挿入は主キー違反として拒否する。訂正を上書きする API はない。
-- 同じ入力でモデルを再度呼ぶと別の観測と費用が発生する。結果の同値性や重複課金防止を保証する再実行ではない。
-- workflow は1件ずつ応答を保存する。後続呼出しが失敗しても既に保存した行は残り、batch 全体の rollback は行わない。
-- 単一の `connect` transaction 中の例外では、その transaction の書込みを rollback し connection を閉じる。過去に commit した行は維持する。
-- モデル応答の取得後、保存前に停止した場合の自動照合・再送はない。履歴と保存件数を確認し、未保存を成功と扱わず、追加費用を伴う再実行を判断する。
+## Reruns and partial failures
 
-## 復旧手順
+- Records are append-only. Reinserting an `id` violates the primary key. There is no API for overwriting a record with a correction.
+- Repeating a call with the same input creates another observation and incurs another charge. There is no guarantee of equivalent results or protection against duplicate billing.
+- The workflow saves responses individually. If a later call fails, saved rows remain. There is no batch-wide rollback.
+- An exception within a `connect` transaction rolls back writes in that transaction and closes the connection. Previously committed rows remain.
+- If execution stops after receiving a response but before saving it, there is no automatic reconciliation or resend. Inspect history and the count saved. Do not count an unsaved response as success. Decide whether to incur the cost of another run.
 
-1. エラーと保存済み件数を確認し、実行を止める。再試行前に対象 DB と使用したコード版を特定する。
-2. DB を保全する場合は書込みを停止し、SQLite の整合した backup 手順を使う。WAL 利用中の本体ファイルだけのコピーを復旧可能な backup とみなさない。
-3. 原因を一時 DB で再現し、既存 schema と migration の対応を確認する。未知 schema を推測して書き換えない。
-4. 復旧後に履歴の件数・状態・対象 batch を読み直す。自動復旧や無停止提供を保証する手順ではない。
+## Recovery
 
-## 合成入力で確認する
+1. Check the error and saved count, then stop execution. Identify the database and code revision before retrying.
+2. To preserve the database, stop writes and take a consistent SQLite backup. Copying only the main file in WAL mode cannot establish recoverability.
+3. Reproduce the cause in a temporary database. Compare the existing schema with available migrations. Never guess how to rewrite an unknown schema.
+4. After recovery, reread the record count, statuses and affected batch. This procedure guarantees neither automatic recovery nor uninterrupted service.
+
+## Verification with synthetic input
 
 ```sh
 uv run --cache-dir .uv-cache pytest tests/python/test_database.py tests/python/test_openai_runner.py tests/python/test_api.py
@@ -31,6 +33,6 @@ npm run check
 git diff --check
 ```
 
-`test_connect_rolls_back_failed_transaction_and_keeps_committed_rows` は保存途中の例外、既存行の保持、再接続を確認する。既存 workflow テストは後続呼出しの失敗と先行結果の保存を確認する。実 API、電源断、実 DB の復元はこの検証に含めない。
+`test_connect_rolls_back_failed_transaction_and_keeps_committed_rows` checks an exception during a save, retention of existing rows and reconnection. Workflow tests verify that earlier results persist after a later call fails. These checks exclude live API calls, power loss and restoration of a real database.
 
-理解確認では「1行と batch の違い」「再呼出しが同じ結果を保証しない理由」「応答後・保存前に停止した場合の判定」を説明する。テスト成功と本人の説明確認は別に記録する。
+For a comprehension check, ask the participant to explain the difference between one row and a batch, why a repeated call can yield another result and how to assess a stop between response and save. Record their explanation separately from test success.

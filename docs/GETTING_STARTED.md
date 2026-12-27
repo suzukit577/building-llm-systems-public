@@ -1,17 +1,21 @@
-# セットアップと起動
+# Setup and startup
 
-## 必要な環境
+[日本語](ja/GETTING_STARTED.md) · [Documentation](README.md)
+
+## Requirements
 
 - Python `3.13.x`
 - [uv](https://docs.astral.sh/uv/)
-- Node.js 24以上とnpm
-- OpenAI APIを使う場合だけプロジェクト単位のAPIキー
+- Node.js 24 or later and npm
+- A project-scoped API key only for use with the OpenAI API
 
-章本文、Pythonのバックエンド制御シミュレーター、固定ケース比較は、APIキーなしで利用できる。
+The chapters, Python control simulator and fixed comparisons work without a key.
 
-## ローカル環境で起動する
+## Running locally
 
-### 初回のみ: 環境を準備する
+### Prepare the environment once
+
+From a fresh checkout, run
 
 ```bash
 cp .env.example .env
@@ -19,35 +23,35 @@ uv sync --locked --cache-dir .uv-cache
 npm ci
 ```
 
-この操作で、Git管理外の設定ファイル、Python仮想環境、Node.js依存関係を準備します。`.env`の`OPENAI_API_KEY`は任意です。空値の場合も、章本文、バックエンド制御シミュレーター、固定ケース比較は利用できます。
+This creates an untracked configuration file, a Python virtual environment and the Node.js dependencies. Skip the copy if `.env` already exists. Leave `OPENAI_API_KEY` empty for the handbook, simulator and fixed comparisons.
 
-`uv.lock`または`package-lock.json`が更新された場合は、対応する同期コマンドをもう一度実行します。
+When `uv.lock` or `package-lock.json` changes, rerun the corresponding command.
 
 ```bash
 uv sync --locked --cache-dir .uv-cache
 npm ci
 ```
 
-### 毎回: 開発サーバーを起動する
+### Start the development servers each time
 
 ```bash
 npm run dev
 ```
 
-`npm run dev`は次の2プロセスを起動する。
+This starts two processes.
 
-| 提供画面 | URL | プロセス |
+| Interface | URL | Process |
 | --- | --- | --- |
-| Web UI | `http://127.0.0.1:3000` | Vite開発サーバー |
-| REST API文書 | `http://127.0.0.1:8000/api/docs` | Uvicorn / FastAPI |
+| Web UI | `http://127.0.0.1:3000` | Vite development server |
+| REST API documentation | `http://127.0.0.1:8000/api/docs` | Uvicorn / FastAPI |
 
-Viteは`/api`を`8000`へプロキシする。両プロセスともループバックアドレスだけにバインドする。
+Vite proxies `/api` to port `8000`. Both processes bind only to loopback.
 
-終了するときは、`npm run dev`を実行したターミナルで`Ctrl+C`を押します。`.env`とインストール済みの依存関係は残るため、次回は`npm run dev`だけで起動できます。
+Press `Ctrl+C` in the terminal running `npm run dev` to stop. The configuration and installed dependencies remain in place, so `npm run dev` is enough next time.
 
-## OpenAI APIを使う場合
+## Optional OpenAI API access
 
-章別のモデル比較を使う場合は、Git管理外の`.env`へAPI keyを設定する。バックエンド制御シミュレーターと固定ケース比較には必要ない。まだ作成していない場合はexampleを複製する。
+For chapter-level live comparisons, set a key in the untracked `.env` file. Only copy the example if you have not created it yet.
 
 ```bash
 cp .env.example .env
@@ -57,54 +61,54 @@ cp .env.example .env
 OPENAI_API_KEY=<project-scoped key>
 ```
 
-`.env`はGit管理対象外であり、実値を`.env.example`へ書かない。OS環境変数の`OPENAI_API_KEY`も利用でき、両方に値がある場合はOS環境変数を優先する。
+Never place a real key in `.env.example`. If both the operating system and `.env` define `OPENAI_API_KEY`, the environment takes precedence.
 
-一時的にOS環境変数だけを使う場合は、起動前に次のように設定する。
-
-macOS / Linux:
+To use a temporary environment variable on macOS or Linux, run
 
 ```bash
 export OPENAI_API_KEY="<project-scoped key>"
 npm run dev
 ```
 
-PowerShell:
+In PowerShell, run
 
 ```powershell
 $env:OPENAI_API_KEY = "<project-scoped key>"
 npm run dev
 ```
 
-キーはブラウザー配布物、SQLite、アプリケーションログへ保存しない。`.env`の権限を所有者だけが読める状態にし、利用前にプロジェクト予算、データ共有、保持期間を組織のルールと照合する。
+Keep keys out of browser bundles, SQLite and application logs. Restrict read access to `.env` to its owner. Before use, check project budget, data sharing and retention against your organization’s rules.
 
-### 章別のモデル比較を実行する
+### Run a chapter comparison
 
-各章ページの「LLMの比較実行」では、画面に表示した一つの開発者指示と架空入力を同じモデルへ送る。モデルと1〜5回の反復回数を選び、入力と保存範囲を確認してから実行する。
+On a chapter page, **LLMの比較実行** sends the displayed developer instruction and fictional input to the same model for each repetition. Choose the model and one to five repetitions. Review the input, instructions and storage scope shown before starting.
 
-FastAPIはモデル許可リスト、反復上限、タイムアウト、出力上限を検証する。各呼び出しは逐次実行し、Providerが確定した完了・不完全応答を`data/app.db`へ状態付きで保存する。画面には入力、開発者指示、保存範囲を実行前に表示する。第2章では指示だけでJSONを求めるText出力とProviderが強制するJSON Schemaを切り替え、保存後に同じ契約検査を適用できる。
+FastAPI validates the model allowlist, repetition cap, timeout and output limit. Calls run sequentially. The server saves each provider-finalized complete or incomplete response with its status in `data/app.db`. In Chapter 2, compare Text output requested as JSON by instruction alone with provider-enforced JSON Schema. The application can apply the same contract checks to both after saving.
 
-## 本番相当のローカル起動
+## Serving the local production build
 
-Viteの静的ファイルをビルドし、FastAPIだけでUIとAPIを配信する。
+Build static assets with Vite and serve the UI and API from FastAPI alone.
 
 ```bash
 npm run build
 npm run start
 ```
 
-- UI: `http://127.0.0.1:3000`
-- REST API文書: `http://127.0.0.1:3000/api/docs`
-- ヘルスチェック: `http://127.0.0.1:3000/api/v1/health`
+| Resource | URL |
+| --- | --- |
+| UI | `http://127.0.0.1:3000` |
+| REST API documentation | `http://127.0.0.1:3000/api/docs` |
+| Health check | `http://127.0.0.1:3000/api/v1/health` |
 
-## ローカルデータ
+## Local data
 
-| データ | 保存場所 | Gitでの扱い |
+| Data | Location | Git |
 | --- | --- | --- |
-| 章別比較の入出力、応答状態、使用量、待ち時間、リクエストID、指示のハッシュ | `data/app.db` | 管理対象外 |
+| Chapter comparison inputs, outputs, response status, usage, latency, request IDs and instruction hashes | `data/app.db` | Untracked |
 
-SQLiteにはモデルへの入力と出力が含まれる。架空データだけを使い、保持期間の終了時はサーバーを停止し、`data/app.db` と、残っている場合は `data/app.db-wal`、`data/app.db-shm` を利用者が削除する。
+SQLite contains model input and output. Use only fictional data. At the end of the retention period, stop the server and delete `data/app.db` and any remaining `data/app.db-wal` and `data/app.db-shm`.
 
-## 開発時の検証
+## Development checks
 
 ```bash
 npm run check
@@ -112,22 +116,22 @@ npm run test:e2e
 npm run audit
 ```
 
-`npm run check`はPythonとWebのリント、整形確認、型検査、単体・方針テスト、本番ビルドをまとめて実行する。
+`npm run check` combines Python and web lint, format checks, type checks, unit and policy tests and the production build.
 
-## よくある問題
+## Troubleshooting
 
-### 実行ボタンが無効になっている
+### The run button is disabled
 
-FastAPIプロセスから`.env`またはOS環境変数の`OPENAI_API_KEY`を解決できていない。バックエンド制御シミュレーターと固定ケース比較はそのまま利用できる。
+FastAPI cannot resolve `OPENAI_API_KEY` from `.env` or the operating system environment. The control simulator and fixed comparisons remain available.
 
-### UIは開くがAPI呼び出しに失敗する
+### The interface loads but API requests fail
 
-開発環境では、Uvicornの`8000`とViteの`3000`の両方が起動しているか確認する。本番相当の起動では、先に`npm run build`を実行する。
+In development, check that Uvicorn is running on `8000` and Vite on `3000`. For a production-style run, run `npm run build` first.
 
-### uvが別の仮想環境を使う
+### uv uses another virtual environment
 
-リポジトリルートで`uv sync --locked --cache-dir .uv-cache`を実行する。仮想環境のパスは`.venv`、プロジェクト名は`building-llm-systems`である。
+Run `uv sync --locked --cache-dir .uv-cache` at the repository root. The virtual environment path is `.venv` and the project name is `building-llm-systems`.
 
-## データの再実行と復旧
+## Reruns and recovery
 
-保存結果の更新、部分失敗からの再実行、完了判定は [データ処理の実践手順](maintainers/DATA_ENGINEERING_PRACTICE.md) を参照する。
+See [storage, reruns and recovery](maintainers/DATA_ENGINEERING_PRACTICE.md) for updates to stored results, reruns after partial failure and checks for completion.

@@ -1,118 +1,120 @@
-# プロジェクト引き継ぎ
+# Project handoff
 
-更新日: 2026-11-15
+[日本語](../ja/maintainers/PROJECT_HANDOFF.md) · [Documentation](../README.md)
 
-## 現在の目的
+Updated 2026-11-15
 
-Building LLM Systemsは、LLMを組み込んだシステムでモデルに任せてはいけない責任を見つけ、検証、権限、状態、評価、停止条件として実装する方法を確かめる技術ガイドと参照実装である。
+## Current objective
 
-特定の方法を唯一の正解として提示しない。架空データを使い、前提、観測、失敗条件、適用限界をコードと対応づける。
+Building LLM Systems is a technical guide and reference implementation for identifying responsibilities that should stay outside a language model and implementing them through validation, permissions, state, evaluation and stopping conditions.
 
-## 現在の構成
+The guide uses fictional data to connect assumptions, observations, failures and limitations to code. It makes no claim that one approach is uniquely correct.
 
-- `/handbook`は8章の設計問題を選ぶ索引
-- `/chapters/<slug>`は解説、設計実験、参照実装を確認する画面
-- Pythonが判断規則、REST API、OpenAI接続、SQLiteを所有
-- ReactとTypeScriptは入力、実験条件、結果を表示
-- 開発時はViteとUvicorn、本番相当のローカル実行はFastAPI単一プロセス
-- APIキーなしで章本文、一入力の制御実験、固定ケース比較を利用可能
-- APIキーがある場合だけ、章別のモデル比較を1〜5回逐次実行
-- モデル実行はbatch、応答形式、完了状態を記録し、保存値から要約と第2章の契約検査を再計算
-- 固定ケース比較は観測したsimulationと仮定した`declared`結果を画面上で区別
+## Current design
 
-章横断の非同期評価ジョブ、専用統計、専用SQLiteテーブル、独立した評価画面は削除した。追加の配備経路は持たない。
+- `/handbook` indexes eight design problems. `/chapters/<slug>` brings together explanations, experiments and reference implementations.
+- Python owns decision rules, REST, OpenAI integration and SQLite. React and TypeScript display inputs, experiment conditions and results.
+- Development uses Vite and Uvicorn. Local production-style runs use one FastAPI process.
+- Chapter text, single-input controls and fixed comparisons require no API key.
+- With a key, chapter comparisons can make one to five sequential model calls.
+- Model runs record the batch, response format and completion status. Summaries and Chapter 2 contract checks are recomputed from stored values.
+- Fixed comparisons distinguish observed simulation results from assumed `declared` outcomes in the UI.
 
-## 情報の正本
+The cross-chapter asynchronous evaluation job, dedicated statistics, SQLite tables and standalone evaluation screen were removed. There is no additional deployment path.
 
-| 対象 | 正本 |
+## Where to find and update information
+
+| Topic | Location |
 | --- | --- |
-| プロジェクトの入口 | `README.md` |
-| 章本文と実装演習 | `src/building_llm_systems/content/chapters.json` |
-| 章別のモデル入力 | `src/building_llm_systems/content/experiment_prompts.json` |
-| 固定ケースと判断規則 | `src/building_llm_systems/domain/labs/` |
-| REST契約 | FastAPIのモデル／ルーターと`/api/v1/openapi.json` |
-| 実行時境界 | `docs/ARCHITECTURE.md` |
-| 章構成 | `docs/CURRICULUM.md` |
-| 設計判断 | `docs/ENGINEERING_DECISIONS.md` |
-| セキュリティ境界 | `docs/SECURITY.md` |
-| 最新の検証結果 | `docs/QUALITY.md` |
-| 依存関係 | `pyproject.toml`、`uv.lock`、`package.json`、`package-lock.json` |
+| Entry point | `README.md` |
+| Chapter text and implementation exercises | `src/building_llm_systems/content/chapters.json` |
+| Chapter model inputs | `src/building_llm_systems/content/experiment_prompts.json` |
+| Fixed cases and rules | `src/building_llm_systems/domain/labs/` |
+| REST contract | FastAPI models and routers and `/api/v1/openapi.json` |
+| Runtime boundaries | `docs/ARCHITECTURE.md` |
+| Curriculum | `docs/CURRICULUM.md` |
+| Engineering decisions | `docs/ENGINEERING_DECISIONS.md` |
+| Security boundaries | `docs/SECURITY.md` |
+| Latest verification | `docs/QUALITY.md` |
+| Dependencies | `pyproject.toml`, `uv.lock`, `package.json` and `package-lock.json` |
 
-章本文を技術ガイドと章ページで別々に管理しない。`chapters.json`をPydanticで検証し、Reactも同じデータを読む。
+The handbook and chapter pages share the same text. Pydantic validates `chapters.json` and React reads the same data.
 
-## 実行とデータ
+## Runtime and data
 
-- Python `3.13.x`、uv、Node.js `24.x`
-- 開発: Vite `3000`、Uvicorn `8000`
-- 本番相当のローカル実行: FastAPI `3000`
-- SQLite: `data/app.db`、Git管理対象外
-- OpenAI: `store=False`、再試行`0`、タイムアウト`30`秒、出力上限800トークン
-- 許可モデル: `gpt-6-luna`、`gpt-6.1-sol`
-- Host: `127.0.0.1`、`localhost`だけを許可
-- Browserからの書き込み: local `Origin`だけを許可
+- Python `3.13.x`, uv and Node.js `24.x`
+- Vite on `3000` and Uvicorn on `8000` in development
+- FastAPI on `3000` in local production-style runs
+- SQLite at `data/app.db`, outside Git
+- OpenAI with `store=False`, `0` retries, a `30`-second timeout and an 800-token output limit
+- Allowed models `gpt-6-luna` and `gpt-6.1-sol`
+- Allowed Host values `127.0.0.1` and `localhost` only
+- Browser writes from local `Origin` values only
 
-SQLiteへはProviderが確定した完了・不完全の`ExperimentRun`を保存する。batch、応答形式、入出力、状態、使用量、待ち時間、リクエストID、開発者指示のSHA-256を含む。APIキー、Authorizationヘッダー、開発者指示の本文、未加工のSDK応答、プロバイダーのエラー本文は保存しない。
+SQLite saves complete and incomplete `ExperimentRun` records finalized by the provider. They contain batch, response format, input, output, status, usage, latency, request ID and developer instruction SHA-256. Exclude API keys, Authorization headers, developer instruction text, raw SDK responses and provider error bodies.
 
-## モジュール境界
+## Module boundaries
 
-- `api`: HTTP契約、入力検証、エラー変換
-- `domain`: モデルへ委ねない判断規則と固定ケース
-- `services`: 一回のOpenAI呼び出しと1〜5回の逐次処理
-- `infrastructure`: SQLite接続、スキーマ、実行記録
-- `models`: Pydanticの通信・保存契約
-- `frontend/src`: ルート、APIクライアント、ページ構成
-- `components`: 再利用する章表示と実験UI
+| Module | Responsibility |
+| --- | --- |
+| `api` | HTTP contracts, request validation and error mapping |
+| `domain` | Decision rules and fixed cases independent of the model |
+| `services` | A single OpenAI call and sequencing of one to five calls |
+| `infrastructure` | SQLite connections, schema and run records |
+| `models` | Pydantic wire and storage contracts |
+| `frontend/src` | Routes, API client and page structure |
+| `components` | Reusable chapter views and experimental controls |
 
-行数だけを理由にファイルを分割しない。異なる業務概念、外部サービスとの連携、永続化、状態の管理期間、セキュリティ上の境界、テストの対象範囲が混在する場合に限って構成を見直す。章ごとの固定ケースは`domain/labs/foundations.py`と`controls.py`に分け、共通の集計処理は`common.py`に、章に対応する実験の検索と比較は`catalog.py`にまとめている。
+Line count alone cannot justify a split. Reconsider structure only when domain concepts, external integrations, persistence, state lifecycles, security or test boundaries become mixed. Chapter cases live in `domain/labs/foundations.py` and `controls.py`. Shared aggregation lives in `common.py`. `catalog.py` locates and compares experiments by chapter.
 
-## 検証
+## Verification
 
-通常の変更では次を実行する。
+For routine changes, run
 
 ```bash
 npm run check
 git diff --check
 ```
 
-UIを変更した場合は次も実行する。
+For UI changes, also run
 
 ```bash
 npm run test:e2e
 ```
 
-依存関係またはセキュリティ境界を変更した場合は次も実行する。
+For dependency or security boundary changes, also run
 
 ```bash
 npm audit
 uv run --cache-dir .uv-cache pip-audit
 ```
 
-結果と未検証項目は[品質と検証](../QUALITY.md)へ記録する。
+Record results and unverified items in [quality and verification](../QUALITY.md).
 
-## 次の作業と完了条件
+## Next steps and completion criteria
 
-2026-11-15に、既存の中心テーマを維持し、[通読時の説明順](../CURRICULUM.md#通読時の説明順)を定めた。各項目の実施状況は下表に記録する。章本文の改訂や追加の実モデル評価は未実施である。
+On 2026-11-15, the project retained its central theme and established a [reading order](../CURRICULUM.md#suggested-reading-order). Chapter text revisions and additional live model evaluations remain pending.
 
-| 作業 | 依存関係 | 現状 | 完了条件 |
+| Work | Dependencies | Status | Completion criteria |
 | --- | --- | --- | --- |
-| B1. 主張と証拠の対応を整理 | 既存8章、固定ケース、参照実装、品質記録 | 2026-11-15完了。8章の中心命題・実験計画・参照実装を照合し、全18候補を実行。[対応表と限界](../QUALITY.md#章の主張と証拠の対応)を記録 | 各章の主張が、規則による計算、仮定した結果、実モデル観測のどれに依拠するかを追える |
-| B2. 基準案と候補案の失敗条件を確認 | B1、章ごとの共通ケースと判断条件 | 固定ケース比較あり。今回の全章点検は未実施 | 重大失敗、過剰な拒否、費用・待ち時間を区別し、未計測の項目と未知入力への限界を明記する |
-| B3. 章間の接続を本文で確認 | B1・B2 | 通読方針を文書化。章本文の更新は未実施 | 各章が何を解決し、何を後段の判断へ残すかを説明できる。必要な改訂は `chapters.json` を正本として行い、内容テストと表示へ反映する |
-| B4. 実モデルの観測が必要な問いを絞る | B1〜B3、固定した条件と送信範囲 | 任意実行の経路あり。現行条件の追加実API観測は未実施 | 観測の要否と未実施理由を残す。実行する場合は少数反復の結果と母集団性能を区別し、条件と限界を品質記録へ残す |
+| B1. Map claims to evidence | Existing eight chapters, fixed cases, reference implementation and quality record | Completed 2026-11-15. Cross-checked theses, experiment plans and implementations in all eight chapters. Ran all 18 candidates. Recorded the [mapping and limitations](../QUALITY.md#chapter-claims-and-evidence). | Readers can trace each claim to a computed rule, assumed result or live observation. |
+| B2. Check baseline and candidate failure conditions | B1, shared cases and decision rules per chapter | Fixed comparisons exist. A full review across chapters is pending. | Distinguish critical failures, overrejection, cost and latency. Identify unmeasured items and limits on unfamiliar inputs. |
+| B3. Check chapter transitions in the text | B1 and B2 | Reading order documented. Chapter text unchanged. | Explain what each chapter resolves and what it leaves for later decisions. Edit `chapters.json` as needed and update content tests and rendering. |
+| B4. Identify questions needing live observations | B1–B3, fixed conditions and transfer scope | Optional runs exist. No additional live observations under current conditions. | Record whether observations are needed and why any were omitted. For live runs, distinguish a few repetitions from population performance and record conditions and limits in the quality record. |
 
-候補案が全ケースで優れることを完成条件にしない。読み手が、観測された失敗、規則の責任範囲、未確認事項から設計を選べることを本編の完成条件とする。実行結果と状態の更新先はこの表と [品質と検証](../QUALITY.md) とし、別の管理台帳は追加しない。
+The main guide is complete when readers can choose a design based on observed failures, the scope of the rules and remaining unknowns. A candidate need not outperform the baseline in every case. Track status and results here and in the [quality record](../QUALITY.md) without another ledger.
 
-## 公開前に残る人間の判断
+## Human decisions before publication
 
-- 既存の非公開Git履歴は公開せず、現行ツリーから公開用の単一初回コミットを作る
-- 公開用コミットにはGitHubのnoreplyメールなど公開可能な作者情報を使う
-- 旧履歴に含まれるPDFの出自と再配布条件を人間が確認する
-- 公開用履歴を秘密情報スキャナーで検査する
-- Dependabot alerts、secret scanning、push protection、非公開脆弱性報告を公開時に有効化する
-- リポジトリのvisibility変更は、現行画面と公開用履歴の目視承認後に別操作で行う
+- Keep the existing private Git history private. Create a single initial public commit from the current tree.
+- Use publishable author information such as a GitHub noreply address.
+- Have a person check provenance and redistribution conditions for PDFs in earlier history.
+- Scan the public history for secrets.
+- At publication, enable Dependabot alerts, secret scanning, push protection and private vulnerability reporting.
+- Change visibility in a separate operation after visual approval of the current interface and public history.
 
-公開履歴の初期化やvisibility変更を、通常の実装変更と同じ作業で実行しない。
+Do not initialize public history or change visibility as part of an ordinary implementation change.
 
-## 2026-11-22 のデータ処理整備
+## Data handling work on 2026-11-22
 
-[実践手順](DATA_ENGINEERING_PRACTICE.md)と既存のトランザクションのテストを更新した。結果は[品質記録](../QUALITY.md)に記載した。この作業では実際のAPIを使った検証、実データでの復旧、手順を本人が理解できたかの確認、独立レビュー、コミットとプッシュは行っていない。
+The [procedure](DATA_ENGINEERING_PRACTICE.md) and existing transaction tests were updated. The [quality record](../QUALITY.md) contains results. This work excluded live API verification, recovery of real data, confirmation of the user’s understanding, independent review, commit and push.

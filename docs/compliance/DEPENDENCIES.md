@@ -1,66 +1,68 @@
-# 依存関係一覧
+# Dependency inventory
 
-調査基準日: 2026-10-09
+[日本語](../ja/compliance/DEPENDENCIES.md) · [Documentation](../README.md)
 
-Pythonは`pyproject.toml`と`uv.lock`、Webは`package.json`と`package-lock.json`を正本とする。表のバージョンは調査日時点のロック解決値であり、範囲指定の正本ではない。
+Review date 2026-10-09
 
-## Python実行環境
+The tables record versions resolved on the review date. Check `pyproject.toml` and `package.json` for the declared Python and web dependency constraints and `uv.lock` and `package-lock.json` for resolved versions.
 
-| パッケージ／基盤 | 固定バージョン | ライセンス | 用途 |
+## Python runtime
+
+| Package or runtime | Locked version | License | Use |
 | --- | ---: | --- | --- |
-| Python | `3.13.x` | PSF License | 実行環境、標準`sqlite3` |
-| `fastapi` | `0.142.2` | MIT | REST API、OpenAPI |
-| `starlette` | `1.7.0` | BSD-3-Clause | ミドルウェア、SPA静的配信 |
-| `pydantic` | `2.13.5` | MIT | リクエスト、レスポンス、教材契約 |
-| `pydantic-settings` | `2.15.0` | MIT | `.env`／OS環境変数の設定読込 |
+| Python | `3.13.x` | PSF License | Runtime and standard `sqlite3` module |
+| `fastapi` | `0.142.2` | MIT | REST API and OpenAPI |
+| `starlette` | `1.7.0` | BSD-3-Clause | Middleware and static SPA delivery |
+| `pydantic` | `2.13.5` | MIT | Request, response and chapter contracts |
+| `pydantic-settings` | `2.15.0` | MIT | Settings from `.env` and operating system environment variables |
 | `openai` | `3.24.0` | Apache-2.0 | Responses API client |
-| `uvicorn[standard]` | `0.54.0` | BSD-3-Clause | ASGIサーバー |
+| `uvicorn[standard]` | `0.54.0` | BSD-3-Clause | ASGI server |
 
-## Python開発環境
+## Python development
 
-| パッケージ | 固定バージョン | ライセンス | 用途 |
+| Package | Locked version | License | Use |
 | --- | ---: | --- | --- |
-| `ruff` | `0.16.10` | MIT | 整形、リント、読み込み順序 |
-| `mypy` | `2.4.0` | MIT | 厳格な型検査 |
-| `pytest` | `9.1.1` | MIT | 単体、API、方針テスト |
-| `pytest-cov` | `7.1.0` | MIT | 網羅率計測との統合 |
-| `httpx` | `0.28.1` | BSD-3-Clause | FastAPIテストクライアントの通信 |
-| `pip-audit` | `2.10.1` | Apache-2.0 | Pythonの既知脆弱性走査 |
+| `ruff` | `0.16.10` | MIT | Formatting, linting and import order |
+| `mypy` | `2.4.0` | MIT | Strict type checking |
+| `pytest` | `9.1.1` | MIT | Unit, API and policy tests |
+| `pytest-cov` | `7.1.0` | MIT | Coverage integration |
+| `httpx` | `0.28.1` | BSD-3-Clause | FastAPI test client transport |
+| `pip-audit` | `2.10.1` | Apache-2.0 | Known Python vulnerability checks |
 
-`uv 0.11.8`は環境とロックの管理に使用する。
+`uv 0.11.8` manages environments and lockfiles.
 
-## Web実行時依存関係
+## Web runtime
 
-| パッケージ | 正確なバージョン | ライセンス | 用途 |
+| Package | Exact version | License | Use |
 | --- | ---: | --- | --- |
-| `react` / `react-dom` | `19.3.0` | MIT | 対話型学習UI |
-| `react-router-dom` | `7.18.4` | MIT | クライアント側ルーティング |
-| `lucide-react` | `1.51.0` | ISC | UIアイコン |
-| `katex` | `0.19.0` | MIT | TeX数式のHTML／MathML組版 |
+| `react` / `react-dom` | `19.3.0` | MIT | Interactive learning interface |
+| `react-router-dom` | `7.18.4` | MIT | Client-side routing |
+| `lucide-react` | `1.51.0` | ISC | Interface icons |
+| `katex` | `0.19.0` | MIT | TeX rendering to HTML and MathML |
 
-本番相当のサーバーはPythonであり、Web実行時パッケージはVite配布物へ組み込まれる。
+Vite bundles the web runtime packages. Python serves the production-style build.
 
-## Web開発環境
+## Web development
 
-| パッケージ | 正確なバージョン | ライセンス | 用途 |
+| Package | Exact version | License | Use |
 | --- | ---: | --- | --- |
-| `vite` | `8.3.2` | MIT | フロントエンドのビルド／開発サーバー |
-| `@vitejs/plugin-react` | `6.1.1` | MIT | React変換 |
-| `typescript` | `6.0.3` | Apache-2.0 | 厳格な型検査 |
-| `@biomejs/biome` | `2.5.15` | MIT / Apache-2.0 | 整形、リント、読み込み順序 |
-| `vitest` / `@vitest/coverage-v8` | `5.0.3` | MIT | 教材、文書、方針テスト |
-| `@playwright/test` | `1.63.0` | Apache-2.0 | デスクトップ／モバイルのブラウザーテスト |
-| `concurrently` | `10.0.6` | MIT | ローカルAPI／UIプロセスのライフサイクル |
-| `@types/node` | `26.6.4` | MIT | Node.js型定義 |
-| `@types/react` / `@types/react-dom` | `19.3.0` | MIT | React型定義 |
+| `vite` | `8.3.2` | MIT | Frontend build and development server |
+| `@vitejs/plugin-react` | `6.1.1` | MIT | React transforms |
+| `typescript` | `6.0.3` | Apache-2.0 | Strict type checking |
+| `@biomejs/biome` | `2.5.15` | MIT / Apache-2.0 | Formatting, linting and import order |
+| `vitest` / `@vitest/coverage-v8` | `5.0.3` | MIT | Chapter, documentation and policy tests |
+| `@playwright/test` | `1.63.0` | Apache-2.0 | Desktop and mobile browser tests |
+| `concurrently` | `10.0.6` | MIT | Local API and UI process lifecycle |
+| `@types/node` | `26.6.4` | MIT | Node.js type definitions |
+| `@types/react` / `@types/react-dom` | `19.3.0` | MIT | React type definitions |
 
-## 基盤となる依存関係
+## Supporting tools and services
 
-- VS Code拡張機能: Microsoft Python `ms-python.python`とPylance `ms-python.vscode-pylance`を推奨する。
-- OpenAI API: SDKライセンスとは別に、APIアカウント、課金、サービス規約、組織承認が必要である。
-- SQLite: 外部パッケージではなくPython標準`sqlite3`を使う。
-- Ollama: 現行の実行時・開発時依存関係、モデルダウンロードに含まれない。
+- The recommended VS Code extensions are Microsoft Python `ms-python.python` and Pylance `ms-python.vscode-pylance`.
+- OpenAI API use requires an API account, billing, service terms and organizational approval separately from the SDK license.
+- SQLite access uses Python’s standard `sqlite3` module without an external package.
+- Current runtime and development dependencies and model downloads exclude Ollama.
 
-## 監査の証跡
+## Audit evidence
 
-最終結果は[品質と検証](../QUALITY.md)を正本とする。ライセンス、VS Code、OpenAIのデータ制御、Ollama脆弱性の情報源と判断は[依存関係の適合性レビュー](DEPENDENCY_COMPLIANCE_REVIEW.md)に記録する。
+Check [quality and verification](../QUALITY.md) for final results. The [dependency compliance review](DEPENDENCY_COMPLIANCE_REVIEW.md) records sources and assessments for licenses, VS Code, OpenAI data controls and Ollama vulnerabilities.

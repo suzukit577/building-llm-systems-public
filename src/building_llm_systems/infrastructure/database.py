@@ -91,7 +91,7 @@ def _migrate(connection: sqlite3.Connection) -> None:
         DROP TABLE IF EXISTS evaluation_jobs;
         """
     )
-    # Versionの正本をconstantに集約し、schema変更時の更新漏れを防ぐ
+    # 移行後の user_version には CURRENT_SCHEMA_VERSION の値を書き込む
     connection.execute(SET_SCHEMA_VERSION)
 
 

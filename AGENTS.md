@@ -67,12 +67,12 @@
 - 分割は、domain concept、provider や database 等の外部 integration、persistence、独立 algorithm、state lifecycle、security boundary、test boundary 等、変更理由が異なる説明可能な境界で行う。関連する処理は局所化し、pass-through module、単一用途の factory・interface・wrapper、行数だけを根拠にした review finding を作らない。
 - Python の docstring、JSDoc、インラインコメントは日本語で書く。処理の逐語訳ではなく、security boundary、state lifecycle、不変条件、選択理由を説明する。docstring とコメントの末尾には句点を付けない。
 - Root README は portfolio の入口、`docs/README.md` は現行文書の索引とする。文書を追加・移動・廃止したら索引と link test を同じ変更で更新する。
-- 章 data の正本は `src/building_llm_systems/content/` に置く。技術ノート、章ページ、API の内容を別々に手編集しない。
+- 章のデータは `src/building_llm_systems/content/` で編集する。技術ノート、章ページ、API の内容を別々に手編集しない。
 - SQLite access は `infrastructure` に閉じ、project-local SQL profile に従う。
 
 ## Local-only Context
 
-- Local-onlyなAgent設定と外部から取得した非公開Contextは、このrepositoryの正本ではなく、tracked fileへ複写しない。Code、API、SQLite schema、test、architecture文書を実装上の正本とする。
+- 個人用のエージェント設定と外部から得た非公開情報を実装の根拠にせず、Git 管理するファイルにも転記しない。実装方針や挙動は、このリポジトリのコード、API、SQLiteスキーマ、テスト、設計書を照合して確認する。
 - Commit前にstaged diffを確認し、credential、個人の絶対path・識別子、勤務先・顧客情報、未承認のprivate materialを除外する。
 
 ## Cross-Agent workflow
@@ -98,6 +98,9 @@ UI を変更した場合は `npm run test:e2e` と desktop／mobile の実 brows
 Commit と push は明示的に依頼された場合だけ行う。
 
 ## 可読性と日本語の推敲
+
+- 公開文書は英語を入口にし、日本語版と相互にリンクする。更新時は両言語の条件、数値、制約を照合する。
+- 章本文を変更するときは `src/building_llm_systems/content/` の編集対象と、その内容を読み込む画面や API を区別する。参照先と編集箇所を具体名で示し、反映方法や不一致の扱いが未確認ならその旨を書く。
 
 Python の domain・service・infrastructure、React、技術ガイドに適用する。LLM の提案と application が保証する動作を区別する。
 
@@ -130,7 +133,7 @@ Codex は新規・変更した hook の信頼確認を必要とする。設定�
 ## 仕様の理解と階層化した説明
 
 - 非自明な変更の前に、目的、対象外、期待する挙動、失敗条件、完了条件を既存の仕様・Issue・作業記録に整理する。既存資料で判断できる事項は調べて進め、結果を左右する未決事項だけを推奨案と影響を添えて確認する。
-- 説明の導線は [文書索引](docs/README.md) → [設計判断](docs/ENGINEERING_DECISIONS.md) → [アーキテクチャ](docs/ARCHITECTURE.md)・対応するコードとテスト とする。変更の要点から入り、必要な判断だけを掘り下げられるようにする。正本の詳細を別文書へ複製しない。
+- 説明の導線は [文書索引](docs/README.md) → [設計判断](docs/ENGINEERING_DECISIONS.md) → [アーキテクチャ](docs/ARCHITECTURE.md)・対応するコードとテスト とする。変更の要点から入り、必要な判断だけを掘り下げられるようにする。詳細を複数の文書で管理せず、定義や手順を説明した節へリンクする。
 - 主要な設計判断には見出しまたは識別子を付け、採用理由、代替案、成立条件、採用しない場合の影響を、仕様・コード・テストの根拠と結び付ける。モデルの提案とアプリケーションの保証、状態の所有先、外部送信、停止条件、評価で未確認の範囲を追跡し、未確認の理由を創作しない。
 - 計画には対象ファイルと検証方法を示す。実装後は計画との差、検証結果、未確認事項を照合し、説明と実装を同じ変更で整合させる。人間が仕様・理由・限界を説明できるよう補助し、理解が未確認ならその状態を保つ。
 - 軽微な修正は短い説明で済ませる。長大な計画、HTML、固定回数のレビュー、新しい文書階層を一律に増やさない。独立レビュー、権限、公開、commit の既存条件を維持し、追加 Agent や外部スキルを自動導入しない。
@@ -144,7 +147,7 @@ Codex は新規・変更した hook の信頼確認を必要とする。設定�
 API・必要な永続化の設計を仕様と文書へ接続し、不要な DB やクラウドを追加しない。
 実装時は Modern Web Guidance、型検査、API 契約検査、build、実ブラウザーでの操作と表示の確認を行う。
 
-既存の React・TypeScript、FastAPI、SQLite と技術ガイドの正本を維持する。Provider 送信、評価、制御、local-only の実行境界を UI 都合で変更しない。
+React・TypeScript、FastAPI、SQLite の構成を保ち、技術ガイドの章データは引き続き `src/building_llm_systems/content/` から読み込む。Provider 送信、評価、制御、local-only の実行境界を UI 都合で変更しない。
 
 ## データ処理の変更
 

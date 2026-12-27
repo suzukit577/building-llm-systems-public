@@ -1,114 +1,116 @@
-# 章内容の規約
+# Chapter content standard
 
-## 1. 原則
+[日本語](../ja/maintainers/CONTENT_STANDARD.md) · [Documentation](../README.md)
 
-各章は、最初の通読で設計判断の流れを把握し、必要な箇所で前提や数式の詳細を確認できる学習単位として記述する。API操作、前提、典型的な失敗例、観測方法、棄却条件を一続きにし、機能一覧だけで終えない。本文と表示ラベルは日本語を主とし、英語はコード識別子や原語併記に限定する。
+## 1. Principles
 
-読者への案内、操作方法、学習上の指示には「です・ます調」を用いる。定義、要件、数理的主張、設計上の制約には簡潔な「である調」または体言止めを用いてよいが、同じ段落で文体を混在させない。語尾だけを機械的に変換せず、主語、係り受け、用語の粒度を含めて自然な日本語に整える。
+Write each chapter so readers can follow the design decision on a first pass and return to assumptions or equations as needed. Connect API operations, assumptions, typical failures, observation methods and rejection criteria in one account. A feature list alone is insufficient. Use Japanese for chapter text and display labels. Reserve English for code identifiers and original terms alongside Japanese.
 
-## 2. 章の構成
+Use polite Japanese (です・ます調) for guidance, operating instructions and exercises. Concise declarative Japanese (である調) or noun phrases are acceptable for definitions, requirements, mathematical claims and design constraints. Keep one style per paragraph. Edit subjects, modifiers and terminology for natural phrasing as well as sentence endings.
 
-すべての章は、次の順序で読めるようにする。
+## 2. Chapter structure
 
-1. 問い: 失敗の状況と、この章で決める設計問題を示す
-2. 解説: 境界、判断の観点、具体例、失敗例をつなげる
-3. 実験設計: 変えるもの、固定するもの、失敗条件を先に決める
-4. 設計実験: 一入力の制御、固定ケース比較、任意の実モデル実行を目的別に分ける
-5. 参照実装: 判断を確認できるソース、UI、テストを示す
-6. 評価: 観測結果、解釈、適用限界を区別する
+Make each chapter readable in this order.
 
-中心問題、設計判断、具体例、失敗例は通常表示する。設計思想、形式化、前提、不変条件、用語、実験妥当性、実装演習は必要時に開ける詳細として保持する。章ごとに完結させる。
+1. **Question.** Describe the failure and the design issue to decide.
+2. **Explanation.** Connect boundaries and decision criteria to concrete examples and failures.
+3. **Experiment design.** Decide in advance what changes, what stays fixed and what constitutes failure.
+4. **Design experiment.** Separate single-input control, fixed comparisons and optional live runs by purpose.
+5. **Reference implementation.** Identify the source files, interface and tests that demonstrate the decision.
+6. **Evaluation.** Distinguish observations, interpretation and limits of applicability.
 
-### ストーリーと図解
+Show the main problem, decision, examples and failures by default. Keep design rationale, formalization, assumptions, invariants, vocabulary, experimental validity and implementation exercises available as expandable details. Each chapter must stand alone.
 
-- 節の冒頭で、この節が答える問いと次の実験に必要な判断を明示する
-- 見出しと冒頭要約は、専門用語を知らない読者でも「何が問題で、何を決め、何を試すのか」を読み取れる文にする
-- 専門語が必要な場合は、先に平易な問いまたは説明を置き、専門語を括弧で添える。定義前の略語や原語だけを見出しにしない
-- 抽象概念を先に列挙せず、通し事例で起きた問題から必要な概念を導入する
-- 図は装飾ではなく、順序、境界、状態遷移、責任分担のいずれかを本文より短く示す
-- 一つの図へ異なる抽象度を混ぜず、矢印の意味を処理順、data flow、状態遷移のいずれかに固定する
-- 図の直前または直後に、どこを観測・検証するための分割かを一文で述べる
-- 固定ラベルで条件や判断を比較する箇所には表を用い、処理順、因果関係、状態遷移には矢印図を用いる
-- Webでは狭い画面で表の列幅が破綻する場合、同じ情報を定義リストまたは縦方向の項目列として表示する
-- 章番号と工程番号は自然数で表し、`第01章`や`01`のようなゼロ埋めを表示に使わない
+### Explanations and diagrams
 
-### 理論と具体の接続
+- Open each section with its question and the decision needed for the next experiment.
+- Make headings and opening summaries convey the problem, decision and experiment to readers unfamiliar with the terminology.
+- When a technical term is necessary, give a plain-language question or explanation first and put the term in parentheses. Avoid headings made solely of undefined abbreviations or untranslated terms.
+- Introduce concepts as the running example encounters a problem. Avoid an opening list of abstractions.
+- Use a diagram only if it shows an order, boundary, state transition or division of responsibilities more concisely than prose.
+- Keep one level of abstraction per diagram. Give arrows one consistent meaning, such as execution order, data flow or state transitions.
+- Immediately before or after a diagram, explain in one sentence what the separation lets readers observe or verify.
+- Use tables to compare conditions or judgments with fixed labels. Use arrow diagrams for sequences, causal links or state transitions.
+- Where table columns break on narrow screens, present the same information as a definition list or vertical sequence.
+- Display natural numbers for chapters and steps. Do not pad them with zeros as in `第01章` or `01`.
 
-- 存在論では、章が扱う対象をモデル内部の擬人的な性質ではなく、観測可能な状態、イベント、関係として定義する
-- 認識論では、観測から主張できる範囲、測定誤差、未観測領域、反証条件を示す
-- 規範論では、損失、権限、責任、影響を受ける主体を示し、技術指標だけで判断を閉じない
-- 概念上の問いには、データ構造、検査、状態遷移、運用規則のいずれかとして実装上の帰結を付ける
-- 具体例は抽象概念の言い換えにせず、入力、境界条件、処理、観測、最終判断を順に追えるようにする
-- 他章の成果を前提にせず、その章だけで問題、境界、実験、実装を追えるようにする
+### Connecting theory to examples
 
-### 数式
+- **Ontology.** Define the subject as observable states, events and relationships. Avoid attributing human traits to internal model behavior.
+- **Epistemology.** Explain what observations support, measurement error, unobserved cases and conditions that would refute a claim.
+- **Normative reasoning.** Identify losses, permissions, responsibilities and affected parties. Technical metrics alone cannot settle the decision.
+- For each conceptual question, identify a consequence for data structures, validation, state transitions or operational rules.
+- Trace examples through input, boundary conditions, processing, observations and the final decision. Restating an abstraction is insufficient.
+- A reader should be able to follow the problem, boundary, experiment and implementation without relying on previous chapters.
 
-- 数式の正本は`analyticalFrame.formalization[].tex`へTeXで記述し、Unicodeの上付き・下付き・演算記号で代用しない
-- 本文中で式の変数、添字、演算子、分位点を参照するときは`\(...\)`で囲み、通常文字による`σ²`、`C>1`、`p95`などの代用表記を残さない
-- 各式に日本語の名称、変数と関係の解釈、設計での使い方を付ける
-- 数式はKaTeXでHTML／MathMLへ組版し、章データのTeXだけを正本にする
-- KaTeXの厳格モードで解釈できない式は検査失敗とし、画像化した数式や手作業の別版を作らない
-- 観測方法、適用条件、限界へ接続できない式は、厳密さを演出するためだけに追加しない
+### Equations
 
-### 技術ガイドの表示規則
+- Write TeX in `analyticalFrame.formalization[].tex`. Do not substitute Unicode superscripts, subscripts or operators.
+- Wrap variables, subscripts, operators and quantiles in inline `\(...\)` in prose. Avoid plain-text substitutes such as `σ²`, `C>1` and `p95`.
+- Give each equation a Japanese name, an interpretation of its variables and relationships and a design use.
+- Render TeX to HTML and MathML with KaTeX. Edit formulas only in the chapter data.
+- Fail validation for expressions KaTeX cannot parse in strict mode. Do not create image versions or manually maintained alternatives.
+- Omit equations added merely to suggest rigor when they cannot be related to an observation method, conditions and limits.
 
-- 技術ガイドは章本文を再掲せず、8章の問題と問いを比較する索引にする
-- 章一覧は各章へリンクし、各章から技術ガイドへ戻れるようにする
-- 各参考資料には、本文のどの主張または実装境界を補強するかを`supports`へ記述する
-- 参考資料のURLはクリック可能な外部リンクとして表示する
-- 技術ガイド固有の章本文を作らず、章JSONの要約から表示する
-- 参照実装には実在するfileだけを登録し、計画中の機能や実装演習を混在させない
+### Handbook display
 
-### 実装演習
+- Use the handbook as an index comparing the eight problems and questions. Avoid reproducing chapter text there.
+- Link the list to each chapter and provide a return path.
+- In `supports`, identify the claim or implementation boundary supported by each reference.
+- Show reference URLs as clickable external links.
+- Render summaries from chapter JSON without creating a separate handbook text.
+- Register only existing files as implementation references. Keep planned features and exercises separate.
 
-- 未完成の本体コードを埋める方式にせず、検査を通過する参照実装から開始する
-- 章の設計判断を一つ強化する範囲に限定し、対象fileと変更する契約を明示する
-- 処理手順だけでなく、変更してはいけないsecurity boundary、不変条件、非主張を制約として書く
-- 通常、境界、失敗のうち演習に関係するケースをテストへ追加させる
-- 検証コマンドはrepository rootからそのまま実行できる形で記載し、Python commandは`uv run`を使う
-- 完了条件は「実装した」ではなく、外部契約、状態遷移、テスト結果から観測できる文にする
-- 発展課題は必須条件と分け、別の設計判断または測定上の限界を扱う
+### Implementation exercises
 
-## 3. 実験の要件
+- Begin with a reference implementation that passes its checks. Do not ask readers to fill gaps in unfinished application code.
+- Strengthen one design decision. Specify target files and the contract to change.
+- Explain the procedure and identify security boundaries and invariants to preserve, along with claims the exercise cannot support.
+- Ask readers to add relevant normal, boundary and failure cases to tests.
+- Give commands runnable from the repository root. Use `uv run` for Python.
+- Define completion through observable external contracts, state transitions and test results. Writing code alone is insufficient.
+- Separate extensions from required work. Use them to explore another decision or measurement limitation.
 
-- 一回の実験で変更する独立変数は一つにする
-- 基準実装と候補へ同じケースを使う
-- 成功例だけでなく意図的な失敗入力を含める
-- 平均値だけで重大な失敗を隠さない
-- モデル出力とアプリケーションの保証をUI上で区別する
-- モデル名、入力、設定、使用量、待ち時間、日時を記録する
-- 再実行して異なる結果が出ても、以前の実行結果を上書きしない
-- 分析単位と、どの母集団へ一般化したいかを明記する
-- 標本数、ケース構成、反復数を変更前に決める
-- 結果を採用・棄却へ写す判断規則を、観測前に固定する
-- 内的妥当性と外的妥当性を損なう要因を最低二つ挙げる
-- 通過しても証明できない性質を最低二つ挙げる
+## 3. Experiment requirements
 
-### 評価スイート
+- Change one independent variable per experiment.
+- Apply identical cases to the baseline and candidate.
+- Include deliberately failing inputs as well as successes.
+- Keep critical failures visible alongside averages.
+- Distinguish model output from application guarantees in the interface.
+- Record model name, input, settings, usage, latency and date and time.
+- Preserve earlier results when a rerun differs.
+- Specify the unit of analysis and population to which results should generalize.
+- Decide sample size, case composition and repetition count before making the change.
+- Fix the adoption or rejection rule before observing results.
+- Identify at least two threats to internal and external validity.
+- Identify at least two properties that passing cannot establish.
 
-- 各章に一つの固定した基準案、二つ以上の候補案、三件以上の固定ケースを置く
-- 正常、境界、重大失敗のケースを対象に応じて含め、baselineと候補案へ同じ集合を適用する
-- 重大失敗、費用上限、待ち時間上限、必要な改善幅を観測前の判断規則としてサーバー側に固定する
-- 全体の通過率だけでなく、ケース別の期待値、観測、重大性を返す
-- 比較用の費用・待ち時間単位をAPI料金や実測時間として説明しない
-- 固定ケースの通過結果を、未登録入力や実モデルの品質へ一般化しない
+### Evaluation suite
 
-## 4. 記述上の禁止
+- Provide one fixed baseline, at least two candidates and at least three fixed cases per chapter.
+- Include relevant normal, boundary and critical failure cases. Apply the same set to baseline and candidates.
+- Before observing results, fix the critical failure rules, cost cap, latency cap and required improvement on the server.
+- Return expected and observed results and severity for each case alongside the overall pass rate.
+- Never describe comparative cost or latency units as API charges or measured time.
+- Do not generalize fixed-case passes to unregistered inputs or live model quality.
 
-- モデルが「理解した」「覚えた」「判断した」と内面を断定しない
-- フレームワーク採用をシステム能力の向上と同一視しない
-- 確信度の自己申告を事実性の確率として扱わない
-- 複数エージェントを単一エージェントの上位互換として説明しない
-- 引用の存在を、主張が支持された証拠とみなさない
-- 「人が確認する」だけで責任者、権限、判断材料を省略しない
-- 「単なるXではなくY」「Xを超えてY」のような対比を、同じ章で説明の型として反復しない
-- 「高度」「包括的」「堅牢」「本質的」など、検証条件を伴わない形容詞で品質を示さない
-- 導入、箇条書き、結論で同じ主張を言い換えて水増ししない
-- 項目数や文の長さを機械的に揃えない。必要な論点の数は対象と証拠から決める
-- 抽象的な標語を見出しや引用として置かない。対象、処理、観測量、判断条件を見出しにする
+## 4. Claims and wording to avoid
 
-## 5. コードコメント
+- Avoid claiming a model internally understood, remembered or decided something.
+- Framework adoption alone does not establish increased capability.
+- Self-reported confidence does not give the probability that a claim is true.
+- Do not present multiple agents as inherently superior to one.
+- A citation alone cannot establish that a claim is supported.
+- If a person must check something, name the accountable party, authority and evidence needed.
+- Avoid repeated rhetorical contrasts in a chapter.
+- Avoid adjectives such as “advanced,” “comprehensive,” “robust” and “essential” without verification criteria.
+- Avoid restating one claim in the introduction, bullets and conclusion to add length.
+- Let the evidence determine how many points to cover. Do not mechanically match list counts or sentence lengths.
+- Use headings that name the subject, operation, observation or decision condition. Avoid abstract slogans as headings or quotations.
 
-Docstringや型名だけでなく、セキュリティ境界、状態遷移、順序制約、失敗時の選択など、コードから理由を読み取れない箇所へ短いコメントを置く。処理内容をそのまま言い換えるコメントは追加しない。Docstringとコメントの末尾には句点を付けない。
+## 5. Code comments
 
-Python、TypeScript、TSX の実行 module は、行数ではなく責務、変更理由、dependency、state lifecycle、test boundary で分割する。LOC は複雑性を調べる弱い signal とし、関連する教材 data、表示、検証を不必要に分散させない。
+Supplement docstrings and type names with brief comments where the code leaves the reason for a security boundary, transition, ordering constraint or failure response unclear. Avoid paraphrasing operations. Omit the final Japanese full stop from comments and docstrings.
+
+Divide Python, TypeScript and TSX runtime modules by responsibility, reason to change, dependency, state lifecycle and test boundary. Line count is only a weak signal of complexity. Keep related content data, display and validation together where possible.

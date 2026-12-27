@@ -46,7 +46,7 @@ describe("chapter catalog", () => {
   it("keeps every formalization as valid TeX", () => {
     for (const chapter of chapters) {
       for (const statement of chapter.analyticalFrame.formalization) {
-        // 数式の正本へUnicodeの見た目依存記号を混ぜず、KaTeXで厳格に組版できることを保証する
+        // 各章の tex が ASCII だけで書かれ、KaTeX の厳格モードで組版できることを確かめる
         expect([...statement.tex].every((character) => character.charCodeAt(0) <= 127)).toBe(true);
         expect(() =>
           katex.renderToString(statement.tex, {

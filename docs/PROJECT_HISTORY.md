@@ -1,27 +1,29 @@
-# 開発履歴
+# Project history
 
-公開前のGit履歴と現行文書から確認できる、開発上の節目をまとめます。個々のcommitの説明は省き、目的、構成、検証方法が変わった時点を記録します。
+[日本語](ja/PROJECT_HISTORY.md) · [Documentation](README.md)
 
-## Workshop prototype の作成
+This account draws on pre-publication Git history and current documentation. It records changes in purpose, architecture and verification at major milestones, omitting individual commit descriptions.
 
-2026年5月から6月にかけて、LLM と Agent の基本動作を確認する workshop prototype として開発を始めました。Local model、会話履歴、compaction、persona、tool、実行指標を小さな例で扱い、Agent framework へ処理を委ねず、状態遷移をコードから追える構成を試しました。
+## Workshop prototype
 
-## Agentic AI curriculum への展開
+Development began in May and June 2026 with a workshop prototype for exploring LLM and agent behavior. Small examples covered local models, conversation history, compaction, personas, tools and execution metrics. The implementation kept state transitions visible in code without delegating control to an agent framework.
 
-2026年9月には、単一Agent、検索拡張生成、ツール利用、評価、複数Agent、業務適用を順に扱う教材へ再構成しました。画面と章資料は同じ章データを参照し、例ごとの重複を減らしました。
+## Agentic AI curriculum
 
-## LLM systems learning lab への再構成
+In September 2026, the material was reorganized into a sequence covering a single agent, retrieval-augmented generation, tool use, evaluation, multiple agents and workplace applications. The interface and chapter materials began sharing chapter data to reduce duplication across examples.
 
-2026年10月に、主題を「Agent の作り方」から「LLM application を software system として構築する方法」へ変更しました。確率的出力と決定論的な application contract、context、retrieval、tool permission、state、評価、運用を一つの学習経路へ統合し、Python の FastAPI runtime、React UI、SQLite、OpenAI API を明示的な境界で接続しました。
+## LLM systems learning lab
 
-章本文の正本を構造化 data に集約し、章を選ぶ技術ガイド、解説と実験を扱う章ページ、REST APIが同じ内容を参照する構成にしました。Pythonのバックエンド制御シミュレーターとproviderを使う比較実行を分け、API keyがなくても主要な教材と検査を実行できます。
+In October 2026, the focus shifted from building an agent to building an LLM application as a software system. One sequence connected probabilistic output, deterministic application contracts, context, retrieval, tool permissions, state, evaluation and operations. Explicit boundaries connected a Python FastAPI runtime, React, SQLite and the OpenAI API.
 
-## 公開準備
+Structured chapter data supplied the handbook index, chapter pages with explanations and experiments, and REST API. Separating the Python control simulator from provider-backed comparison runs made the core materials and checks usable without a key.
 
-公開準備では、日本語中心の読者向け文書、アーキテクチャ、設計判断、セキュリティ、品質証拠、依存関係、SQL 規約、Cross-Agent レビューを整理しました。API key は OS 環境変数または Git 管理外の dotenv file から読み、browser、SQLite、log、生成物へ渡さない構成です。
+## Preparing for publication
 
-公開履歴では、この状態を最初の基準点とします。旧履歴は公開リポジトリの外へ保管し、公開後の変更は通常の Git 履歴で追跡します。
+Publication preparation covered primarily Japanese reader guides, architecture, design decisions, security, quality evidence, dependencies, SQL conventions and cross-agent review. The server reads API keys from the operating system environment or an untracked dotenv file. It keeps them out of the browser, SQLite, logs and artifacts.
 
-## この文書の扱い
+This state forms the starting point for public history. Earlier history remains outside the public repository. Subsequent changes follow normal Git history.
 
-ここに記載した内容は、公開前履歴から確認できる目的と設計の変遷です。現行仕様はアーキテクチャ、章構成、設計判断、セキュリティ、品質文書を正本とし、本書を現行手順の代わりには使用しません。
+## How to use this history
+
+These milestones describe changes of purpose and design supported by pre-publication history. Use [architecture](ARCHITECTURE.md), [curriculum](CURRICULUM.md), [engineering decisions](ENGINEERING_DECISIONS.md), [security](SECURITY.md) and [quality](QUALITY.md) for current specifications and procedures.
