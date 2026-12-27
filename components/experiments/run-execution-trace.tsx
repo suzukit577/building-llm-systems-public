@@ -24,48 +24,58 @@ export function RunExecutionTrace({
   repetitions,
   running,
 }: RunExecutionTraceProps) {
+  const local = policy.localModels.includes(model);
   return (
     <section className="execution-trace" aria-labelledby="execution-trace-title">
       <header>
         <div>
-          <p className="eyebrow">バックエンド実行経路</p>
-          <h3 id="execution-trace-title">変動する出力を、固定した境界で処理する</h3>
+          <p className="eyebrow">Backend execution path</p>
+          <h3 id="execution-trace-title">How the backend applies fixed rules to variable outputs</h3>
         </div>
         <code>POST /api/v1/runs</code>
       </header>
 
       <ol className="execution-path">
-        <TraceStep label="Browser" detail={`${model} / ${repetitions}回`} />
+        <TraceStep label="Browser" detail={`${model} / ${repetitions} ${repetitions === 1 ? "call" : "calls"}`} />
         <ArrowRight aria-hidden="true" size={16} />
-        <TraceStep label="FastAPI" detail="Pydanticで検証" />
+        <TraceStep label="FastAPI" detail="Pydantic validation" />
         <ArrowRight aria-hidden="true" size={16} />
-        <TraceStep active={running} label="OpenAI" detail="Responses API" />
+        <TraceStep
+          active={running}
+          label={local ? "Ollama" : "OpenAI"}
+          detail={local ? "Local chat API" : "Responses API"}
+        />
         <ArrowRight aria-hidden="true" size={16} />
-        <TraceStep label="正規化" detail="token・時間・ID" />
+        <TraceStep label="Normalize" detail="Tokens, time, IDs" />
         <ArrowRight aria-hidden="true" size={16} />
-        <TraceStep label="SQLite" detail="status付きで保存" />
+        <TraceStep label="SQLite" detail="Save with status" />
       </ol>
 
       <div className="execution-details">
         <section>
           <h4>
             <ServerCog aria-hidden="true" size={17} />
-            サーバーが強制する条件
+            Server controls
           </h4>
           <table>
             <tbody>
               <PolicyRow
-                label="入力長"
-                value={`${inputLength.toLocaleString()} / ${policy.maxInputChars.toLocaleString()}文字`}
+                label="Input length"
+                value={`${inputLength.toLocaleString()} / ${policy.maxInputChars.toLocaleString()} characters`}
               />
               <PolicyRow
-                label="開発者指示"
-                value={`${instructionLength.toLocaleString()} / ${policy.maxDeveloperInstructionChars.toLocaleString()}文字`}
+                label="Developer instructions"
+                value={`${instructionLength.toLocaleString()} / ${policy.maxDeveloperInstructionChars.toLocaleString()} characters`}
               />
-              <PolicyRow label="保存済みResponse" value={policy.providerStore ? "有効" : "無効（store=false）"} />
               <PolicyRow
-                label="呼び出し制御"
-                value={`${policy.timeoutSeconds}秒 / 再試行${policy.maxRetries}回 / 最大${policy.maxOutputTokens} token`}
+                label="Provider response storage"
+                value={
+                  local ? "Check local Ollama settings" : policy.providerStore ? "Enabled" : "Disabled (store=false)"
+                }
+              />
+              <PolicyRow
+                label="Call limits"
+                value={`${local ? policy.localTimeoutSeconds : policy.timeoutSeconds} s timeout / ${policy.maxRetries} ${policy.maxRetries === 1 ? "retry" : "retries"} / up to ${policy.maxOutputTokens} output tokens`}
               />
             </tbody>
           </table>
@@ -74,20 +84,22 @@ export function RunExecutionTrace({
         <section>
           <h4>
             <Database aria-hidden="true" size={17} />
-            直近バッチの観測
+            Latest batch
           </h4>
           {latestRuns.length === 0 || !latestAssessment ? (
-            <p className="trace-empty">実行すると、出力の重複数、待ち時間、token使用量をここで比較できます。</p>
+            <p className="trace-empty">
+              After a run, compare distinct outputs and latency here. Each run also shows token usage.
+            </p>
           ) : (
             <dl className="run-observations">
-              <Metric label="実行数" value={`${latestRuns.length}`} />
+              <Metric label="Runs" value={`${latestRuns.length}`} />
               <Metric
-                label="完了 / 不完全"
+                label="Completed / incomplete"
                 value={`${latestAssessment.completedRuns} / ${latestAssessment.incompleteRuns}`}
               />
-              <Metric label="異なる完了出力" value={`${latestAssessment.uniqueOutputs}`} />
+              <Metric label="Distinct completed outputs" value={`${latestAssessment.uniqueOutputs}`} />
               <Metric
-                label="待ち時間"
+                label="Latency"
                 value={
                   latestAssessment.latencyMs
                     ? `${latestAssessment.latencyMs.minimum}–${latestAssessment.latencyMs.maximum} ms`
@@ -100,9 +112,15 @@ export function RunExecutionTrace({
       </div>
 
       <p className="persistence-note">
-        ローカル保存: {policy.localPersistedFields.join(" / ")}。保存しない項目:{" "}
-        {policy.localExcludedFields.join(" / ")}。
-        `store=false`は保存済みResponseを作らない指定です。不正利用監視ログの保持やSQLiteへの保存とは別の制御です。
+        SQLite stores {policy.localPersistedFields.join(", ")}. It excludes {policy.localExcludedFields.join(", ")}.{" "}
+        {local ? (
+          "The server contacts Ollama on 127.0.0.1. Local logging depends on your Ollama settings."
+        ) : (
+          <>
+            The <code>store=false</code> setting prevents the provider from creating a stored response. It does not
+            control abuse monitoring logs or local SQLite storage.
+          </>
+        )}
       </p>
     </section>
   );

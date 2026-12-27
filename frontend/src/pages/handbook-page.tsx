@@ -7,34 +7,45 @@ import { chapters } from "@/frontend/src/content";
 // 一覧は章本文を複製せず、中心問いと個別ページへの入口だけを所有する
 export function HandbookPage() {
   useEffect(() => {
-    document.title = "技術ガイド | Building LLM Systems";
+    document.title = "Handbook | Building LLM Systems";
   }, []);
 
   return (
     <main className="handbook-index">
       <header className="handbook-index-hero">
         <div className="content-width">
-          <p className="eyebrow">技術ガイド</p>
-          <h1>モデルに任せない責任を、8つの設計問題から考える</h1>
-          <p>各章は一つの失敗を起点に、アプリケーションが所有する境界を決め、固定ケースとPython実装で確かめます。</p>
+          <p className="eyebrow">Handbook</p>
+          <h1>Eight design questions about what the application must control</h1>
+          <p>
+            Each chapter starts with a failure. Decide which checks the application should enforce, then test your
+            design on fixed cases with the Python implementation.
+          </p>
         </div>
       </header>
 
-      <section className="handbook-index-method" aria-label="各章で確認する三つの観点">
+      <section className="handbook-index-method" aria-label="Three questions in each chapter">
         <div className="content-width handbook-index-method-grid">
-          <GuideStep icon={<Braces />} label="問題" text="モデル出力をそのまま使うと、どこで失敗するか" />
-          <GuideStep icon={<ShieldCheck />} label="境界" text="検証、権限、状態、停止条件を誰が所有するか" />
-          <GuideStep icon={<FlaskConical />} label="実験" text="どの入力と判定条件で設計を比較するか" />
+          <GuideStep icon={<Braces />} label="Problem" text="What can go wrong if you use model output as it is?" />
+          <GuideStep
+            icon={<ShieldCheck />}
+            label="Responsibility"
+            text="Who controls validation, permissions, state and stopping rules?"
+          />
+          <GuideStep
+            icon={<FlaskConical />}
+            label="Experiment"
+            text="Which inputs and criteria should you use to compare designs?"
+          />
         </div>
       </section>
 
       <section className="content-width handbook-index-chapters" aria-labelledby="guide-chapters-title">
         <div className="section-heading split-heading">
           <div>
-            <p className="eyebrow">8つの設計問題</p>
-            <h2 id="guide-chapters-title">章を選ぶ</h2>
+            <p className="eyebrow">Eight design questions</p>
+            <h2 id="guide-chapters-title">Choose a chapter</h2>
           </div>
-          <p>順番に読む必要はありません。現在の設計課題に近い章から開けます。</p>
+          <p>Read in any order. Start with the chapter closest to your design problem.</p>
         </div>
         <div className="chapter-grid">
           {chapters.map((chapter) => (

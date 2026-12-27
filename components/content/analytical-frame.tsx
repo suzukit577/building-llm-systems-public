@@ -27,16 +27,16 @@ export function AnalyticalFrame({ frame }: { frame: Chapter["analyticalFrame"] }
     <div className="analytical-frame">
       <div className="analytical-frame-intro">
         <div className="analytical-frame-heading">
-          <p className="eyebrow">分析の枠組み</p>
-          <h3>前提、不変条件、形式化、適用限界</h3>
+          <p className="eyebrow">Analysis</p>
+          <h3>Assumptions, invariants, formalization and limits</h3>
         </div>
         <div className="analytical-frame-grid">
-          <FrameList items={frame.assumptions} title="前提" />
-          <FrameList items={frame.invariants} title="守るべき不変条件" />
+          <FrameList items={frame.assumptions} title="Assumptions" />
+          <FrameList items={frame.invariants} title="Invariants" />
         </div>
       </div>
       <div className="formalization">
-        <h4>形式化</h4>
+        <h4>Formalization</h4>
         {frame.formalization.map((statement) => (
           <article key={statement.label}>
             <h5>{statement.label}</h5>
@@ -45,12 +45,14 @@ export function AnalyticalFrame({ frame }: { frame: Chapter["analyticalFrame"] }
               <TexText text={statement.interpretation} />
             </p>
             <p className="formalization-use">
-              <strong>設計での使い方:</strong> <TexText text={statement.designUse} />
+              <strong>How to use this in a design</strong>
+              <br />
+              <TexText text={statement.designUse} />
             </p>
           </article>
         ))}
       </div>
-      <FrameList items={frame.limits} title="適用限界" />
+      <FrameList items={frame.limits} title="Limits of applicability" />
     </div>
   );
 }

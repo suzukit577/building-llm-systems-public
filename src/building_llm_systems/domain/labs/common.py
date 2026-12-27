@@ -54,30 +54,30 @@ def compare(suite: EvaluationSuite, candidate_id: str) -> LabComparison:
     specification = suite.specification
     variant_ids = {variant.id for variant in specification.variants}
     if candidate_id not in variant_ids:
-        raise ValueError(f"未定義の設計案です: {candidate_id}")
+        raise ValueError(f"Unknown candidate: {candidate_id}")
     if candidate_id == specification.baseline_id:
-        raise ValueError("候補案にはbaseline以外を指定してください")
+        raise ValueError("Choose a candidate other than the baseline.")
 
     baseline = suite.evaluate(specification.baseline_id)
     candidate = suite.evaluate(candidate_id)
     reasons: list[str] = []
     if candidate.metrics.critical_failures:
-        reasons.append(f"重大失敗が{candidate.metrics.critical_failures}件残っています")
+        reasons.append(f"Critical failures: {candidate.metrics.critical_failures} remaining")
     if candidate.metrics.passed < candidate.metrics.total:
-        reasons.append(f"未通過ケースが{candidate.metrics.total - candidate.metrics.passed}件残っています")
+        reasons.append(f"Failed cases: {candidate.metrics.total - candidate.metrics.passed} remaining")
     if candidate.metrics.passed <= baseline.metrics.passed:
-        reasons.append("baselineより通過ケースが増えていません")
+        reasons.append("No increase in passing cases over the baseline.")
     if candidate.metrics.cost_units > specification.cost_limit:
-        reasons.append(f"費用上限{specification.cost_limit:g}単位を超えています")
+        reasons.append(f"Exceeded the cost limit of {specification.cost_limit:g} units")
     if candidate.metrics.latency_units > specification.latency_limit:
-        reasons.append(f"待ち時間上限{specification.latency_limit}単位を超えています")
+        reasons.append(f"Exceeded the latency limit of {specification.latency_limit} units")
 
     return LabComparison(
         specification=specification,
         baseline=baseline,
         candidate=candidate,
         decision="REVISE" if reasons else "ADOPT",
-        reasons=reasons or ["重大条件、改善幅、費用、待ち時間の事前条件を満たしました"],
+        reasons=reasons or ["Critical failures, improvement, cost and latency meet the stated criteria."],
     )
 
 

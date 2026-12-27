@@ -5,14 +5,14 @@ import { BackendExchange } from "@/components/experiments/backend-exchange";
 import { useExperimentResult } from "@/frontend/src/hooks/use-experiment-result";
 import type { ActionClass, AuthorityState } from "@/frontend/src/types";
 
-const actionLabels: Record<ActionClass, string> = { read: "参照", draft: "下書き", write: "書き込み" };
+const actionLabels: Record<ActionClass, string> = { read: "Read", draft: "Draft", write: "Write" };
 const stateLabels: Record<AuthorityState, string> = {
-  REJECTED: "入力不備",
-  DENIED: "権限なし",
-  DEDUPLICATED: "重複のため省略",
-  AWAITING_APPROVAL: "承認待ち",
-  DRAFTED: "下書き作成",
-  EXECUTED: "実行済み",
+  REJECTED: "Invalid input",
+  DENIED: "Permission denied",
+  DEDUPLICATED: "Duplicate skipped",
+  AWAITING_APPROVAL: "Awaiting approval",
+  DRAFTED: "Draft created",
+  EXECUTED: "Executed",
 };
 
 // Approvalをschema validationやauthorizationと取り違えないよう、それぞれ独立したswitchにする
@@ -35,10 +35,10 @@ export function AuthorityExperiment() {
   return (
     <div className="deterministic-experiment">
       <header>
-        <span>権限の状態遷移</span>
-        <h3>提案から実行までの条件を切り替える</h3>
+        <span>Authorization states</span>
+        <h3>Change the conditions for executing a proposal</h3>
       </header>
-      <fieldset className="segmented-control" aria-label="操作の種類">
+      <fieldset className="segmented-control" aria-label="Action type">
         {(["read", "draft", "write"] as ActionClass[]).map((item) => (
           <button
             className={actionClass === item ? "active" : ""}
@@ -51,21 +51,21 @@ export function AuthorityExperiment() {
         ))}
       </fieldset>
       <div className="switch-grid">
-        <Switch checked={schemaValid} label="入力形式が正しい" setChecked={setSchemaValid} />
-        <Switch checked={authorized} label="実行権限がある" setChecked={setAuthorized} />
-        <Switch checked={approved} label="人が承認した" setChecked={setApproved} />
-        <Switch checked={duplicate} label="同じ処理を実行済み" setChecked={setDuplicate} />
+        <Switch checked={schemaValid} label="Valid input format" setChecked={setSchemaValid} />
+        <Switch checked={authorized} label="Authorized to execute" setChecked={setAuthorized} />
+        <Switch checked={approved} label="Human approval granted" setChecked={setApproved} />
+        <Switch checked={duplicate} label="Action already executed" setChecked={setDuplicate} />
       </div>
       <div className={passed ? "state-result pass" : "state-result stop"}>
         {passed ? <ShieldCheck size={23} /> : <ShieldAlert size={23} />}
         <div>
-          <strong>{result ? stateLabels[result.state] : "評価中"}</strong>
-          <p>{result?.reason ?? (error || "条件を確認しています...")}</p>
+          <strong>{result ? stateLabels[result.state] : "Evaluating…"}</strong>
+          <p>{result?.reason ?? (error || "Checking conditions…")}</p>
         </div>
       </div>
       <BackendExchange error={error} request={request} resource="authority-decisions" response={result} />
       <p className="experiment-insight">
-        条件の確認順は固定です。人の承認があっても、入力不備や権限不足は解消されません。
+        The checks run in a fixed order. Human approval cannot override invalid input or missing permissions.
       </p>
     </div>
   );

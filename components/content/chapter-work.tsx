@@ -7,6 +7,7 @@ import { TexText } from "@/components/content/tex-equation";
 import { BlockLabel } from "@/components/content/theory-content";
 import { ChapterExperiment, getExperimentResource } from "@/components/experiments/chapter-experiment";
 import { EvaluationWorkbench } from "@/components/experiments/evaluation-workbench";
+import { ExpenseExperiment } from "@/components/experiments/expense-experiment";
 import { ExperimentRunner } from "@/components/experiments/experiment-runner";
 import type { Chapter, ExperimentRun, LabSpecification, RunBatchAssessment, RunPolicy } from "@/frontend/src/types";
 
@@ -43,23 +44,23 @@ export function ChapterWork({
   return (
     <>
       <section className="chapter-block" id="hypothesis">
-        <BlockLabel number="3" title="実験設計" />
-        <h2>実行前に、何を失敗とみなすか決める</h2>
+        <BlockLabel number="3" title="Experiment design" />
+        <h2>Define failure before you run the experiment</h2>
         <div className="hypothesis-spec">
           <div>
-            <span>変えるもの（独立変数）</span>
+            <span>What you vary (independent variable)</span>
             <strong>
               <TexText text={chapter.experiment.independentVariable} />
             </strong>
           </div>
           <div>
-            <span>固定するもの</span>
+            <span>What you hold fixed</span>
             <strong>
               <TexText text={chapter.experiment.controls.join(" / ")} />
             </strong>
           </div>
           <div>
-            <span>失敗とみなす条件</span>
+            <span>What counts as failure</span>
             <strong>
               <TexText text={chapter.experiment.rejectionCondition} />
             </strong>
@@ -68,7 +69,7 @@ export function ChapterWork({
       </section>
 
       <section className="chapter-block wide-block" id="experiment">
-        <BlockLabel number="4" title="設計実験" />
+        <BlockLabel number="4" title="Experiment" />
         <h2>{chapter.experiment.title}</h2>
         <div className="experiment-brief">
           <ol>
@@ -79,7 +80,7 @@ export function ChapterWork({
             ))}
           </ol>
           <div>
-            <p className="eyebrow">観測項目</p>
+            <p className="eyebrow">What to measure</p>
             <ul>
               {chapter.experiment.measurements.map((metric) => (
                 <li key={metric}>
@@ -90,17 +91,21 @@ export function ChapterWork({
           </div>
         </div>
         <details className="chapter-deep-dive experiment-method-section">
-          <summary>試行単位、判断規則、解釈上の限界を確認する</summary>
+          <summary>Units of analysis, decision rules and limits</summary>
           <div className="chapter-deep-dive-content">
             <ExperimentMethod experiment={chapter.experiment} />
           </div>
         </details>
+        {chapter.number >= 4 && chapter.number <= 7 && <ExpenseExperiment chapter={chapter.number} />}
         {experimentResource && (
           <div className="hands-on-layer-heading">
             <div>
-              <span>バックエンド制御</span>
-              <h3>Pythonバックエンドの判断規則</h3>
-              <p>同じ入力に同じ結果を返す処理です。モデルではなく、アプリケーションが保証する境界を確認します。</p>
+              <span>Application controls</span>
+              <h3>How the Python backend decides</h3>
+              <p>
+                The same input always gives the same result. Check what the application can guarantee without calling a
+                model.
+              </p>
             </div>
             <code>POST /api/v1/experiments/{experimentResource}</code>
           </div>
@@ -109,13 +114,16 @@ export function ChapterWork({
         {labSpecification ? (
           <EvaluationWorkbench key={labSpecification.chapterSlug} specification={labSpecification} />
         ) : (
-          <ExperimentSectionState error={labError} label="固定ケース比較" />
+          <ExperimentSectionState error={labError} label="fixed-case comparison" />
         )}
         <div className="hands-on-layer-heading model-layer">
           <div>
-            <span>実モデル</span>
-            <h3>LLMの比較実行</h3>
-            <p>条件を固定して複数回呼び出し、出力の変動とバックエンドが記録する観測値を分けて確認します。</p>
+            <span>Live model</span>
+            <h3>Compare repeated model calls</h3>
+            <p>
+              Repeat the call under the same conditions. Compare how the outputs change, then inspect the measurements
+              the backend records.
+            </p>
           </div>
           <code>POST /api/v1/runs</code>
         </div>
@@ -131,16 +139,16 @@ export function ChapterWork({
             runPolicy={runnerData.runPolicy}
           />
         ) : (
-          <ExperimentSectionState error={runnerError} label="モデル実行" />
+          <ExperimentSectionState error={runnerError} label="model runs" />
         )}
       </section>
 
       <section className="chapter-block" id="implementation">
-        <BlockLabel number="5" title="参照実装" />
+        <BlockLabel number="5" title="Reference implementation" />
         <h2>{chapter.referenceImplementation.artifact}</h2>
         <ReferenceImplementation implementation={chapter.referenceImplementation} />
         <details className="chapter-deep-dive implementation-exercise-details">
-          <summary>実装演習を開く</summary>
+          <summary>Implementation exercise</summary>
           <div className="chapter-deep-dive-content">
             <ImplementationExercise exercise={chapter.implementationExercise} />
           </div>
@@ -148,8 +156,8 @@ export function ChapterWork({
       </section>
 
       <section className="chapter-block" id="evaluate">
-        <BlockLabel number="6" title="評価" />
-        <h2>観測結果と解釈を区別する</h2>
+        <BlockLabel number="6" title="Evaluation" />
+        <h2>Separate observations from interpretations</h2>
         <div className="evaluation-questions">
           {chapter.evaluationQuestions.map((question, index) => (
             <div key={question}>
@@ -162,7 +170,7 @@ export function ChapterWork({
         </div>
         <div className="checkpoint-box">
           <div>
-            <p className="eyebrow">この章で確認したこと</p>
+            <p className="eyebrow">Chapter checklist</p>
             <ul>
               {chapter.checkpoint.map((item) => (
                 <li key={item}>
@@ -173,7 +181,7 @@ export function ChapterWork({
           </div>
         </div>
         <div className="references">
-          <h3>参照資料</h3>
+          <h3>References</h3>
           {chapter.references.map((reference) => (
             <a href={reference.href} key={reference.href} rel="noreferrer" target="_blank">
               <span>
@@ -192,7 +200,7 @@ export function ChapterWork({
 function ExperimentSectionState({ error, label }: { error: string; label: string }) {
   return (
     <p className={`experiment-section-state${error ? " error" : ""}`} role={error ? "alert" : "status"}>
-      {error || `${label}を読み込んでいます...`}
+      {error || `Loading ${label}…`}
     </p>
   );
 }

@@ -33,7 +33,7 @@ class ChapterNarrative(ApiModel):
 class PhilosophicalPerspective(ApiModel):
     """設計判断の前提となる存在、知識、規範への立場"""
 
-    lens: Literal["存在論", "認識論", "規範論"]
+    lens: Literal["Ontology", "Epistemology", "Normative ethics"]
     question: str
     position: str
     design_consequence: str
@@ -53,7 +53,7 @@ class Formalization(ApiModel):
         """KaTeX に渡す tex フィールドに ASCII 以外の文字があれば拒否する"""
 
         if not value.isascii():
-            raise ValueError("texにはASCII文字だけを使用してください")
+            raise ValueError("Use ASCII characters in TeX.")
         return value
 
 
@@ -123,7 +123,7 @@ class ReferenceImplementation(ApiModel):
 
         paths = [item.path for item in files]
         if len(paths) != len(set(paths)):
-            raise ValueError("参照実装のfile pathは重複できません")
+            raise ValueError("Reference paths must be unique.")
         return files
 
 
@@ -146,12 +146,12 @@ class ImplementationExercise(ApiModel):
 
         paths = [item.path for item in self.files]
         if len(paths) != len(set(paths)):
-            raise ValueError("演習のfile pathは重複できません")
+            raise ValueError("Exercise paths must be unique.")
         for command in self.verification_commands:
             if any(tool in command.split() for tool in ("pytest", "mypy", "ruff")) and not command.startswith(
                 "uv run "
             ):
-                raise ValueError("Pythonの検証commandはuv runから開始してください")
+                raise ValueError("Python checks must start with uv run.")
         return self
 
 
@@ -198,8 +198,8 @@ class Chapter(ApiModel):
     ) -> list[PhilosophicalPerspective]:
         """三つの問いを固定順で並べ、章ごとの比較可能性を保つ"""
 
-        if [item.lens for item in perspectives] != ["存在論", "認識論", "規範論"]:
-            raise ValueError("philosophicalFrameは存在論、認識論、規範論の順に指定してください")
+        if [item.lens for item in perspectives] != ["Ontology", "Epistemology", "Normative ethics"]:
+            raise ValueError("Expected ontology, epistemology and normative ethics, in that order.")
         return perspectives
 
 

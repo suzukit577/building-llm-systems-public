@@ -3,6 +3,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { chapters } from "@/frontend/src/content";
+
 const retiredPaths = [
   "docs/LEARNING_DESIGN.md",
   "docs/VERIFICATION.md",
@@ -24,6 +26,23 @@ const currentDocuments = ["README.md", ...docs];
 const linkedDocuments = [...currentDocuments, "AGENTS.md"];
 
 describe("documentation architecture", () => {
+  it("keeps chapter equations, reference URLs and implementation links in both editions", () => {
+    const japanese = readFileSync("docs/ja/CHAPTERS.md", "utf8")
+      .split(/^## 第[0-9]+章/gm)
+      .slice(1);
+    expect(japanese).toHaveLength(chapters.length);
+    for (const chapter of chapters) {
+      const section = japanese[chapter.number - 1];
+      const equations = Array.from(section.matchAll(/^```math\n([\s\S]*?)\n```$/gm), (match) => match[1]);
+      expect(equations).toEqual(chapter.analyticalFrame.formalization.map((item) => item.tex));
+      const urls = Array.from(section.matchAll(/\]\((https:\/\/[^)]+)\)/g), (match) => match[1]);
+      expect(urls).toEqual(chapter.references.map((item) => item.href));
+      for (const file of [...chapter.referenceImplementation.files, ...chapter.implementationExercise.files]) {
+        expect(section).toContain(`(../../${file.path})`);
+      }
+    }
+  });
+
   it("registers every current document in the documentation index", () => {
     for (const indexPath of ["docs/README.md", "docs/ja/index.md"]) {
       const japaneseOnly = indexPath === "docs/ja/index.md";

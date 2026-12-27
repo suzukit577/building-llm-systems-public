@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from building_llm_systems.api import experiments, labs, runs, runtime
+from building_llm_systems.api import expenses, experiments, labs, runs, runtime
 from building_llm_systems.config import Settings
 from building_llm_systems.content.catalog import chapters, experiment_prompts
 from building_llm_systems.infrastructure.database import initialize_database
@@ -64,6 +64,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # 拒否応答にもheaderを付与するため、最後に追加してmiddlewareの最外層に置く
     application.add_middleware(BaseHTTPMiddleware, dispatch=_add_security_headers)
     application.include_router(runtime.router)
+    application.include_router(expenses.router)
     application.include_router(experiments.router)
     application.include_router(labs.router)
     application.include_router(runs.router)
@@ -83,7 +84,7 @@ async def _enforce_local_origin(
     origin = request.headers.get("origin")
     if request.method not in {"GET", "HEAD", "OPTIONS"} and origin is not None and origin not in LOCAL_ORIGINS:
         # Curl等のOriginを持たないclientは許可し、browserが送る外部Originだけを拒否する
-        return JSONResponse(status_code=403, content={"detail": "許可されていないOriginです"})
+        return JSONResponse(status_code=403, content={"detail": "Origin is not allowed."})
     return await call_next(request)
 
 

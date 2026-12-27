@@ -40,6 +40,8 @@ rows = connection.execute(query_select_runs, (chapter_slug, limit)).fetchall()
 
 | Table | 一行の意味 | Key |
 | --- | --- | --- |
+| `expense_runs` | 旅費規程の検索条件、検索結果、最大6回の観測、判断状態を含む最新のチェックポイント | `id` |
+| `mock_claims` | 承認確定時に保存する模擬申請の金額（円） | `run_id` が主キーと外部キーを兼ねる |
 | `experiment_runs` | Providerが完了・不完全と確定した一回の model request | `id` |
 
 - `SELECT *` を新規 SQL へ追加せず、repository が返す contract に必要な column を明示する。既存 query を変更するときも明示列へ移行する。

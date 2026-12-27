@@ -13,7 +13,7 @@ from building_llm_systems.config import Settings
 from building_llm_systems.infrastructure.database import initialize_database
 from building_llm_systems.infrastructure.run_repository import list_runs
 from building_llm_systems.models.records import ExperimentRun
-from building_llm_systems.models.requests import RunRequest
+from building_llm_systems.models.requests import MAX_OUTPUT_TOKENS, RunRequest
 from building_llm_systems.services import openai_runner, run_workflow
 
 
@@ -75,7 +75,7 @@ def test_runner_applies_server_side_provider_controls(
         "max_retries": openai_runner.MAX_RETRIES,
         "timeout": openai_runner.TIMEOUT_SECONDS,
     }
-    assert request_options["max_output_tokens"] == openai_runner.MAX_OUTPUT_TOKENS
+    assert request_options["max_output_tokens"] == MAX_OUTPUT_TOKENS
     assert request_options["store"] is openai_runner.PROVIDER_STORE
     assert run.request_id == "req_test"
     assert run.status == "completed"

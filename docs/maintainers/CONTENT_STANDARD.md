@@ -4,9 +4,9 @@
 
 ## 1. Principles
 
-Write each chapter so readers can follow the design decision on a first pass and return to assumptions or equations as needed. Connect API operations, assumptions, typical failures, observation methods and rejection criteria in one account. A feature list alone is insufficient. Use Japanese for chapter text and display labels. Reserve English for code identifiers and original terms alongside Japanese.
+Write each chapter so readers can follow the design decision on a first pass and return to assumptions or equations as needed. Connect API operations, assumptions, typical failures, observation methods and rejection criteria in one account. A feature list alone is insufficient. Use English for the application and chapters. Maintain the [Japanese edition](../ja/CHAPTERS.md) separately.
 
-Use polite Japanese (です・ます調) for guidance, operating instructions and exercises. Concise declarative Japanese (である調) or noun phrases are acceptable for definitions, requirements, mathematical claims and design constraints. Keep one style per paragraph. Edit subjects, modifiers and terminology for natural phrasing as well as sentence endings.
+In the Japanese edition, use polite Japanese (です・ます調) for guidance, operating instructions and exercises. Concise declarative Japanese (である調) or noun phrases are acceptable for definitions, requirements, mathematical claims and design constraints. Keep one style per paragraph. Edit subjects, modifiers and terminology for natural phrasing as well as sentence endings.
 
 ## 2. Chapter structure
 
@@ -47,8 +47,8 @@ Show the main problem, decision, examples and failures by default. Keep design r
 
 - Write TeX in `analyticalFrame.formalization[].tex`. Do not substitute Unicode superscripts, subscripts or operators.
 - Wrap variables, subscripts, operators and quantiles in inline `\(...\)` in prose. Avoid plain-text substitutes such as `σ²`, `C>1` and `p95`.
-- Give each equation a Japanese name, an interpretation of its variables and relationships and a design use.
-- Render TeX to HTML and MathML with KaTeX. Edit formulas only in the chapter data.
+- Name each equation in the language of the chapter. Explain its variables, relationships and use in a design decision.
+- Render TeX to HTML and MathML with KaTeX. Edit formulas in the chapter data first, then copy the exact TeX into the corresponding math blocks in the Japanese edition. The documentation test checks the sequence of formulas and reference URLs in each chapter.
 - Fail validation for expressions KaTeX cannot parse in strict mode. Do not create image versions or manually maintained alternatives.
 - Omit equations added merely to suggest rigor when they cannot be related to an observation method, conditions and limits.
 

@@ -1,4 +1,4 @@
-"""OpenAI comparison runを実行・参照するrouter"""
+"""章ごとの比較実験を実行・参照するrouter"""
 
 import logging
 
@@ -8,7 +8,7 @@ from building_llm_systems.api.dependencies import SettingsDependency
 from building_llm_systems.content.catalog import get_chapter
 from building_llm_systems.domain.output_checks import assess_run_batches
 from building_llm_systems.infrastructure.run_repository import list_runs
-from building_llm_systems.models.requests import RunRequest
+from building_llm_systems.models.requests import LOCAL_MODELS, RunRequest
 from building_llm_systems.models.responses import RunsResponse
 from building_llm_systems.services.openai_runner import MissingApiKeyError
 from building_llm_systems.services.run_workflow import RunBatchError, RunStorageError, execute_and_record_runs
@@ -30,25 +30,27 @@ def create_runs(request: RunRequest, settings: SettingsDependency) -> RunsRespon
     """同じrequestを逐次実行して観測recordを保存する"""
 
     if get_chapter(request.chapter_slug) is None:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="実験の入力が不正です")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid experiment input.")
     try:
         runs = execute_and_record_runs(request, settings)
     except MissingApiKeyError as error:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="OpenAI APIキーが設定されていません",
+            detail="No OpenAI API key is configured.",
         ) from error
     except RunStorageError as error:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"モデル応答の保存を確認できませんでした。保存確認済みは{error.saved_count}件です。再実行前に履歴を確認してください。",
+            detail=f"Could not verify storage. Confirmed saves: {error.saved_count}. Check history before retrying.",
         ) from error
     except RunBatchError as error:
         # Provider errorへrequest本文が含まれ得るため、logとbrowserの両方で詳細を公開しない
-        logger.warning("OpenAI provider request failed")
-        detail = "モデルへのリクエストに失敗しました"
+        logger.warning("Model request failed")
+        detail = "The model request failed."
+        if request.model in LOCAL_MODELS:
+            detail = "Ollama could not complete the request. Check the local server and the selected model."
         if error.saved_count:
-            detail += f"。{error.saved_count}件の観測は保存されています"
+            detail += f" {error.saved_count} observations saved."
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=detail,

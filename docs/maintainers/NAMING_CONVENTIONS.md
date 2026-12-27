@@ -11,11 +11,11 @@
 | Python import package | `building_llm_systems` |
 
 - Avoid `workshop`, `session` and `lecture` in current materials.
-- Call the eight units chapters (章) and the six steps phases (フェーズ).
-- Use 技術ガイド for the chapter selector, 章ページ for the page containing the explanation and experiment, and 設計実験 for the part where readers vary conditions and observe results.
-- Use 参照実装 for real source and tests tied to a design decision. Distinguish them from implementation exercises in which learners fill in unfinished code.
-- Call the interactive Python rules バックエンド制御シミュレーター. Avoid the label 決定論的な実験.
-- Keep `Lab`, `ハンドブック` and `Notebook` out of user-facing names.
+- Call the eight units chapters and the six steps phases.
+- Use **Handbook** for the chapter selector and **Experiment** for the area where readers change conditions and inspect results.
+- **Reference implementation** identifies the source and tests behind a design decision. **Implementation exercise** gives readers a task to complete.
+- Use **Application controls** for the interactive Python rules.
+- Keep `Lab` and `Notebook` out of user-facing names.
 
 ## Chapter identifiers
 
@@ -63,15 +63,15 @@ Avoid separate application directories for each chapter. Shared routes render va
 
 | Term | Meaning |
 | --- | --- |
-| `model` (モデル) | A conditional probability model exposed by a provider |
-| `sampling` (サンプリング) | A stochastic generation process including token selection |
-| `run` (実行) | One provider request and the corresponding observation |
-| `context` (コンテキスト) | Content sent with the current request |
-| `memory` (記憶) | An application policy for storing state and selecting it for context |
-| `proposal` (提案) | A model-generated candidate action without execution authority |
-| `approval` (承認) | An explicit decision to grant permission |
-| `checkpoint` (チェックポイント) | Committed state from which execution can resume |
-| `evidence` (証拠) | An observation or source supporting a claim, with no guarantee of truth |
-| `decision` (判断) | Acceptance, rejection or release determined by a person or policy |
+| `model` | A conditional probability model exposed by a provider |
+| `sampling` | A stochastic generation process including token selection |
+| `run` | One provider request and the corresponding observation |
+| `context` | Content sent with the current request |
+| `memory` | An application policy for storing state and selecting it for context |
+| `proposal` | A model-generated candidate action without execution authority |
+| `approval` | An explicit decision to grant permission |
+| `checkpoint` | Committed state from which execution can resume |
+| `evidence` | An observation or source supporting a claim, with no guarantee of truth |
+| `decision` | Acceptance, rejection or release determined by a person or policy |
 
 When the application selects stored state for context, describe that operation directly. Avoid saying the model remembered it.

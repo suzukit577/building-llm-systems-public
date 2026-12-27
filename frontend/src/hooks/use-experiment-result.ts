@@ -32,7 +32,7 @@ export function useExperimentResult<Resource extends ExperimentResource>(
         if (controller.signal.aborted) return;
         setState((current) => ({
           ...current,
-          error: error instanceof Error ? error.message : "実験を実行できませんでした",
+          error: error instanceof Error ? error.message : "Could not run the experiment.",
           loading: false,
         }));
       }

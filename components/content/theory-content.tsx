@@ -13,7 +13,7 @@ export function TheoryContent({ chapter }: { chapter: Chapter }) {
   return (
     <>
       <section className="chapter-block" id="question">
-        <BlockLabel number="1" title="問い" />
+        <BlockLabel number="1" title="Question" />
         <h2>
           <TexText text={chapter.question} />
         </h2>
@@ -21,7 +21,7 @@ export function TheoryContent({ chapter }: { chapter: Chapter }) {
           <TexText text={chapter.thesis} />
         </p>
         <ChapterNarrative narrative={chapter.narrative} />
-        <h3>本章の到達目標</h3>
+        <h3>Learning objectives</h3>
         <ul className="outcome-list">
           {chapter.outcomes.map((outcome) => (
             <li key={outcome}>
@@ -32,9 +32,9 @@ export function TheoryContent({ chapter }: { chapter: Chapter }) {
       </section>
 
       <section className="chapter-block" id="theory">
-        <BlockLabel number="2" title="解説" />
-        <h2>問いを、観測できる処理と判断条件に分ける</h2>
-        <ProcessFlow steps={chapter.mentalModel} title="処理の順序と検証する場所" />
+        <BlockLabel number="2" title="Explanation" />
+        <h2>Which steps can you observe, and how do you decide?</h2>
+        <ProcessFlow steps={chapter.mentalModel} title="Processing steps and where to check them" />
 
         <div className="theory-sections">
           {chapter.theory.map((section) => (
@@ -52,15 +52,15 @@ export function TheoryContent({ chapter }: { chapter: Chapter }) {
         </div>
 
         <details className="chapter-deep-dive">
-          <summary>前提・数式・用語を詳しく読む</summary>
+          <summary>Assumptions, equations and terminology</summary>
           <div className="chapter-deep-dive-content">
             <PhilosophicalFrame perspectives={chapter.philosophicalFrame} />
             <AnalyticalFrame frame={chapter.analyticalFrame} />
 
             <div className="concept-section">
               <div className="concept-section-heading">
-                <p className="eyebrow">主要な用語</p>
-                <h3>用語と実装上の意味</h3>
+                <p className="eyebrow">Key terms</p>
+                <h3>What the terms mean in code</h3>
               </div>
               <div className="concept-grid">
                 {chapter.concepts.map((concept) => (
@@ -70,7 +70,9 @@ export function TheoryContent({ chapter }: { chapter: Chapter }) {
                       <TexText text={concept.definition} />
                     </p>
                     <p className="implication">
-                      <strong>設計上の含意:</strong> <TexText text={concept.implication} />
+                      <strong>Design implication</strong>
+                      <br />
+                      <TexText text={concept.implication} />
                     </p>
                   </article>
                 ))}
@@ -84,20 +86,20 @@ export function TheoryContent({ chapter }: { chapter: Chapter }) {
         <aside className="counterexample">
           <AlertTriangle size={22} aria-hidden="true" />
           <div>
-            <p className="eyebrow">典型的な失敗例</p>
+            <p className="eyebrow">Common failure</p>
             <h3>{chapter.counterexample.title}</h3>
             <p>
               <TexText text={chapter.counterexample.situation} />
             </p>
             <dl>
               <div>
-                <dt>問題</dt>
+                <dt>Problem</dt>
                 <dd>
                   <TexText text={chapter.counterexample.failure} />
                 </dd>
               </div>
               <div>
-                <dt>確認点</dt>
+                <dt>What to check</dt>
                 <dd>
                   <TexText text={chapter.counterexample.lesson} />
                 </dd>

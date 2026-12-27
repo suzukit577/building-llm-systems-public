@@ -41,7 +41,8 @@
 | セキュリティとデータ処理 | `docs/SECURITY.md` |
 | 最新の検証結果と制約 | `docs/QUALITY.md` |
 | 依存関係の正確なバージョン | `package.json`とロックファイル。依存関係一覧は特定日時点の記録 |
-| 各章の本文 | `src/building_llm_systems/content/chapters.json` |
+| 各章の英語本文と数式 | `src/building_llm_systems/content/chapters.json` |
+| 各章の日本語本文 | [日本語版](../CHAPTERS.md)。英語本文と同時に更新する。条件、数式、出典が食い違ったら、章データを実装と参考資料に照らし、誤りのある箇所を修正する。 |
 
 ## 4. ポートフォリオ上の表現
 

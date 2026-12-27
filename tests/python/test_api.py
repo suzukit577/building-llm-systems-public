@@ -48,7 +48,7 @@ def test_runtime_config_exposes_controls_without_secret(client: TestClient) -> N
     assert response.status_code == 200
     assert response.json() == {
         "apiAvailable": False,
-        "allowedModels": ["gpt-6-luna", "gpt-6.1-sol"],
+        "allowedModels": ["gpt-6-luna", "gpt-6.1-sol", "qwen2.5:3b", "qwen2.5:7b"],
         "runPolicy": {
             "maxDeveloperInstructionChars": 4000,
             "maxInputChars": 8000,
@@ -57,6 +57,8 @@ def test_runtime_config_exposes_controls_without_secret(client: TestClient) -> N
             "timeoutSeconds": 30.0,
             "maxRetries": 0,
             "providerStore": False,
+            "localModels": ["qwen2.5:3b", "qwen2.5:7b"],
+            "localTimeoutSeconds": 120,
             "localPersistedFields": [
                 "id",
                 "batchId",
@@ -122,7 +124,7 @@ def test_recording_resources_are_not_exposed(client: TestClient) -> None:
     assert not any(path.startswith("/api/v1/progress") for path in paths)
 
 
-def test_model_run_requires_server_key(client: TestClient) -> None:
+def test_openai_run_requires_server_key(client: TestClient) -> None:
     """API keyなしのprovider callを安定したerrorへ変換する"""
 
     response = client.post(
@@ -136,7 +138,7 @@ def test_model_run_requires_server_key(client: TestClient) -> None:
         },
     )
     assert response.status_code == 503
-    assert response.json() == {"detail": "OpenAI APIキーが設定されていません"}
+    assert response.json() == {"detail": "No OpenAI API key is configured."}
 
 
 @pytest.mark.parametrize("storage_failure", [False, True])
@@ -166,10 +168,10 @@ def test_model_run_reports_completed_records_on_partial_failure(
 
     if storage_failure:
         assert response.status_code == 500
-        assert "保存確認済みは2件" in response.json()["detail"]
+        assert "Confirmed saves: 2" in response.json()["detail"]
     else:
         assert response.status_code == 502
-        assert response.json() == {"detail": "モデルへのリクエストに失敗しました。2件の観測は保存されています"}
+        assert response.json() == {"detail": "The model request failed. 2 observations saved."}
 
 
 def test_empty_run_history_includes_recomputed_assessments(client: TestClient) -> None:
@@ -186,7 +188,7 @@ def test_experiment_endpoint_runs_python_domain(client: TestClient) -> None:
 
     response = client.post("/api/v1/experiments/context-assemblies", json={"policy": "summary"})
     assert response.status_code == 200
-    assert "宿泊上限は未確認" in response.json()["lost"]
+    assert "Hotel limit unconfirmed" in response.json()["lost"]
 
 
 @pytest.mark.parametrize("chapter_slug", [chapter.slug for chapter in chapters()])
@@ -266,3 +268,73 @@ def test_spa_fallback_keeps_missing_assets_as_404(tmp_path: Path) -> None:
     with TestClient(create_app(settings), base_url="http://127.0.0.1") as spa_client:
         assert spa_client.get("/chapters/contracts-evaluation").text == "<main>SPA entry</main>"
         assert spa_client.get("/assets/missing.js").status_code == 404
+
+
+def test_local_chapter_run_needs_no_key_and_preserves_partial_output(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """章の反復実験では完了と上限停止を区別し、契約の章だけでスキーマを渡す"""
+    import json
+
+    from building_llm_systems.domain.contract import response_contract_schema
+    from building_llm_systems.services import ollama
+
+    calls: list[dict[str, object]] = []
+
+    def post(path: str, body: dict[str, object]) -> bytes:
+        assert path == "/api/chat"
+        calls.append(body)
+        return json.dumps(
+            {
+                "model": "qwen2.5:3b",
+                "done": True,
+                "done_reason": "length" if len(calls) == 2 else "stop",
+                "message": {"content": "test result"},
+                "prompt_eval_count": 5,
+                "eval_count": 3,
+            }
+        ).encode()
+
+    monkeypatch.setattr(ollama, "_post", post)
+    data = {
+        "model": "qwen2.5:3b",
+        "chapterSlug": "contracts-evaluation",
+        "input": "Ticket",
+        "developerInstruction": "Check",
+        "responseFormat": "json_schema",
+        "repetitions": 2,
+    }
+    response = client.post("/api/v1/runs", json=data)
+    assert response.status_code == 201
+    rows = response.json()["runs"]
+    assert [r["status"] for r in rows] == ["completed", "incomplete"]
+    assert rows[1]["incompleteReason"] == "length"
+    assert calls[0]["format"] == response_contract_schema()
+    assert len(client.get("/api/v1/runs").json()["runs"]) == 2
+    data.update(chapterSlug="retrieval-evidence", repetitions=1)
+    assert client.post("/api/v1/runs", json=data).status_code == 422
+    data.update(responseFormat="text")
+    assert client.post("/api/v1/runs", json=data).status_code == 201
+    assert "format" not in calls[-1]
+
+
+def test_local_failure_never_switches_to_paid_provider(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    """ローカルの接続失敗で外部APIへ切り替えず、応答本文を公開しない"""
+    from building_llm_systems.services import ollama, run_workflow
+
+    def block(settings: Settings) -> None:
+        pytest.fail("Unexpected OpenAI request")
+
+    monkeypatch.setattr(run_workflow, "OpenAIRunner", block)
+    monkeypatch.setattr(ollama, "_post", lambda path, body: b"untrusted marker")
+    data = {
+        "model": "qwen2.5:7b",
+        "chapterSlug": "contracts-evaluation",
+        "input": "Ticket",
+        "developerInstruction": "Check",
+        "repetitions": 1,
+    }
+    response = client.post("/api/v1/runs", json=data)
+    assert response.status_code == 502 and "untrusted marker" not in response.text
+    assert client.get("/api/v1/runs").json()["runs"] == []
+    assert client.post("/api/v1/runs", json={**data, "model": "qwen2.5:7b-cloud"}).status_code == 422

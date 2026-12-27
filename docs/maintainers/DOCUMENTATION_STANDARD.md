@@ -41,7 +41,8 @@ Avoid maintaining the same details in multiple places. A summary may link to the
 | Security and data handling | `docs/SECURITY.md` |
 | Latest verification and limitations | `docs/QUALITY.md` |
 | Exact dependency versions | `package.json` and lockfiles. The inventory records a particular date. |
-| Chapter text | `src/building_llm_systems/content/chapters.json` |
+| English chapter text and formulas | `src/building_llm_systems/content/chapters.json` |
+| Japanese chapter text | [Japanese edition](../ja/CHAPTERS.md). Update it alongside the English text. If a condition, formula or source differs, check the chapter data against the implementation and cited reference, then correct the affected edition. |
 
 ## 4. Portfolio descriptions
 

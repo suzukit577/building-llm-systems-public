@@ -2,11 +2,13 @@
 
 [日本語](docs/ja/README.md) · [Run the examples](#quick-start) · [Chapters](#eight-design-questions) · [Documentation](docs/README.md)
 
-A language model suggests a tool call. Who has permission to run it? What should the application check first, and what should it record if the call fails?
+A rail ticket costs ¥9,000. The travel policy allows up to ¥9,000. The 7B model finds the right policy, quotes the right limit and still says to hold the claim. Where did the decision go wrong?
 
-This Japanese-language handbook pairs eight design questions with Python experiments. The chapters, controls and examples are in Japanese. You can read the guide, step through a decision and compare two rules on the same fictional inputs without an API key.
+The eight chapters follow a decision from the first model response to a human review. Use fixed examples without a model, run a local model through Ollama, or compare calls to the OpenAI API. The handbook and controls are in English. The [Japanese edition](docs/ja/CHAPTERS.md) includes all eight chapters.
 
-![The Japanese handbook and its interactive experiments](docs/assets/building-llm-systems-overview.jpg)
+![A rail claim with retrieved policies, one call, four roles and human approval](docs/assets/expense-experiment.png)
+
+The 3B model shown here accepted the same ticket. [Compare both models on all four claims](docs/QUALITY.md#local-travel-claim-results).
 
 ## Quick start
 
@@ -23,14 +25,22 @@ Leave `OPENAI_API_KEY` empty for the built-in experiments. Start the development
 ### Compare two checks without a model call
 
 1. Open [Chapter 2, Contracts and evaluation](http://127.0.0.1:3000/chapters/contracts-evaluation).
-2. Under **比較する候補案** (candidate), choose **証拠まで検査** (check the evidence).
-3. Select **固定ケースで比較** (compare fixed cases). Inspect the baseline and candidate decisions on six inputs. Which answers pass the format check even though their claims lack supporting evidence?
+2. Under **Candidate**, choose **Check evidence**.
+3. Select **Compare fixed cases**. Inspect the baseline and candidate decisions on six inputs. Which answers pass the format check even though their claims lack supporting evidence?
 
 The decisions come from fixed rules. They describe what happens on those six cases only. Each chapter links to the implementation and its tests.
 
+### Try a local model
+
+Start [Ollama](https://ollama.com/) and run `ollama pull qwen2.5:3b`. In any chapter, choose **qwen2.5:3b · Ollama** under **Model**. No API key is required. The local runner never retries a failed call through OpenAI.
+
+For the [travel claim experiment](http://127.0.0.1:3000/chapters/retrieval-evidence#expense), also run `ollama pull nomic-embed-text-v2-moe`. Select **Search policies**, then **Run next call**. Reload the page, select **Load saved run** and run the remaining calls. A valid proposal still requires your approval. The application can write one mock claim per run to SQLite. It makes no payment.
+
+In [four fictional cases](docs/QUALITY.md#local-travel-claim-results), four roles took about five times as long as a single call with the same evidence. Neither model got more decisions right. The larger model cited the rail limit correctly and still chose to hold the claim. [Reproduce the comparison](docs/GETTING_STARTED.md#run-ollama-locally) and check which failures a citation test would miss.
+
 ### Optional paid runs
 
-For live model calls, supply a project key in the local `.env` file or the server environment. The environment takes precedence. Never put a key in `.env.example`. Choose a model, inspect the fictional input and developer instructions, then select one to five repetitions. Each request sends those materials to the OpenAI API and incurs charges. Compare status, output, usage and latency across runs.
+For OpenAI calls, supply a project key in the local `.env` file or the server environment. The environment takes precedence. Never put a key in `.env.example`. Choose a model, inspect the fictional input and developer instructions, then select one to five repetitions. Each request sends those materials to the OpenAI API and incurs charges. Compare status, output, usage and latency across runs.
 
 The server stores inputs and responses in `data/app.db` on your computer. Use fictional inputs without personal or confidential information. See [local data handling](docs/GETTING_STARTED.md#local-data) and [security](docs/SECURITY.md).
 
@@ -55,7 +65,7 @@ Start with any chapter or follow the [suggested sequence](docs/CURRICULUM.md#sug
 
 React and TypeScript render the guide and collect choices. The browser calls the FastAPI server through `/api/v1`. Python and Pydantic validate requests, enforce permissions, limit model selection and output, and control retries. A model response by itself cannot authorize a tool call or establish a fact. The server records runs in SQLite using write-ahead logging.
 
-The UI uses Vite, React Router and KaTeX. The backend runs under Uvicorn and uses the OpenAI Python SDK for optional Responses API calls. See the [architecture](docs/ARCHITECTURE.md) and [design decisions](docs/ENGINEERING_DECISIONS.md).
+The UI uses Vite, React Router and KaTeX. The backend runs under Uvicorn and uses the local Ollama HTTP API or the OpenAI Python SDK for optional model calls. See the [architecture](docs/ARCHITECTURE.md) and [design decisions](docs/ENGINEERING_DECISIONS.md).
 
 ## Verification
 

@@ -613,7 +613,7 @@
 .counterexample dl div {
   display: grid;
   gap: 9px;
-  grid-template-columns: 54px 1fr;
+  grid-template-columns: minmax(min-content, 5rem) minmax(0, 1fr);
 }
 
 .counterexample dt {
@@ -781,6 +781,7 @@
   font-size: 0.8125rem;
   line-height: 1.7;
   margin: 0;
+  overflow-wrap: break-word;
   padding-left: 18px;
 }
 
@@ -873,6 +874,11 @@
   .philosophical-perspectives article + article {
     border-left: 0;
     border-top: 1px solid var(--line);
+  }
+
+  .counterexample dl div {
+    gap: 4px;
+    grid-template-columns: 1fr;
   }
 
   .chapter-navigation ol {

@@ -10,18 +10,18 @@ export function EvaluationResults({ comparison }: { comparison: LabComparison })
   return (
     <div className="evaluation-results" aria-live="polite">
       <div className="lab-metric-comparison">
-        <MetricGroup label="基準案" run={comparison.baseline} />
-        <MetricGroup label="候補案" run={comparison.candidate} />
+        <MetricGroup label="Baseline" run={comparison.baseline} />
+        <MetricGroup label="Candidate" run={comparison.candidate} />
       </div>
 
       <div className="lab-case-table-wrap">
         <table className="lab-case-table">
           <thead>
             <tr>
-              <th scope="col">評価ケース</th>
-              <th scope="col">基準案</th>
-              <th scope="col">候補案</th>
-              <th scope="col">候補案の観測</th>
+              <th scope="col">Test case</th>
+              <th scope="col">Baseline</th>
+              <th scope="col">Candidate</th>
+              <th scope="col">Candidate observations</th>
             </tr>
           </thead>
           <tbody>
@@ -47,7 +47,7 @@ export function EvaluationResults({ comparison }: { comparison: LabComparison })
       <div className={`lab-decision ${comparison.decision.toLowerCase()}`}>
         {comparison.decision === "ADOPT" ? <CheckCircle2 size={22} /> : <XCircle size={22} />}
         <div>
-          <strong>{comparison.decision === "ADOPT" ? "採用条件を満たす" : "要修正"}</strong>
+          <strong>{comparison.decision === "ADOPT" ? "Meets adoption criteria" : "Revision required"}</strong>
           {comparison.reasons.map((reason) => (
             <p key={reason}>{reason}</p>
           ))}
@@ -63,13 +63,13 @@ function MetricGroup({ label, run }: { label: string; run: LabRun }) {
       <header>
         <span>{label}</span>
         <strong>{run.variant.label}</strong>
-        <small>{run.variant.evidenceKind === "declared" ? "宣言モデル" : "実行したsimulation"}</small>
+        <small>{run.variant.evidenceKind === "declared" ? "Assumed outcomes (declared)" : "Python simulation"}</small>
       </header>
       <dl>
-        <Metric label="観測通過率" value={`${Math.round(run.metrics.observedPassRate * 100)}%`} />
-        <Metric label="重大失敗" value={`${run.metrics.criticalFailures}件`} />
-        <Metric label="費用" value={`${run.metrics.costUnits}単位`} />
-        <Metric label="待ち時間" value={`${run.metrics.latencyUnits}単位`} />
+        <Metric label="Observed pass rate" value={`${Math.round(run.metrics.observedPassRate * 100)}%`} />
+        <Metric label="Critical failures" value={`${run.metrics.criticalFailures}`} />
+        <Metric label="Cost" value={`${run.metrics.costUnits} units`} />
+        <Metric label="Latency" value={`${run.metrics.latencyUnits} units`} />
       </dl>
     </section>
   );
@@ -87,7 +87,7 @@ function Metric({ label, value }: { label: string; value: string }) {
 function Status({ passed }: { passed: boolean }) {
   return (
     <td className={passed ? "case-pass" : "case-fail"}>
-      {passed ? <CheckCircle2 aria-label="通過" size={17} /> : <XCircle aria-label="未通過" size={17} />}
+      {passed ? <CheckCircle2 aria-label="Passed" size={17} /> : <XCircle aria-label="Failed" size={17} />}
     </td>
   );
 }

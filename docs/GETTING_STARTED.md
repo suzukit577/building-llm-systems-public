@@ -49,9 +49,38 @@ Vite proxies `/api` to port `8000`. Both processes bind only to loopback.
 
 Press `Ctrl+C` in the terminal running `npm run dev` to stop. The configuration and installed dependencies remain in place, so `npm run dev` is enough next time.
 
+## Run Ollama locally
+
+Start [Ollama](https://ollama.com/) on `127.0.0.1:11434`. If the desktop app is already serving this address, use that instance. Otherwise run `OLLAMA_NO_CLOUD=1 ollama serve` in another terminal. Download the first model for chapter runs, the second for travel policy search and the third only to compare model sizes.
+
+```sh
+ollama pull qwen2.5:3b
+ollama pull nomic-embed-text-v2-moe
+ollama pull qwen2.5:7b
+```
+
+Choose an Ollama model under **Model** in any chapter. Use only fictional text. Set **Repetitions** to 1–5 and check the destination above the run button. Chapter 2 offers **Text (no schema)** and **JSON Schema**. The model tags can change, so compare the digests from `ollama list` with the [measurements](QUALITY.md#local-travel-claim-results). Model weights are downloaded separately and remain subject to their respective licenses.
+
+### Travel claims
+
+1. Open [Chapter 4](http://127.0.0.1:3000/chapters/retrieval-evidence#expense). Use **Rail**, **Current policies only** and 2 results. **Search policies** computes embeddings for the question and seven policies, ranks them by cosine similarity after filtering and saves the matches. Including expired policies changes the candidate set.
+2. Select **Run next call** to see a decision without policies. **Run remaining calls** adds one answer with the retrieved text and four sequential roles using the same text. Expand any result for its reason, limit, citation, tokens and elapsed time.
+3. Reload the same tab. **Load saved run** reads the most recent run ID from session storage and restores the checkpoint from SQLite. A new search replaces that shortcut. Previous runs remain in SQLite. Never start a new search as a retry of an approval.
+4. When an eligible claim reaches review, select **Simulate a lost response after approval**, approve the mock claim and select **Retry approval**. The browser discards the first confirmation after commit. Retrying returns the same decision. A hold or decline creates no claim.
+5. Repeat with Hotel, Taxi and Dinner. Compare the actions and evidence checks, then change one retrieval setting. If a call fails, check `ollama list` and the server, load the saved run and retry the unfinished step.
+
+The [Ollama chat](https://docs.ollama.com/api/chat) and [embedding](https://docs.ollama.com/api/embed) requests use the local server. The app never switches to a paid service after an error.
+
+To reproduce the [comparison](QUALITY.md#local-travel-claim-results) without the browser, run the commands below in order with Ollama running and the three models installed. Each command uses a temporary database, makes four embedding requests and 24 local chat calls, and prints the scores, token counts and timings as JSON. It stops before human approval.
+
+```bash
+uv run --locked python scripts/compare_local_claims.py --model qwen2.5:3b
+uv run --locked python scripts/compare_local_claims.py --model qwen2.5:7b
+```
+
 ## Optional OpenAI API access
 
-For chapter-level live comparisons, set a key in the untracked `.env` file. Only copy the example if you have not created it yet.
+For chapter-level OpenAI comparisons, set a key in the untracked `.env` file. Only copy the example if you have not created it yet.
 
 ```bash
 cp .env.example .env
@@ -81,7 +110,7 @@ Keep keys out of browser bundles, SQLite and application logs. Restrict read acc
 
 ### Run a chapter comparison
 
-On a chapter page, **LLMの比較実行** sends the displayed developer instruction and fictional input to the same model for each repetition. Choose the model and one to five repetitions. Review the input, instructions and storage scope shown before starting.
+On a chapter page, **Compare repeated model calls** sends the displayed developer instruction and fictional input to the same model for each repetition. Choose the model and one to five repetitions. Review the input, instructions and storage scope shown before starting.
 
 FastAPI validates the model allowlist, repetition cap, timeout and output limit. Calls run sequentially. The server saves each provider-finalized complete or incomplete response with its status in `data/app.db`. In Chapter 2, compare Text output requested as JSON by instruction alone with provider-enforced JSON Schema. The application can apply the same contract checks to both after saving.
 
@@ -120,7 +149,7 @@ npm run audit
 
 ## Troubleshooting
 
-### The run button is disabled
+### The OpenAI run button is disabled
 
 FastAPI cannot resolve `OPENAI_API_KEY` from `.env` or the operating system environment. The control simulator and fixed comparisons remain available.
 

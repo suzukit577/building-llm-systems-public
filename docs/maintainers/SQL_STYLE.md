@@ -40,6 +40,8 @@ rows = connection.execute(query_select_runs, (chapter_slug, limit)).fetchall()
 
 | Table | One row represents | Key |
 | --- | --- | --- |
+| `expense_runs` | Latest checkpoint for a claim, including settings, matches, up to six observations and decision | `id` |
+| `mock_claims` | Amount in yen recorded on approval of one mock submission | `run_id` is both primary and foreign key |
 | `experiment_runs` | One model request the provider marked complete or incomplete | `id` |
 
 - Explicitly select columns required by the repository contract. Avoid `SELECT *` in new queries and switch existing queries to explicit columns when editing them.

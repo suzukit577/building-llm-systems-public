@@ -1,17 +1,17 @@
 const sections = [
-  ["question", "問い"],
-  ["theory", "解説"],
-  ["hypothesis", "実験設計"],
-  ["experiment", "設計実験"],
-  ["implementation", "参照実装"],
-  ["evaluate", "評価"],
+  ["question", "Question"],
+  ["theory", "Explanation"],
+  ["hypothesis", "Experiment design"],
+  ["experiment", "Experiment"],
+  ["implementation", "Reference implementation"],
+  ["evaluate", "Evaluation"],
 ] as const;
 
 // 完了状態を保存せず、長い章の現在地を移動するための目次だけを提供する
 export function ChapterNavigation() {
   return (
-    <nav aria-label="章内ナビゲーション" className="chapter-navigation">
-      <p className="chapter-navigation-title">この章の構成</p>
+    <nav aria-label="Chapter sections" className="chapter-navigation">
+      <p className="chapter-navigation-title">In this chapter</p>
       <ol>
         {sections.map(([id, label], index) => (
           <li key={id}>

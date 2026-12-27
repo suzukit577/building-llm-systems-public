@@ -26,7 +26,7 @@ export function ImplementationExercise({ exercise }: ImplementationExerciseProps
     <div className="implementation-exercise">
       <header>
         <div>
-          <p className="eyebrow">実装演習 · 目安{exercise.estimatedMinutes}分</p>
+          <p className="eyebrow">Implementation exercise · About {exercise.estimatedMinutes} min</p>
           <h3>{exercise.title}</h3>
         </div>
         <Terminal aria-hidden="true" size={22} />
@@ -37,7 +37,7 @@ export function ImplementationExercise({ exercise }: ImplementationExerciseProps
       </p>
 
       <div className="implementation-exercise-files">
-        <h4>変更対象</h4>
+        <h4>Files to change</h4>
         {exercise.files.map((file) => (
           <a href={`${SOURCE_ROOT}/${file.path}`} key={file.path} rel="noreferrer" target="_blank">
             <FileCode2 aria-hidden="true" size={16} />
@@ -52,21 +52,21 @@ export function ImplementationExercise({ exercise }: ImplementationExerciseProps
 
       <div className="implementation-exercise-grid">
         <section>
-          <h4>実装すること</h4>
+          <h4>Tasks</h4>
           <TextList items={exercise.tasks} />
         </section>
         <section>
-          <h4>守る境界</h4>
+          <h4>Constraints</h4>
           <TextList items={exercise.constraints} />
         </section>
         <section>
-          <h4>完了条件</h4>
+          <h4>Completion criteria</h4>
           <TextList items={exercise.doneWhen} />
         </section>
       </div>
 
       <div className="implementation-verification">
-        <h4>検証</h4>
+        <h4>Verification</h4>
         {exercise.verificationCommands.map((command) => (
           <pre key={command}>
             <code>{command}</code>
@@ -77,7 +77,9 @@ export function ImplementationExercise({ exercise }: ImplementationExerciseProps
       <p className="implementation-stretch">
         <CheckCircle2 aria-hidden="true" size={17} />
         <span>
-          <strong>発展:</strong> <TexText text={exercise.stretchGoal} />
+          <strong>Stretch goal</strong>
+          <br />
+          <TexText text={exercise.stretchGoal} />
         </span>
       </p>
     </div>

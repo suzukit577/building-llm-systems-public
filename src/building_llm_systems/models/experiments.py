@@ -18,7 +18,7 @@ class ContractCheck(ApiModel):
     """Syntaxまたはsemanticsの一検査結果"""
 
     name: str
-    layer: Literal["構文", "意味"]
+    layer: Literal["Syntax", "Meaning"]
     passed: bool
     detail: str
 

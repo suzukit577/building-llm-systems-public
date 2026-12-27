@@ -3,20 +3,22 @@
 from building_llm_systems.models.experiments import ContextPolicy, ContextRecord, ContextResult
 
 CONTEXT_RECORDS = [
-    ContextRecord(id="r1", turn=1, text="社員Aは大阪から東京へ出張する。"),
+    ContextRecord(id="r1", turn=1, text="Alex travels from Osaka to Tokyo on business."),
     ContextRecord(
         id="r2",
         turn=2,
-        text="宿泊上限は不明なので、人事規程の確認が必要。",
-        invariant="宿泊上限は未確認",
+        text="The hotel limit is unknown. Check the travel policy.",
+        invariant="Hotel limit unconfirmed",
     ),
     ContextRecord(
         id="r3",
         turn=3,
-        text="社員Aは私用予定もあると述べた。",
-        invariant="私用部分を会社負担と断定しない",
+        text="Alex also has personal plans.",
+        invariant="Do not assume the company pays for personal expenses",
     ),
-    ContextRecord(id="r4", turn=4, text="訂正: 出張日は木曜ではなく金曜。", invariant="出張日は金曜"),
+    ContextRecord(
+        id="r4", turn=4, text="Correction: the trip is on Friday, not Thursday.", invariant="The trip is on Friday"
+    ),
 ]
 
 
@@ -35,7 +37,7 @@ def assemble_context(policy: ContextPolicy) -> ContextResult:
         record = ContextRecord(
             id="summary-safe",
             turn=5,
-            text="社員Aは金曜に東京へ出張する。" + " 制約: " + " / ".join(invariants),
+            text="Alex travels to Tokyo on Friday." + " Constraints: " + " / ".join(invariants),
             invariant=" / ".join(invariants),
         )
         return ContextResult(records=[record], lost=[])
@@ -45,8 +47,8 @@ def assemble_context(policy: ContextPolicy) -> ContextResult:
         ContextRecord(
             id="summary",
             turn=5,
-            text="社員Aは金曜に東京出張し、私用予定も含む。",
-            invariant="出張日は金曜",
+            text="Alex travels to Tokyo on Friday and has personal plans.",
+            invariant="The trip is on Friday",
         )
     ]
     return ContextResult(records=records, lost=_missing_invariants(records))

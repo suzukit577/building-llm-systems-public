@@ -36,7 +36,7 @@ def get_lab_specification(chapter_slug: str) -> LabSpecification:
     try:
         return _suites()[chapter_slug].specification
     except KeyError as error:
-        raise LookupError(f"評価スイートがありません: {chapter_slug}") from error
+        raise LookupError(f"No evaluation suite for {chapter_slug}") from error
 
 
 def compare_lab_variant(chapter_slug: str, candidate_id: str) -> LabComparison:
@@ -45,5 +45,5 @@ def compare_lab_variant(chapter_slug: str, candidate_id: str) -> LabComparison:
     try:
         suite = _suites()[chapter_slug]
     except KeyError as error:
-        raise LookupError(f"評価スイートがありません: {chapter_slug}") from error
+        raise LookupError(f"No evaluation suite for {chapter_slug}") from error
     return compare(suite, candidate_id)

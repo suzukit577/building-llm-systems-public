@@ -4,7 +4,13 @@
 
 モデルがツールの実行を提案したとき、誰の権限で、どこまで許可するのか。こうした判断をアプリケーション側でどう実装するか、全8章の解説とPythonの実験で確かめます。
 
-![Building LLM Systemsのホーム画面](../assets/building-llm-systems-overview.jpg)
+アプリの章本文と操作画面は英語です。[日本語版の全8章](CHAPTERS.md)では、数式、具体例、反例、演習、参考資料をまとめて読めます。
+
+![旅費規程の検索から模擬申請の承認まで](../assets/expense-experiment.png)
+
+## 上限ちょうどの切符を申請できるか
+
+9,000円まで認める規程に対して、切符代は9,000円。7Bモデルは該当する規程と金額を正しく引用しながら、申請を保留しました。上の画面の3Bモデルは同じ切符を申請可と判断しました。第4〜7章の[旅費申請の実験](GETTING_STARTED.md#旅費申請をローカルで試す)では、根拠の検索、金額の判断、人の承認、応答が途切れた場合の再開を順に試せます。架空の4例では、同じ根拠を使って4役に分けると、1回の呼び出しに比べて所要時間の中央値が約5倍になりました。どちらのモデルも正解数は増えませんでした。[実測条件と結果](QUALITY.md#旅費申請の実測結果)を参照してください。
 
 ## 何を確かめるか
 
@@ -24,7 +30,7 @@
 
 1. 解説を読み、失敗の原因と、アプリケーション側で判断すべきことを確認します。
 2. Pythonの実験で、入力例を一つ選んで判定の過程を追い、固定ケースで設計の違いを比較します。APIキーは不要です。
-3. 実モデルを試す場合は、同じ入力をOpenAI APIへ1〜5回送ります。まとめて実行した結果から、応答の状態、出力、使用量、待ち時間を比較します。
+3. 実モデルを試す場合は、各章でOllamaかOpenAI APIを選び、同じ入力を1〜5回送ります。まとめて実行した結果から、応答の状態、出力、使用量、待ち時間を比較します。
 4. 判定処理を実装したファイルと、その動作を確かめるテストを読みます。
 
 OpenAI APIを使わない場合も、章本文、制御シミュレーター、固定ケース比較を利用できます。すべての例は架空データです。
@@ -53,6 +59,7 @@ React + TypeScript
   -> /api/v1 REST + OpenAPI
       -> FastAPI + Pydantic
           -> Pythonの判断規則と固定ケース比較
+          -> Ollama（ローカル、任意）
           -> OpenAI Responses API（任意）
           -> SQLiteの実行記録
 ```
@@ -66,7 +73,7 @@ React + TypeScript
 | 層 | 技術 |
 | --- | --- |
 | 実行環境 | Python 3.13、FastAPI、Uvicorn、Pydantic 2 |
-| モデルAPI | OpenAI Python SDK、Responses API |
+| モデルAPI | ローカルのOllama、OpenAI Python SDKとResponses API |
 | 永続化 | Python標準`sqlite3`、WAL、追記型の実行記録 |
 | Web UI | React 19、TypeScript 6、Vite 8、React Router 7、KaTeX |
 | 品質管理 | uv、Ruff、mypy、pytest、Biome、Vitest、Playwright、pip-audit、npm audit、Gitleaks |
@@ -98,9 +105,9 @@ npm run dev
 
 ### APIキーなしで試す実験
 
-[契約と評価](http://127.0.0.1:3000/chapters/contracts-evaluation)を開き、「比較する候補案」で「証拠まで検査」を選んで「固定ケースで比較」を押します。6件の入力について、基準案と候補案の判定を見比べられます。ここで使うのはあらかじめ用意した入力と判定規則です。
+[契約と評価](http://127.0.0.1:3000/chapters/contracts-evaluation)を開き、「Candidate」で「Check evidence」を選んで「Compare fixed cases」を押します。6件の入力について、基準案と候補案の判定を見比べられます。ここで使うのはあらかじめ用意した入力と判定規則です。
 
-実モデルを実行すると、入力と開発者指示をOpenAI APIへ送信し、利用料が発生します。入力と応答はこのPCのSQLiteに保存します。個人情報や機密情報を含まない架空の例だけを使ってください。[送信内容と保存先](GETTING_STARTED.md#ローカルデータ)も確認できます。
+OpenAIを選ぶと、入力と開発者指示をOpenAI APIへ送信し、利用料が発生します。Ollamaを選ぶと、このPCのモデルに送ります。入力と応答はこのPCのSQLiteに保存します。個人情報や機密情報を含まない架空の例だけを使ってください。[送信内容と保存先](GETTING_STARTED.md#ローカルデータ)も確認できます。
 
 ## 品質と制約
 

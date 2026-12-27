@@ -40,7 +40,7 @@ export function ChapterPage() {
         if (active) setData({ runs: runs.runs, assessments: runs.assessments, ...runtime });
       })
       .catch((reason: unknown) => {
-        if (active) setRunnerError(reason instanceof Error ? reason.message : "モデル実行を読み込めませんでした");
+        if (active) setRunnerError(reason instanceof Error ? reason.message : "Could not load model runs.");
       });
     api.labs
       .specification(chapter.slug)
@@ -48,7 +48,7 @@ export function ChapterPage() {
         if (active) setLabSpecification(specification);
       })
       .catch((reason: unknown) => {
-        if (active) setLabError(reason instanceof Error ? reason.message : "固定ケース比較を読み込めませんでした");
+        if (active) setLabError(reason instanceof Error ? reason.message : "Could not load the fixed-case comparison.");
       });
     return () => {
       active = false;
@@ -64,13 +64,13 @@ export function ChapterPage() {
         <div className="content-width">
           <Link className="back-link" to="/handbook">
             <ArrowLeft size={16} />
-            技術ガイド
+            Handbook
           </Link>
           <div className="chapter-kicker">
-            <span>第{chapter.number}章</span>
+            <span>Chapter {chapter.number}</span>
             <span>
               <Clock3 size={15} />
-              {chapter.estimatedMinutes}分
+              {chapter.estimatedMinutes} min
             </span>
           </div>
           <h1>{chapter.title}</h1>

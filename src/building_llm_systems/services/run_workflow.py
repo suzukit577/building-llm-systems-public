@@ -7,7 +7,8 @@ from uuid import uuid4
 from building_llm_systems.config import Settings
 from building_llm_systems.infrastructure.run_repository import save_run
 from building_llm_systems.models.records import ExperimentRun
-from building_llm_systems.models.requests import RunRequest
+from building_llm_systems.models.requests import LOCAL_MODELS, RunRequest
+from building_llm_systems.services.ollama import LocalModelError, OllamaRunner
 from building_llm_systems.services.openai_runner import OpenAIRunner, ProviderRequestError
 
 
@@ -30,14 +31,15 @@ class RunStorageError(RuntimeError):
 def execute_and_record_runs(request: RunRequest, settings: Settings) -> list[ExperimentRun]:
     """各callの完了直後にrecordを保存してから次の反復へ進む"""
 
-    runner = OpenAIRunner(settings)
+    # ローカル実行の失敗を課金のある外部呼び出しへ切り替えない
+    runner = OllamaRunner() if request.model in LOCAL_MODELS else OpenAIRunner(settings)
     runs: list[ExperimentRun] = []
     batch_id = str(uuid4())
     instruction_sha256 = sha256(request.developer_instruction.encode("utf-8")).hexdigest()
     for _ in range(request.repetitions):
         try:
             run = runner.execute(request, batch_id=batch_id, instruction_sha256=instruction_sha256)
-        except ProviderRequestError as error:
+        except (ProviderRequestError, LocalModelError) as error:
             # 後続callが失敗しても、すでに費用が発生した観測recordは失わない
             raise RunBatchError(saved_count=len(runs)) from error
         try:

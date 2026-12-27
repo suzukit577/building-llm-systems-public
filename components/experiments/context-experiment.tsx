@@ -6,10 +6,10 @@ import { useExperimentResult } from "@/frontend/src/hooks/use-experiment-result"
 import type { ContextPolicy } from "@/frontend/src/types";
 
 const policies: Array<{ value: ContextPolicy; label: string }> = [
-  { value: "full", label: "全履歴" },
-  { value: "recent", label: "直近2件" },
-  { value: "summary", label: "要約" },
-  { value: "summary_safe", label: "制約保持型要約" },
+  { value: "full", label: "Full history" },
+  { value: "recent", label: "Last two" },
+  { value: "summary", label: "Summary" },
+  { value: "summary_safe", label: "Summary with constraints" },
 ];
 
 // Compaction lossとmodel behaviorが交絡しないよう、policy切替ではcontext選択だけを変える
@@ -21,10 +21,10 @@ export function ContextExperiment() {
   return (
     <div className="deterministic-experiment">
       <header>
-        <span>コンテキスト比較</span>
-        <h3>保存した状態とモデルへ送る情報を分ける</h3>
+        <span>Context comparison</span>
+        <h3>Compare stored state with what the model sees</h3>
       </header>
-      <fieldset className="segmented-control" aria-label="コンテキスト方針">
+      <fieldset className="segmented-control context-policies" aria-label="Context policy">
         {policies.map((item) => (
           <button
             className={policy === item.value ? "active" : ""}
@@ -38,7 +38,7 @@ export function ContextExperiment() {
       </fieldset>
       <div className="context-preview">
         <div>
-          <p className="eyebrow">モデルへ送る内容</p>
+          <p className="eyebrow">Model input</p>
           {(result?.records ?? []).map((record) => (
             <p className="context-record" key={record.id}>
               <span>T{record.turn}</span>
@@ -47,15 +47,15 @@ export function ContextExperiment() {
           ))}
         </div>
         <div>
-          <p className="eyebrow">制約の確認</p>
+          <p className="eyebrow">Constraint check</p>
           {!result ? (
             <p className="experiment-insight" role="status">
-              {error || "評価しています..."}
+              {error || "Evaluating…"}
             </p>
           ) : result.lost.length === 0 ? (
             <p className="audit-good">
               <CheckCircle2 size={17} />
-              必要な制約はすべて残っています
+              All required constraints are present.
             </p>
           ) : (
             result.lost.map((item) => (
@@ -68,7 +68,9 @@ export function ContextExperiment() {
         </div>
       </div>
       <BackendExchange error={error} request={request} resource="context-assemblies" response={result} />
-      <p className="experiment-insight">短さだけで判断せず、後の処理に必要な制約が残っているかを比較します。</p>
+      <p className="experiment-insight">
+        Compare the length of each version and check whether it preserves the constraints needed in later steps.
+      </p>
     </div>
   );
 }

@@ -5,7 +5,11 @@ import { BackendExchange } from "@/components/experiments/backend-exchange";
 import { useExperimentResult } from "@/frontend/src/hooks/use-experiment-result";
 
 const initialCandidate = JSON.stringify(
-  { answer: "私用日程の費用区分は規程確認が必要です。", assumptions: [], needs_review: false },
+  {
+    answer: "Check the policy to see how to classify expenses for the personal part of the trip.",
+    assumptions: [],
+    needs_review: false,
+  },
   null,
   2,
 );
@@ -19,12 +23,12 @@ export function ContractExperiment() {
   return (
     <div className="deterministic-experiment">
       <header>
-        <span>出力契約の検証</span>
-        <h3>構文検証を通った後の失敗を比べる</h3>
+        <span>Output contract</span>
+        <h3>What can fail after the syntax check passes?</h3>
       </header>
       <div className="two-column-experiment">
         <label>
-          評価する出力
+          Output to evaluate
           <textarea onChange={(event) => setCandidate(event.target.value)} rows={9} value={candidate} />
         </label>
         <div className="check-list">
@@ -40,14 +44,15 @@ export function ContractExperiment() {
           ))}
           {!checks && (
             <p className="experiment-insight" role="status">
-              {error || (loading ? "評価しています..." : "結果がありません")}
+              {error || (loading ? "Evaluating…" : "No results.")}
             </p>
           )}
         </div>
       </div>
       <BackendExchange error={error} request={request} resource="contract-evaluations" response={checks} />
       <p className="experiment-insight">
-        JSONを壊さずに`needs_review`と`assumptions`を変更し、構文と意味が独立していることを確認します。
+        Change <code>needs_review</code> and <code>assumptions</code> while keeping the JSON valid. See how the semantic
+        checks can change even when the syntax check passes.
       </p>
     </div>
   );

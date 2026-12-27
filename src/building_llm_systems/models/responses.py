@@ -52,6 +52,8 @@ class RunPolicyResponse(ApiModel):
     timeout_seconds: float
     max_retries: int
     provider_store: bool
+    local_models: list[str]
+    local_timeout_seconds: int
     local_persisted_fields: list[str]
     local_excluded_fields: list[str]
 

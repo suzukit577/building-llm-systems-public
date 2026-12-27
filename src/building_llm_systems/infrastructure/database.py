@@ -5,10 +5,18 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-CURRENT_SCHEMA_VERSION = 2
+CURRENT_SCHEMA_VERSION = 3
 SET_SCHEMA_VERSION = f"PRAGMA user_version = {CURRENT_SCHEMA_VERSION}"
 
 LATEST_SCHEMA = """
+CREATE TABLE IF NOT EXISTS expense_runs (
+  id TEXT PRIMARY KEY,
+  checkpoint TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mock_claims (
+  run_id TEXT PRIMARY KEY REFERENCES expense_runs(id),
+  amount_yen INTEGER NOT NULL CHECK (amount_yen > 0)
+);
 CREATE TABLE IF NOT EXISTS experiment_runs (
   id TEXT PRIMARY KEY,
   batch_id TEXT NOT NULL CHECK (length(batch_id) > 0),
@@ -62,7 +70,7 @@ def initialize_database(path: Path) -> None:
 def _migrate(connection: sqlite3.Connection) -> None:
     version = int(connection.execute("PRAGMA user_version").fetchone()[0])
     if version > CURRENT_SCHEMA_VERSION:
-        raise RuntimeError(f"未対応のdatabase schema versionです: {version}")
+        raise RuntimeError(f"Unsupported database schema version: {version}")
 
     columns = {str(row[1]) for row in connection.execute("PRAGMA table_info(experiment_runs)")}
     if not columns:
@@ -80,7 +88,7 @@ def _migrate(connection: sqlite3.Connection) -> None:
             "reasoning_tokens",
         }
         if not required <= columns:
-            raise RuntimeError("experiment_runs schemaが既知のversionと一致しません")
+            raise RuntimeError("Unrecognized experiment_runs schema.")
         connection.executescript(LATEST_SCHEMA)
 
     # 退役済みの評価基盤を既存local DBにも残さず、現行schemaの責任を一意にする

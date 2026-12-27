@@ -39,6 +39,7 @@ export function ExperimentRunner({
   const [running, setRunning] = useState(false);
   const [latestRuns, setLatestRuns] = useState<ExperimentRun[]>([]);
   const [latestAssessment, setLatestAssessment] = useState<RunBatchAssessment | null>(null);
+  const local = runPolicy.localModels.includes(model);
   const supportsStructuredOutput = chapterSlug === "contracts-evaluation";
 
   async function runExperiment() {
@@ -75,7 +76,7 @@ export function ExperimentRunner({
       } catch {
         // 元の失敗理由を上書きせず、次回の再読込で履歴を復元する
       }
-      setError(reason instanceof Error ? reason.message : "実験を実行できませんでした");
+      setError(reason instanceof Error ? reason.message : "Could not run the experiment.");
     } finally {
       setRunning(false);
     }
@@ -104,15 +105,17 @@ export function ExperimentRunner({
       <div className="runner-controls">
         <div className="control-row">
           <label>
-            モデル
-            <select onChange={(event) => setModel(event.target.value)} value={model}>
+            Model
+            <select disabled={running} onChange={(event) => setModel(event.target.value)} value={model}>
               {allowedModels.map((allowedModel) => (
-                <option key={allowedModel}>{allowedModel}</option>
+                <option key={allowedModel} value={allowedModel}>
+                  {allowedModel} · {runPolicy.localModels.includes(allowedModel) ? "Ollama" : "OpenAI"}
+                </option>
               ))}
             </select>
           </label>
           <label>
-            実行回数
+            Repetitions
             <input
               max={runPolicy.maxRepetitions}
               min={1}
@@ -124,11 +127,11 @@ export function ExperimentRunner({
         </div>
         {supportsStructuredOutput && (
           <fieldset className="response-format-control">
-            <legend>応答形式</legend>
+            <legend>Response format</legend>
             <div className="segmented-control">
               <FormatOption
                 current={responseFormat}
-                label="Text（Schemaなし）"
+                label="Text (no schema)"
                 onChange={setResponseFormat}
                 value="text"
               />
@@ -142,7 +145,7 @@ export function ExperimentRunner({
           </fieldset>
         )}
         <label>
-          開発者指示
+          Developer instructions
           <textarea
             maxLength={runPolicy.maxDeveloperInstructionChars}
             onChange={(event) => setInstruction(event.target.value)}
@@ -151,7 +154,7 @@ export function ExperimentRunner({
           />
         </label>
         <label>
-          入力
+          Input
           <textarea
             maxLength={runPolicy.maxInputChars}
             onChange={(event) => setInput(event.target.value)}
@@ -160,29 +163,34 @@ export function ExperimentRunner({
           />
         </label>
         <p className="inline-alert" id={noticeId}>
-          入力と開発者指示をOpenAI APIへ送信します。実行回数は{repetitions}
-          回で、API利用料が発生します。入力と応答はこのPCのSQLiteに保存します。個人情報や機密情報を含まない架空の例だけを使ってください。
+          The app sends your input and developer instructions to {local ? "Ollama on this computer" : "the OpenAI API"}{" "}
+          for {repetitions} {repetitions === 1 ? "call" : "calls"}.{" "}
+          {local ? "Start Ollama and install the selected model before running." : "API charges apply."} It saves inputs
+          and responses in SQLite on this computer. Use fictional examples only. Do not include personal or confidential
+          information.
         </p>
         <div className="runner-actions">
-          <button className="icon-action" onClick={resetInputs} title="入力を初期値へ戻す" type="button">
+          <button className="icon-action" onClick={resetInputs} title="Reset inputs to defaults" type="button">
             <RotateCcw aria-hidden="true" size={17} />
-            <span className="sr-only">入力を初期値へ戻す</span>
+            <span className="sr-only">Reset inputs to defaults</span>
           </button>
           <button
             className="primary-action"
-            disabled={!apiAvailable || running || !instruction.trim() || !input.trim()}
+            disabled={(!local && !apiAvailable) || running || !instruction.trim() || !input.trim()}
             aria-describedby={noticeId}
             onClick={runExperiment}
             type="button"
           >
             {running ? <LoaderCircle className="spin" size={17} /> : <Play size={17} />}
-            {running ? "実行中" : `${repetitions}回実行`}
+            {running ? "Running…" : repetitions === 1 ? "Run once" : `Run ${repetitions} times`}
           </button>
         </div>
-        {!apiAvailable && (
+        {!local && !apiAvailable && (
           <p className="inline-alert">
             <AlertCircle size={16} />
-            OpenAI APIを使う場合は、serverへ`OPENAI_API_KEY`を設定してください。
+            <span>
+              Set <code>OPENAI_API_KEY</code> on the server to use the OpenAI API.
+            </span>
           </p>
         )}
         {error && (
@@ -195,22 +203,24 @@ export function ExperimentRunner({
 
       <div className="run-results" aria-live="polite">
         <div className="results-heading">
-          <h3>実行結果</h3>
-          <span>{runs.length}件</span>
+          <h3>Run results</h3>
+          <span>
+            {runs.length} {runs.length === 1 ? "run" : "runs"}
+          </span>
         </div>
         {batches.length === 0 ? (
           <div className="empty-state">
             <Sigma aria-hidden="true" size={22} />
-            <p>条件を固定して実行し、表現ではなく主張の差を比較します。</p>
+            <p>Repeat the call under the same conditions and check whether the claims change along with the wording.</p>
           </div>
         ) : (
           <div className="run-list">
             {batches.map(({ assessment, batchRuns }, batchIndex) => (
               <section className="run-batch" key={assessment.batchId}>
                 <header>
-                  <strong>バッチ {batches.length - batchIndex}</strong>
+                  <strong>Batch {batches.length - batchIndex}</strong>
                   <span>
-                    完了{assessment.completedRuns}件 / 不完全{assessment.incompleteRuns}件
+                    {assessment.completedRuns} completed / {assessment.incompleteRuns} incomplete
                   </span>
                 </header>
                 {batchRuns.map((run, index) => (
@@ -253,20 +263,22 @@ function RunResult({ run, index, checks }: { run: ExperimentRun; index: number; 
   return (
     <article className="run-result">
       <div className="run-meta">
-        <strong>試行 {index}</strong>
-        <span className={`run-status ${run.status}`}>{run.status === "completed" ? "完了" : "不完全"}</span>
+        <strong>Run {index}</strong>
+        <span className={`run-status ${run.status}`}>{run.status === "completed" ? "Completed" : "Incomplete"}</span>
         <span>
           <Clock3 size={14} />
           {run.latencyMs} ms
         </span>
-        <span>{run.inputTokens + run.outputTokens}トークン</span>
+        <span>{run.inputTokens + run.outputTokens} tokens</span>
       </div>
-      <p>{run.output || "表示できる出力はありません"}</p>
-      {run.incompleteReason && <p className="incomplete-reason">中断理由: {run.incompleteReason}</p>}
+      <p>{run.output || "No output to display."}</p>
+      {run.incompleteReason && <p className="incomplete-reason">Reason for interruption · {run.incompleteReason}</p>}
       {checks.length > 0 && <ContractAssessment checks={checks} />}
       <small>
-        {new Date(run.createdAt).toLocaleString("ja-JP")} · {run.model} · {formatLabel(run.responseFormat)}
-        {run.reasoningTokens !== null ? ` · reasoning ${run.reasoningTokens} token` : ""}
+        {new Date(run.createdAt).toLocaleString("en")} · {run.model} · {formatLabel(run.responseFormat)}
+        {run.reasoningTokens !== null
+          ? ` · ${run.reasoningTokens} reasoning ${run.reasoningTokens === 1 ? "token" : "tokens"}`
+          : ""}
         {run.requestId ? ` · ${run.requestId}` : ""}
       </small>
     </article>
@@ -275,7 +287,7 @@ function RunResult({ run, index, checks }: { run: ExperimentRun; index: number; 
 
 function ContractAssessment({ checks }: { checks: ContractCheck[] }) {
   return (
-    <ul className="contract-assessment" aria-label="契約検査">
+    <ul className="contract-assessment" aria-label="Contract checks">
       {checks.map((check) => (
         <li className={check.passed ? "passed" : "failed"} key={`${check.layer}-${check.name}`}>
           {check.passed ? <CheckCircle2 aria-hidden="true" size={14} /> : <XCircle aria-hidden="true" size={14} />}
@@ -299,5 +311,5 @@ function groupRunsByBatch(runs: ExperimentRun[], assessments: RunBatchAssessment
 }
 
 function formatLabel(format: ResponseFormat) {
-  return format === "json_schema" ? "JSON Schema" : "Text（Schemaなし）";
+  return format === "json_schema" ? "JSON Schema" : "Text (no schema)";
 }

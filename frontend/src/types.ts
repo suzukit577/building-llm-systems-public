@@ -16,7 +16,7 @@ export type Chapter = {
   outcomes: string[];
   mentalModel: string[];
   philosophicalFrame: Array<{
-    lens: "存在論" | "認識論" | "規範論";
+    lens: "Ontology" | "Epistemology" | "Normative ethics";
     question: string;
     position: string;
     designConsequence: string;
@@ -113,6 +113,8 @@ export type RunPolicy = {
   timeoutSeconds: number;
   maxRetries: number;
   providerStore: boolean;
+  localModels: string[];
+  localTimeoutSeconds: number;
   localPersistedFields: string[];
   localExcludedFields: string[];
 };
@@ -239,3 +241,29 @@ export type ExperimentContracts = {
 export type ExperimentResource = keyof ExperimentContracts;
 export type ExperimentRequest<Resource extends ExperimentResource> = ExperimentContracts[Resource]["request"];
 export type ExperimentResponse<Resource extends ExperimentResource> = ExperimentContracts[Resource]["response"];
+
+export type ExpenseRequest = {
+  caseId: "rail" | "hotel" | "taxi" | "meals";
+  model: "qwen2.5:3b" | "qwen2.5:7b";
+  currentOnly: boolean;
+  topK: number;
+};
+
+export type ExpenseRun = {
+  id: string;
+  request: ExpenseRequest;
+  question: string;
+  amount: number;
+  retrievalMs: number;
+  evidence: { source: string; text: string; current: boolean; similarity: number }[];
+  observations: {
+    stage: "no_context" | "single" | "analyst" | "drafter" | "reviewer" | "final";
+    proposal: { action: "hold" | "submit"; limit: number | null; source: string; reason: string };
+    latencyMs: number;
+    inputTokens: number;
+    outputTokens: number;
+    correct: boolean;
+    supported: boolean;
+  }[];
+  status: "running" | "awaiting_approval" | "submitted" | "declined" | "held";
+};

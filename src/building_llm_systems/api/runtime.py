@@ -6,12 +6,15 @@ from building_llm_systems.api.dependencies import SettingsDependency
 from building_llm_systems.models.records import ExperimentRun
 from building_llm_systems.models.requests import (
     ALLOWED_MODELS,
+    LOCAL_MODELS,
     MAX_DEVELOPER_INSTRUCTION_CHARS,
     MAX_INPUT_CHARS,
+    MAX_OUTPUT_TOKENS,
     MAX_REPETITIONS,
 )
 from building_llm_systems.models.responses import HealthResponse, RunPolicyResponse, RuntimeConfigResponse
-from building_llm_systems.services.openai_runner import MAX_OUTPUT_TOKENS, MAX_RETRIES, PROVIDER_STORE, TIMEOUT_SECONDS
+from building_llm_systems.services.ollama import LOCAL_TIMEOUT_SECONDS
+from building_llm_systems.services.openai_runner import MAX_RETRIES, PROVIDER_STORE, TIMEOUT_SECONDS
 
 router = APIRouter(prefix="/api/v1", tags=["runtime"])
 
@@ -39,6 +42,8 @@ def runtime_config(settings: SettingsDependency) -> RuntimeConfigResponse:
             timeout_seconds=TIMEOUT_SECONDS,
             max_retries=MAX_RETRIES,
             provider_store=PROVIDER_STORE,
+            local_models=list(LOCAL_MODELS),
+            local_timeout_seconds=LOCAL_TIMEOUT_SECONDS,
             # 入力と出力は再比較のためlocalへ残るが、指示とsecretは永続化しない
             local_persisted_fields=list(ExperimentRun.model_json_schema(by_alias=True)["properties"]),
             local_excluded_fields=["developerInstruction", "repetitions", "apiKey"],

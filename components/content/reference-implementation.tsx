@@ -17,7 +17,7 @@ export function ReferenceImplementation({ implementation }: ReferenceImplementat
         <TexText text={implementation.purpose} />
       </p>
       <div className="implementation-boundaries">
-        <h3>コードが保持する境界</h3>
+        <h3>What the code enforces</h3>
         <ul>
           {implementation.boundaries.map((boundary) => (
             <li key={boundary}>
@@ -27,7 +27,7 @@ export function ReferenceImplementation({ implementation }: ReferenceImplementat
         </ul>
       </div>
       <div className="implementation-files">
-        <h3>実装を読む</h3>
+        <h3>Read the implementation</h3>
         <div>
           {implementation.files.map((file) => (
             <a href={`${SOURCE_ROOT}/${file.path}`} key={file.path} rel="noreferrer" target="_blank">

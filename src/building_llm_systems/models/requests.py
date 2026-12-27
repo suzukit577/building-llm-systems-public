@@ -7,15 +7,18 @@ from pydantic import Field, model_validator
 from building_llm_systems.models.base import ApiModel
 from building_llm_systems.models.records import ResponseFormat
 
-AllowedModel = Literal["gpt-6-luna", "gpt-6.1-sol"]
+ChatModel = Literal["qwen2.5:3b", "qwen2.5:7b"]
+LOCAL_MODELS = cast(tuple[ChatModel, ...], get_args(ChatModel))
+AllowedModel = Literal["gpt-6-luna", "gpt-6.1-sol", ChatModel]
 ALLOWED_MODELS = cast(tuple[AllowedModel, ...], get_args(AllowedModel))
 MAX_DEVELOPER_INSTRUCTION_CHARS = 4_000
 MAX_INPUT_CHARS = 8_000
 MAX_REPETITIONS = 5
+MAX_OUTPUT_TOKENS = 800
 
 
 class RunRequest(ApiModel):
-    """OpenAI comparison runの入力"""
+    """章ごとの比較実行で許可するモデルと入力"""
 
     chapter_slug: str = Field(min_length=1, max_length=80)
     model: AllowedModel
@@ -29,5 +32,5 @@ class RunRequest(ApiModel):
         """構造化出力を契約評価章だけの独立変数に限定する"""
 
         if self.response_format == "json_schema" and self.chapter_slug != "contracts-evaluation":
-            raise ValueError("構造化出力は契約評価章でのみ利用できます")
+            raise ValueError("Structured output is available only in the contracts chapter.")
         return self

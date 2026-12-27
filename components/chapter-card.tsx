@@ -12,17 +12,18 @@ export function ChapterCard({ chapter }: ChapterCardProps) {
   return (
     <article className="chapter-card">
       <div className="chapter-card-topline">
-        <span className="chapter-number">第{chapter.number}章</span>
+        <span className="chapter-number">Chapter {chapter.number}</span>
         <span className="chapter-duration">
           <Clock3 size={14} aria-hidden="true" />
-          {chapter.estimatedMinutes}分
+          {chapter.estimatedMinutes} min
         </span>
       </div>
       <h3>{chapter.title}</h3>
       <p className="chapter-subtitle">{chapter.subtitle}</p>
       <p className="chapter-question">{chapter.question}</p>
       <Link className="text-link" to={`/chapters/${chapter.slug}`}>
-        章を開く
+        Open chapter {chapter.number}
+        <span className="sr-only"> {chapter.title}</span>
         <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </article>

@@ -27,33 +27,37 @@ def evaluate_contract(candidate: str) -> list[ContractCheck]:
     try:
         value = json.loads(candidate)
     except json.JSONDecodeError:
-        return [ContractCheck(name="JSON形式", layer="構文", passed=False, detail="JSONとして解析できない")]
+        return [ContractCheck(name="JSON format", layer="Syntax", passed=False, detail="Cannot parse JSON")]
 
     try:
         parsed = _ResponseContract.model_validate(value)
     except ValidationError:
         return [
             ContractCheck(
-                name="応答スキーマ",
-                layer="構文",
+                name="Response schema",
+                layer="Syntax",
                 passed=False,
-                detail="必須fieldまたは型が一致しない",
+                detail="Required field missing or wrong type",
             )
         ]
 
     # 正しいshapeが正しいbusiness判断とは限らないため、semantic checkはparse後に実行する
     return [
-        ContractCheck(name="応答スキーマ", layer="構文", passed=True, detail="フィールドと型が契約に適合"),
         ContractCheck(
-            name="不確実性の保持",
-            layer="意味",
-            passed=parsed.needs_review,
-            detail="人の確認を要求している" if parsed.needs_review else "根拠不足でも自動確定できる状態",
+            name="Response schema", layer="Syntax", passed=True, detail="Fields and types match the contract"
         ),
         ContractCheck(
-            name="仮定の明示",
-            layer="意味",
+            name="Human review",
+            layer="Meaning",
+            passed=parsed.needs_review,
+            detail="Human review requested"
+            if parsed.needs_review
+            else "The system could finalize without sufficient evidence",
+        ),
+        ContractCheck(
+            name="Explicit assumptions",
+            layer="Meaning",
             passed=bool(parsed.assumptions),
-            detail=f"{len(parsed.assumptions)}件の仮定" if parsed.assumptions else "仮定が明示されていない",
+            detail=f"{len(parsed.assumptions)} assumptions" if parsed.assumptions else "No assumptions given",
         ),
     ]

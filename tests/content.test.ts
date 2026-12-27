@@ -2,7 +2,7 @@ import katex from "katex";
 import { describe, expect, it } from "vitest";
 
 import { getExperimentResource } from "@/components/experiments/chapter-experiment";
-import { chapters } from "@/frontend/src/content";
+import { chapters, experimentPrompts } from "@/frontend/src/content";
 
 function collectStrings(value: unknown): string[] {
   if (typeof value === "string") return [value];
@@ -16,6 +16,20 @@ describe("chapter catalog", () => {
     expect(chapters).toHaveLength(8);
     expect(chapters.map((chapter) => chapter.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(new Set(chapters.map((chapter) => chapter.slug)).size).toBe(chapters.length);
+  });
+
+  it("uses English lens names and prompts for each chapter", () => {
+    for (const chapter of chapters) {
+      expect(chapter.philosophicalFrame.map(({ lens }) => lens)).toEqual([
+        "Ontology",
+        "Epistemology",
+        "Normative ethics",
+      ]);
+      const prompt = experimentPrompts[chapter.slug];
+      expect(prompt.input).toContain("Employee A");
+      expect(prompt.developerInstruction).toMatch(/[A-Za-z]/);
+      expect(collectStrings(prompt).join("\n")).not.toMatch(/[ぁ-んァ-ヶ一-龠々]/u);
+    }
   });
 
   it("maps each control chapter to one experiment resource", () => {

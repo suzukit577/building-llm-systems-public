@@ -36,3 +36,9 @@ git diff --check
 `test_connect_rolls_back_failed_transaction_and_keeps_committed_rows` checks an exception during a save, retention of existing rows and reconnection. Workflow tests verify that earlier results persist after a later call fails. These checks exclude live API calls, power loss and restoration of a real database.
 
 For a comprehension check, ask the participant to explain the difference between one row and a batch, why a repeated call can yield another result and how to assess a stop between response and save. Record their explanation separately from test success.
+
+## Resuming and retrying travel claims
+
+`models/expense.py` defines the record. `infrastructure/expense_repository.py` owns the write conditions. Schema 3 stores the retrieved evidence and latest checkpoint per run. Durations use milliseconds and amounts use yen. Inference happens outside the transaction. Two requests can run inference concurrently. If a competing request saves first, the stale write returns 409. Approval rechecks the prior state and commits the mock claim in the same transaction.
+
+Reload the same ID after a failure. Retrying a completed step returns the saved run. The next incomplete step may require another call. A new search starts a separate run outside the first run’s duplicate protection. See `tests/python/test_expenses.py` and `tests/e2e/expense.spec.ts`.

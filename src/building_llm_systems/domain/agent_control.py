@@ -29,8 +29,10 @@ def simulate_agent_loop_policy(
         # 同条件の再試行が成功する比較モデルで、確定点ではなく失敗位置を再開点にする
         events = [
             *result.events,
-            AgentStep(step=failure_at, state=AgentState.RUNNING, event="同条件で確認なしに再試行した"),
-            AgentStep(step=failure_at, state=AgentState.COMPLETED, event="再試行の成功を終端とみなした"),
+            AgentStep(
+                step=failure_at, state=AgentState.RUNNING, event="Retried without checking the last committed step"
+            ),
+            AgentStep(step=failure_at, state=AgentState.COMPLETED, event="Ended the run after a successful retry"),
         ]
         return AgentLoopResult(terminal=AgentTerminal.COMPLETED, resume_from=failure_at, events=events)
     if policy is AgentRecoveryPolicy.BOUNDED_RESTART:
@@ -41,17 +43,19 @@ def simulate_agent_loop_policy(
 def _run_until_terminal(step_budget: int, failure_at: int | None) -> AgentLoopResult:
     """Checkpointを書き込みながら最初の終端まで進める"""
 
-    events = [AgentStep(step=0, state=AgentState.READY, event="処理目標を受け付けた")]
+    events = [AgentStep(step=0, state=AgentState.READY, event="Goal received")]
     for step in range(1, step_budget + 1):
-        events.append(AgentStep(step=step, state=AgentState.RUNNING, event=f"ステップ{step}を開始した"))
+        events.append(AgentStep(step=step, state=AgentState.RUNNING, event=f"Step {step} started"))
         if failure_at == step:
-            events.append(AgentStep(step=step, state=AgentState.BLOCKED, event="確定前に通信障害を発生させた"))
+            events.append(
+                AgentStep(step=step, state=AgentState.BLOCKED, event="Injected a connection failure before commit")
+            )
             return AgentLoopResult(terminal=AgentTerminal.BLOCKED, resume_from=step - 1, events=events)
-        events.append(AgentStep(step=step, state=AgentState.CHECKPOINTED, event=f"ステップ{step}を確定した"))
+        events.append(AgentStep(step=step, state=AgentState.CHECKPOINTED, event=f"Step {step} committed"))
         if step == 3:
-            events.append(AgentStep(step=step, state=AgentState.COMPLETED, event="処理目標を満たした"))
+            events.append(AgentStep(step=step, state=AgentState.COMPLETED, event="Goal achieved"))
             return AgentLoopResult(terminal=AgentTerminal.COMPLETED, resume_from=step, events=events)
 
     # Budget消費はretryで隠す例外ではなく、想定されたcontrol結果として返す
-    events.append(AgentStep(step=step_budget, state=AgentState.BUDGET_EXHAUSTED, event="ステップ数の上限に達した"))
+    events.append(AgentStep(step=step_budget, state=AgentState.BUDGET_EXHAUSTED, event="Step limit reached"))
     return AgentLoopResult(terminal=AgentTerminal.BUDGET_EXHAUSTED, resume_from=step_budget, events=events)

@@ -3,11 +3,14 @@ import { expect, test } from "@playwright/test";
 // 読み順の簡素化がdesktopとmobileの実画面で維持されることを確認する
 test("home states the purpose and exposes eight chapters", async ({ page }) => {
   const response = await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1, name: "Building LLM Systems" })).toBeVisible();
-  await expect(page.getByText("モデルに任せてはいけない責任", { exact: false })).toBeVisible();
-  await expect(page.getByRole("link", { name: "技術ガイドを読む" })).toHaveAttribute("href", "/handbook");
+  await expect(
+    page.getByText("Which decisions should your application keep under its control?", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Read the handbook" })).toHaveAttribute("href", "/handbook");
   await expect(page.locator(".chapter-card")).toHaveCount(8);
-  await expect(page.getByRole("link", { exact: true, name: "概要" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { exact: true, name: "Overview" })).toHaveAttribute("aria-current", "page");
   expect(response?.headers()["x-content-type-options"]).toBe("nosniff");
   expect(response?.headers()["x-frame-options"]).toBe("DENY");
 
@@ -19,52 +22,71 @@ test("home states the purpose and exposes eight chapters", async ({ page }) => {
 
 test("chapter keeps the main explanation short and reveals detail on demand", async ({ page }) => {
   await page.goto("/chapters/contracts-evaluation");
-  await expect(page.getByRole("heading", { level: 1, name: "契約と評価" })).toBeVisible();
-  await expect(page.getByText("この章で扱う設計問題")).toBeVisible();
-  await expect(page.getByText("前章から何が変わるか")).toHaveCount(0);
-  const primaryNav = page.getByRole("navigation", { name: "主要ナビゲーション" });
-  await expect(primaryNav.getByRole("link", { exact: true, name: "技術ガイド" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await expect(page.getByRole("heading", { level: 1, name: "Contracts and evaluation" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The design problem", exact: true })).toBeVisible();
+  await expect(page.getByText("What changed since the previous chapter")).toHaveCount(0);
+  const primaryNav = page.getByRole("navigation", { name: "Primary" });
+  await expect(primaryNav.getByRole("link", { exact: true, name: "Handbook" })).toHaveAttribute("aria-current", "page");
 
-  const theoryDetails = page.getByText("前提・数式・用語を詳しく読む");
+  const theoryDetails = page.getByText("Assumptions, equations and terminology");
   await expect(theoryDetails).toBeVisible();
-  await expect(page.getByRole("heading", { name: "前提、不変条件、形式化、適用限界" })).not.toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Assumptions, invariants, formalization and limits" }),
+  ).not.toBeVisible();
   await theoryDetails.click();
   await expect(page.locator(".tex-equation .katex")).toHaveCount(3);
-  await expect(page.getByRole("heading", { name: "用語と実装上の意味" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What the terms mean in code" })).toBeVisible();
 
-  await page.getByText("RESTリクエストとレスポンスを確認").click();
+  await page.getByText("Inspect the REST request and response").click();
   const exchange = page.locator(".backend-exchange");
   await expect(exchange.getByText("POST /api/v1/experiments/contract-evaluations")).toBeVisible();
   await expect(exchange.locator("pre")).toHaveCount(2);
 
   const workbench = page.locator(".evaluation-workbench");
-  await workbench.getByLabel("比較する候補案").selectOption("evidence-gated");
-  await workbench.getByRole("button", { name: "固定ケースで比較" }).click();
+  const candidate = workbench.getByRole("combobox", { name: "Candidate", exact: true });
+  await candidate.selectOption({ label: "Check evidence" });
+  await expect(candidate).toHaveValue("evidence-gated");
+  await workbench.getByRole("button", { name: "Compare fixed cases" }).click();
   await expect(workbench.locator(".lab-case-table tbody tr")).toHaveCount(6);
-  await expect(workbench.getByText("採用条件を満たす")).toBeVisible();
+  await expect(workbench.getByText("Meets adoption criteria")).toBeVisible();
 
-  const responseFormat = page.getByRole("group", { name: "応答形式" });
-  await expect(responseFormat.getByRole("radio", { name: "Text（Schemaなし）" })).toBeChecked();
+  const responseFormat = page.getByRole("group", { name: "Response format" });
+  await expect(responseFormat.getByRole("radio", { name: "Text (no schema)" })).toBeChecked();
   await responseFormat.getByRole("radio", { name: "JSON Schema" }).check();
   await expect(responseFormat.getByRole("radio", { name: "JSON Schema" })).toBeChecked();
 
-  await page.getByText("実装演習を開く").click();
+  await page.getByText("Implementation exercise", { exact: true }).click();
   const exercise = page.locator(".implementation-exercise");
-  await expect(exercise.getByRole("heading", { name: "検査結果へ機械可読な理由コードを導入する" })).toBeVisible();
-  await expect(page.getByText("次章への引き継ぎ")).toHaveCount(0);
-  await expect(page.getByText("次章の問い")).toHaveCount(0);
+  await expect(
+    exercise.getByRole("heading", { name: "Add machine-readable reason codes to check results" }),
+  ).toBeVisible();
+  await expect(page.getByText("Handoff to the next chapter")).toHaveCount(0);
+  await expect(page.getByText("Next chapter’s question")).toHaveCount(0);
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(1);
-  const run = page.getByRole("button", { name: "3回実行" });
+  const run = page.getByRole("button", { name: "Run 3 times" });
   await expect(run).toBeVisible();
-  await expect(run).toHaveAccessibleDescription(/OpenAI API.*3回.*利用料.*SQLite.*個人情報や機密情報/);
-  await expect(workbench.getByRole("button", { name: "固定ケースで比較" })).not.toHaveAccessibleDescription(/利用料/);
+  await expect(run).toHaveAccessibleDescription(
+    /input and developer instructions.*OpenAI API.*3 calls.*API charges.*SQLite.*fictional examples.*personal or confidential information/,
+  );
+  await expect(workbench.getByRole("button", { name: "Compare fixed cases" })).not.toHaveAccessibleDescription(
+    /API charges/,
+  );
+  await page.getByRole("spinbutton", { name: "Repetitions" }).fill("1");
+  await expect(page.getByRole("button", { name: "Run once" })).toHaveAccessibleDescription(
+    /OpenAI API.*1 call\. API charges/,
+  );
+  await page.getByRole("combobox", { name: "Model", exact: true }).selectOption("qwen2.5:3b");
+  const once = page.getByRole("button", { name: "Run once" });
+  await expect(once).toBeEnabled();
+  await expect(once).toHaveAccessibleDescription(/Ollama on this computer.*1 call/);
+  await expect(once).not.toHaveAccessibleDescription(/OpenAI API|API charges/);
+  await expect(page.locator(".execution-path")).toContainText("Local chat API");
+  await page.getByRole("combobox", { name: "Model", exact: true }).selectOption("gpt-6-luna");
+  await expect(once).toBeDisabled();
 });
 
 test("chapter explanation survives independent experiment API failures", async ({ page }) => {
@@ -74,29 +96,54 @@ test("chapter explanation survives independent experiment API failures", async (
 
   await page.goto("/chapters/contracts-evaluation");
 
-  await expect(page.getByRole("heading", { level: 1, name: "契約と評価" })).toBeVisible();
-  await expect(page.getByText("この章で扱う設計問題")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Contracts and evaluation" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The design problem", exact: true })).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(2);
 });
 
 test("handbook is an index rather than a second copy of every chapter", async ({ page }) => {
   await page.goto("/handbook");
   await expect(
-    page.getByRole("heading", { level: 1, name: "モデルに任せない責任を、8つの設計問題から考える" }),
+    page.getByRole("heading", { level: 1, name: "Eight design questions about what the application must control" }),
   ).toBeVisible();
   await expect(page.locator(".chapter-card")).toHaveCount(8);
   await expect(page.locator(".handbook-chapter")).toHaveCount(0);
-  await expect(page.getByRole("link", { exact: true, name: "技術ガイド" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { exact: true, name: "Handbook" })).toHaveAttribute("aria-current", "page");
   await page.locator(".chapter-card .text-link").first().click();
   await expect(page).toHaveURL(/\/chapters\/probability-sampling-uncertainty$/);
+});
+
+test("context controls and model runs fit narrow columns", async ({ page, isMobile }) => {
+  await page.setViewportSize({ width: isMobile ? 320 : 860, height: 844 });
+  await page.goto("/chapters/context-memory-state");
+  await page.getByRole("button", { name: "Summary with constraints" }).click();
+  await expect(page.locator(".context-record")).toHaveCount(1);
+  await expect(page.locator(".audit-good")).toHaveText("All required constraints are present.");
+  await expect(page.locator(".experiment-runner")).toBeVisible();
+  const overflow = await page
+    .locator("html, .context-policies button, .experiment-runner")
+    .evaluateAll((elements) => Math.max(...elements.map((element) => element.scrollWidth - element.clientWidth)));
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test("retrieval distinguishes draft documents from obsolete ones", async ({ page }) => {
+  await page.goto("/chapters/retrieval-evidence");
+  await page.getByRole("slider", { name: /Top-k/ }).press("End");
+  const results = page.locator(".evidence-list article");
+  await expect(results).toHaveCount(4);
+  await expect(results.first()).toContainText("2024.04 · obsolete");
+  await expect(results.last().locator("p")).toHaveText("draft");
+  await page.getByRole("checkbox", { name: "Use approved documents only" }).check();
+  await expect(results).toHaveCount(2);
+  await expect(results.filter({ hasText: "approved" })).toHaveCount(2);
 });
 
 test("mobile chapter keeps expanded detail within the viewport", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile", "Mobile-specific viewport check");
   await page.goto("/chapters/retrieval-evidence");
-  await page.getByText("前提・数式・用語を詳しく読む").click();
-  await page.getByText("試行単位、判断規則、解釈上の限界を確認する").click();
-  await page.getByText("実装演習を開く").click();
+  await page.getByText("Assumptions, equations and terminology").click();
+  await page.getByText("Units of analysis, decision rules and limits").click();
+  await page.getByText("Implementation exercise", { exact: true }).click();
 
   const layout = await page.evaluate(() => {
     const columns = (selector: string) => {

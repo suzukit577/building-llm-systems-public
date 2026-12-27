@@ -56,6 +56,12 @@ p {
   margin-top: 0;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 .content-width {
   margin-inline: auto;
   max-width: 1180px;
@@ -235,8 +241,11 @@ button:disabled {
 
   .app-header nav a {
     font-size: 0;
-    height: 40px;
-    width: 40px;
+    gap: 0;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0;
+    width: 44px;
   }
 
   .app-header nav a svg {
@@ -250,8 +259,7 @@ button:disabled {
     padding-inline: 14px;
   }
 
-  /* 狭い画面では記号をブランド導線として残し、ナビゲーションとの衝突を避ける。 */
   .brand strong {
-    display: none;
+    font-size: 0.8125rem;
   }
 }

@@ -13,6 +13,7 @@ Browser
           -> FastAPI + Pydantic
               -> Python domain rules
               -> OpenAI Responses API
+              -> Ollama (127.0.0.1:11434)
               -> SQLite
 ```
 
@@ -25,7 +26,7 @@ Browser
 | React | 入力、実験条件、結果、実行経路の表示 |
 | FastAPI | HTTP契約、入力検証、依存関係の解決、エラー変換 |
 | Domain | 契約、検索、権限、状態遷移、停止条件、固定ケースの採点 |
-| Services | OpenAI呼び出しと複数回実行の順序 |
+| Services | OllamaまたはOpenAIの逐次実行と旅費申請の承認処理 |
 | Infrastructure | SQLite接続、スキーマ、実行記録の追記と読出し |
 
 モデルは文章や操作案を生成する。アプリケーションは出力を検証し、認可と承認を経て操作を実行する。状態、予算、データの保存もアプリケーション側で管理する。
@@ -39,6 +40,10 @@ UIとPythonの境界には`/api/v1`のREST APIを使う。Pydantic契約からOp
 | `GET` | `/api/v1/health` | プロセスの健全性 |
 | `GET` | `/api/v1/runtime-config` | API利用可否、モデル許可リスト、実行上限 |
 | `GET` / `POST` | `/api/v1/runs` | 直近20件に含まれる各バッチの保存済み実行をすべて取得。POSTではモデルを1〜5回実行し、保存失敗時は500と保存確認済みの件数を返して停止 |
+| `POST` | `/api/v1/expenses` | 架空の旅費とモデルを選び、規程を検索して保存する |
+| `GET` | `/api/v1/expenses/{run_id}` | 保存した実験を読み込む |
+| `POST` | `/api/v1/expenses/{run_id}/steps/{step}` | 0〜5のうち次の段階を実行する。実行済みなら保存結果を返す |
+| `POST` | `/api/v1/expenses/{run_id}/decision` | 人の承認か却下を記録し、承認された模擬申請を同じトランザクションで保存する |
 | `POST` | `/api/v1/experiments/*` | 章ごとの一入力に対する判断過程 |
 | `GET` | `/api/v1/labs/{chapter_slug}` | 固定した設計案、ケース、判断規則 |
 | `POST` | `/api/v1/labs/{chapter_slug}/comparisons` | 基準案と候補案の固定ケース比較 |
@@ -47,7 +52,7 @@ UIとPythonの境界には`/api/v1`のREST APIを使う。Pydantic契約からOp
 
 ## 章ページの実行経路
 
-一つの章には三つの確認方法がある。目的が異なるため、結果を同じ証拠として扱わない。
+各章に共通する三つの確認方法に加え、第4〜7章にはローカルの旅費申請実験がある。目的が異なるため、結果を同じ証拠として扱わない。
 
 ```text
 一入力の制御実験
@@ -59,14 +64,20 @@ UIとPythonの境界には`/api/v1`のREST APIを使う。Pydantic契約からOp
   -> 通過数、重大失敗、相対的な費用と待ち時間を比較
 
 任意のモデル実行
-  -> OpenAI Responses APIを1〜5回呼び出す
+  -> OllamaまたはOpenAI Responses APIを1〜5回呼び出す
   -> 完了・不完全の状態、出力、使用量、待ち時間をSQLiteへ追記
   -> 保存値からbatch単位の差と章固有の契約検査を再計算
 ```
 
-制御実験と固定ケース比較は架空データだけを使い、OpenAI APIへ送信せずSQLiteにも保存しない。権限、復旧、リリースの比較は候補ごとのPython方針を同じ入力へ適用する。協調処理は複数Agentを実行せず、仮定したケース結果を`declared`として表示する。固定ケースの費用と待ち時間は設計間の相対値であり、API料金や実測時間ではない。
+制御実験と固定ケース比較は架空データだけを使い、OpenAI APIへ送信せずSQLiteにも保存しない。権限、復旧、リリースの比較は候補ごとのPython方針を同じ入力へ適用する。協調処理の固定ケースでは複数Agentを実行せず、仮定したケース結果を`declared`として表示する。固定ケースの費用と待ち時間は設計間の相対値であり、API料金や実測時間ではない。
+
+## 旅費規程の検索と申請
+
+`services/ollama.py` が質問と規程の埋め込み、構造化した提案、使用量を検証する。`domain/expense.py` は検索順位と現行規程の適用条件を扱う。`services/expense_workflow.py` は検索、各段階の保存、承認の順序を制御する。`infrastructure/expense_repository.py` は以前の記録が変わっていない場合だけ更新する。途中で失敗したら保存済みの段階から再開できる。モデルには書き込み権限を与えない。
 
 ## モデル実行
+
+章ごとの反復実験では、`runPolicy.localModels` に含まれるモデルだけをローカルのOllamaに渡す。接続先は固定で、自動再試行はなく、ソケットのタイムアウトは120秒、生成上限は800トークン。`length` で終わった応答は不完全として保存する。以下のAPIキー、30秒のタイムアウト、`store=False` はOpenAIを選んだ場合に適用する。
 
 OpenAI Python SDKを直接使う。`openai_runner.py`は1回の呼び出し結果を`ExperimentRun`に変換する。`run_workflow.py`は1〜5回の呼び出しを順に実行し、結果を保存する順序を決める。
 
@@ -86,7 +97,7 @@ LangChain、LangGraph、OpenAI Agents SDKは現時点の実行時依存関係で
 
 ## データ
 
-SQLiteへ保存するのは`ExperimentRun`だけである。
+章ごとの比較では、SQLiteの `experiment_runs` に `ExperimentRun` を保存する。旅費実験では、[別の2テーブル](maintainers/SQL_STYLE.md)に進行状態と承認済みの模擬申請を保存する。
 
 | 保存する | 保存しない |
 | --- | --- |
@@ -95,7 +106,7 @@ SQLiteへ保存するのは`ExperimentRun`だけである。
 | 入出力・reasoningのトークン数、待ち時間 | 未加工のSDK応答、エラー本文 |
 | 指示のSHA-256、リクエストID、実行日時 | 反復回数 |
 
-開発者指示は本文ではなく照合用ハッシュだけを保存するため、保存済み記録だけから同じ呼び出しを完全には再構成できない。画面上の「入力を初期値へ戻す」は現行の章データへ戻す操作であり、過去の呼び出しを再現する操作ではない。
+開発者指示は本文ではなく照合用ハッシュだけを保存するため、保存済み記録だけから同じ呼び出しを完全には再構成できない。画面上の「Reset inputs to defaults」は現行の章データへ戻す操作であり、過去の呼び出しを再現する操作ではない。
 
 ## 章データ
 

@@ -10,20 +10,20 @@ export function AppHeader() {
   return (
     <header className="app-header">
       <div className="header-inner">
-        <Link className="brand" to="/" aria-label="Building LLM Systems ホーム">
+        <Link className="brand" to="/" aria-label="Building LLM Systems home">
           <span className="brand-mark" aria-hidden="true">
             <Braces size={19} strokeWidth={2.2} />
           </span>
           <strong>Building LLM Systems</strong>
         </Link>
-        <nav aria-label="主要ナビゲーション">
+        <nav aria-label="Primary">
           <Link
             aria-current={overviewActive ? "page" : undefined}
             className={overviewActive ? "active" : undefined}
             to="/"
           >
             <Home size={17} aria-hidden="true" />
-            概要
+            Overview
           </Link>
           <Link
             aria-current={guideActive ? "page" : undefined}
@@ -31,7 +31,7 @@ export function AppHeader() {
             to="/handbook"
           >
             <BookOpen size={17} aria-hidden="true" />
-            技術ガイド
+            Handbook
           </Link>
         </nav>
       </div>

@@ -13,7 +13,7 @@ export function BackendExchange({ error, request, resource, response }: BackendE
 
   return (
     <details className="backend-exchange">
-      <summary>RESTリクエストとレスポンスを確認</summary>
+      <summary>Inspect the REST request and response</summary>
       <div>
         <ExchangeBody label="Request" meta={`POST /api/v1/experiments/${resource}`} value={request} />
         <ArrowRight aria-hidden="true" size={18} />

@@ -10,9 +10,8 @@ from openai import OpenAI
 from building_llm_systems.config import Settings
 from building_llm_systems.domain.contract import response_contract_schema
 from building_llm_systems.models.records import ExperimentRun, RunStatus
-from building_llm_systems.models.requests import RunRequest
+from building_llm_systems.models.requests import LOCAL_MODELS, MAX_OUTPUT_TOKENS, RunRequest
 
-MAX_OUTPUT_TOKENS = 800
 MAX_RETRIES = 0
 PROVIDER_STORE = False
 TIMEOUT_SECONDS = 30.0
@@ -39,6 +38,8 @@ class OpenAIRunner:
     def execute(self, request: RunRequest, *, batch_id: str, instruction_sha256: str) -> ExperimentRun:
         """一回のrequestを変更不能な観測recordへ変換する"""
 
+        if request.model in LOCAL_MODELS:
+            raise ProviderRequestError
         started_at = perf_counter()
         request_options: dict[str, Any] = {
             "model": request.model,

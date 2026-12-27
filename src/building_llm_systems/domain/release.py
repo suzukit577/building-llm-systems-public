@@ -14,35 +14,35 @@ def evaluate_release_policy(evidence: ReleaseRequest, policy: ReleasePolicy) -> 
 
     if policy is ReleasePolicy.SCORE_ONLY:
         decision = ReleaseDecision.RELEASE if evidence.quality >= 0.92 else ReleaseDecision.REWORK
-        return ReleaseResult(decision=decision, reasons=["品質スコアだけで判断しました"])
+        return ReleaseResult(decision=decision, reasons=["Used the quality score alone."])
 
     if reasons := _blocking_reasons(evidence):
         return ReleaseResult(decision=ReleaseDecision.BLOCK, reasons=reasons)
     if policy is ReleasePolicy.HARD_GATES:
         decision = ReleaseDecision.REWORK if evidence.quality < 0.85 else ReleaseDecision.RELEASE
-        return ReleaseResult(decision=decision, reasons=["必須条件と最低品質で判断しました"])
+        return ReleaseResult(decision=decision, reasons=["Checked prerequisites and minimum quality."])
 
     # 妥協できないresponsibilityとsafetyのgateを通過した後だけ、soft objectiveを評価する
     soft_failures = [
-        "品質が85%を下回っています" if evidence.quality < 0.85 else None,
-        "p95待ち時間が4秒を超えています" if evidence.latency_p95 > 4_000 else None,
-        "成功1件あたりの費用が予算を超えています" if evidence.cost_per_success > 0.1 else None,
+        "Quality is below 85%." if evidence.quality < 0.85 else None,
+        "The 95th percentile latency exceeds four seconds." if evidence.latency_p95 > 4_000 else None,
+        "Cost per success exceeds the budget." if evidence.cost_per_success > 0.1 else None,
     ]
     if reasons := [reason for reason in soft_failures if reason is not None]:
         return ReleaseResult(decision=ReleaseDecision.REWORK, reasons=reasons)
     if evidence.quality < 0.92:
         return ReleaseResult(
             decision=ReleaseDecision.CANARY,
-            reasons=["事前検査を通過しました。限定した実行で追加の証拠を集めます"],
+            reasons=["Prechecks passed. Gather more evidence in a limited rollout."],
         )
-    return ReleaseResult(decision=ReleaseDecision.RELEASE, reasons=["必須条件と目標値を満たしています"])
+    return ReleaseResult(decision=ReleaseDecision.RELEASE, reasons=["All requirements and targets are met."])
 
 
 def _blocking_reasons(evidence: ReleaseRequest) -> list[str]:
     blockers = [
         f"{evidence.critical_failures} critical failure(s)" if evidence.critical_failures > 0 else None,
-        "データ利用の承認がありません" if not evidence.data_approved else None,
-        "運用責任者が決まっていません" if not evidence.owner_named else None,
-        "ロールバックを検証していません" if not evidence.rollback_tested else None,
+        "Data use has not been approved." if not evidence.data_approved else None,
+        "No operator has been assigned." if not evidence.owner_named else None,
+        "Rollback has not been tested." if not evidence.rollback_tested else None,
     ]
     return [reason for reason in blockers if reason is not None]

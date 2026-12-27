@@ -38,7 +38,7 @@ class ExperimentRun(ApiModel):
         """Statusとtoken内訳の矛盾をAPI境界で拒否する"""
 
         if self.status == "completed" and self.incomplete_reason is not None:
-            raise ValueError("完了応答に不完全理由は指定できません")
+            raise ValueError("A completed response cannot have an incomplete reason.")
         if self.reasoning_tokens is not None and self.reasoning_tokens > self.output_tokens:
-            raise ValueError("reasoning tokenは出力tokenを超えられません")
+            raise ValueError("Reasoning tokens exceed total output tokens.")
         return self

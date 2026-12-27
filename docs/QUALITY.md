@@ -2,9 +2,36 @@
 
 [日本語](ja/QUALITY.md) · [Documentation](README.md)
 
-Last updated 2026-12-17 for `Building LLM Systems 0.2.0`.
+Last updated 2026-12-27 for `Building LLM Systems 0.2.0`.
 
 This record covers checks on the current tree and the limits of what they establish. Results for removed features are excluded from current quality evidence.
+
+## Local travel claim results
+
+The 27 December 2026 comparison used four fictional claims per model, one run per claim, in the order hotel, rail, taxi and dinner. Hotel and rail qualify. Taxi exceeds the limit. Dinner has no current policy. The [case definitions and scoring](../src/building_llm_systems/domain/expense.py) are independent of the model. The [setup guide](GETTING_STARTED.md#travel-claims) describes the controls.
+
+| Model | Method | Correct action | Evidence check passed | Median time per claim (ms) | Total tokens, four claims |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 3B | No policies | 2/4 | 0/4 | 1,650 | 705 |
+| 3B | One call with policies | 3/4 | 2/4 | 2,387.5 | 1,122 |
+| 3B | Four roles | 3/4 | 2/4 | 11,926 | 6,278 |
+| 7B | No policies | 2/4 | 0/4 | 2,910.5 | 697 |
+| 7B | One call with policies | 2/4 | 3/4 | 3,640.5 | 1,065 |
+| 7B | Four roles | 2/4 | 4/4 | 18,292.5 | 5,676 |
+
+**What changed?** With no policies both models held every claim. With evidence, 3B accepted rail but still held hotel. The 7B model correctly cited the rail limit of ¥9,000 while holding a ticket priced at exactly ¥9,000. Its four-role review corrected an evidence error on dinner but changed no final actions. A citation check alone would miss both mistaken holds.
+
+The action score compares the proposal with the full fictional policy, even when the model sees no documents. The evidence check requires the retrieved current identifier and exact limit. For dinner it requires a hold, no source and a null limit. The no-policy condition always fails the evidence check. Neither score grades the free-text reason. Only the last proposal counts for the four roles. The table sums all four calls for elapsed time and tokens, including input and output. Timings exclude embedding, browser work and database writes. The eight searches took 231 to 19,402 ms. The first search was the slowest.
+
+The run used Ollama 0.22.1, `qwen2.5:3b` (`357c53fb659c`), `qwen2.5:7b` (`845dbda0ea48`) and `nomic-embed-text-v2-moe:latest` (`ff9c2f10ef5e`). Each search kept two current passages. The six calls per claim used temperature 0, seed 577, a 4,096-token context and a 256-token generation limit. This is one run of four examples per model. The same model played all four roles. Small samples, run order, hardware, caching and model revisions limit comparisons. Use the table to inspect failures.
+
+We repeated the four claims with [the command-line script](../scripts/compare_local_claims.py) under the same settings. Every method matched the first run’s counts for correct actions, evidence passes and total tokens. For one call with evidence and four roles respectively, the repeat medians were 2,265.5 and 11,457.5 ms for 3B, and 3,501.5 and 17,724 ms for 7B. The table reports the first run only.
+
+### Local verification on 27 December
+
+- Ran the default English prompt from each chapter once through `POST /api/v1/runs` on the 3B model. All eight completed and were saved to a temporary database. Chapter 2 used JSON Schema and passed all three checks. This verifies the execution path. The factual content of those eight responses was not graded.
+- In Chrome, reloaded after the first call, restored the rail claim, finished all six calls and retried approval after a simulated lost confirmation. The database test verifies one row per approved run. Failed generation, stale writes, rejection, an outdated policy and an unsupported limit are covered by [the tests](../tests/python/test_expenses.py).
+- Playwright passed 18 desktop and mobile checks and skipped two desktop instances of mobile-only checks. OpenAI calls were not repeated for this update.
 
 ## Automated checks
 
@@ -43,13 +70,13 @@ FastAPI served the production build for checks in a real browser through Codex a
 - `/handbook` indexes eight chapters without repeating their text.
 - Chapter pages open with the main problem. Equations, detailed terminology and implementation exercises expand on demand.
 - Neither the `1440 x 1000` desktop nor the `390 x 844` mobile viewport showed horizontal overflow.
-- Primary navigation marks **概要** on the home page and **技術ガイド** on the guide and chapter pages.
+- Primary navigation marks **Overview** on the home page and **Handbook** on the guide and chapter pages.
 - Each chapter can be read independently.
 - Fixed comparisons use only registered fictional inputs. They reach neither the OpenAI API nor SQLite.
-- `/api/docs` lists 13 operations. The browser console showed no CSP errors.
+- The October build had 13 operations. The current OpenAPI schema lists 17, including four travel endpoints.
 - Ordinary pages use a same-origin CSP. The CDN exception for Swagger UI applies only to `/api/docs`.
 - A request to the running server with `Host: evil.example` returned `400 Bad Request`.
-- Chapter 2 preserved layout when switching between Text without a schema and JSON Schema. The run button was disabled without API configuration.
+- Chapter 2 preserved layout when switching between Text without a schema and JSON Schema. Without an API key the OpenAI run button is disabled. Selecting an Ollama model enables local execution.
 - Chapter text remained visible during model or fixed-case API failures. Each error stayed within the affected experiment.
 
 ## Model execution boundary
@@ -62,7 +89,7 @@ Automated tests used a test double without an API key and verified the following
 - Incomplete responses are excluded from output differences, latency and token summaries for completed samples.
 - Chapter 2 uses the same Pydantic schema for the JSON Schema request and local contract check.
 - Permission, recovery and release comparisons apply different typed policies to identical cases.
-- Existing SQLite records survive migration to version 2. Database constraints reject negative token counts.
+- The legacy migration test now preserves records through schema version 3. Database constraints reject negative token counts.
 - A response missing usage cannot be saved as a valid zero-token observation.
 - Provider error bodies stay out of the browser and ordinary logs.
 
@@ -82,10 +109,12 @@ Input counts and repetitions in `experiment.samplePlan` are planned sample sizes
 
 ### Claims and limits by chapter
 
+This table covers the fixed comparisons in `/api/v1/labs`. The [travel claim experiment](#local-travel-claim-results) uses `/api/v1/expenses` to run retrieval and six local model calls per claim.
+
 | Chapter | What the rules or assumptions show | Implementation and fixed cases | What remains unverified |
 | --- | --- | --- | --- |
 | 1. Probability, sampling and uncertainty | More checks bring preset failure positions into view (`simulated`). | Six cases in `probability_suite` compare failures at positions 2, 12, 18 and 37 and two no-failure cases against budgets of 1, 20 and 50 checks. | Actual failure probabilities, independence and detection of semantic contradictions. Passing every case at 50 checks cannot guarantee detection of rare model failures. |
-| 2. Contracts and evaluation | Well-formed output can still be rejected for failing review or assumption requirements (`simulated`). | [Contract rules](../src/building_llm_systems/domain/contract.py) and six `contract_suite` cases check JSON, fields, `needs_review` and presence of assumptions. A candidate also checks for the prefix “規程” on assumptions. | The prefix verifies neither a document’s existence or version nor support for a claim. No live observation shows whether JSON Schema improves semantic quality. |
+| 2. Contracts and evaluation | Well-formed output can still be rejected for failing review or assumption requirements (`simulated`). | [Contract rules](../src/building_llm_systems/domain/contract.py) and six `contract_suite` cases check JSON, fields, `needs_review` and presence of assumptions. The `evidence-gated` variant also requires at least one assumption to match one of two versioned policy statements exactly. | Matching a string cannot establish whether the document exists, which version applies or whether it supports the claim. No live observation shows whether JSON Schema improves semantic quality. |
 | 3. Context, memory and state | Selection and summary policies preserve different constraints from the same records (`simulated`). | [Context rules](../src/building_llm_systems/domain/context.py) and `context_suite` compare four policies across three invariants attached to four fictional records. | The summaries use fixed text or concatenated constraints. They do not measure model summary quality or adequacy for unfamiliar questions. User isolation, long-term retention, deletion and model integration are outside the experiment. |
 | 4. Retrieval and evidence | The number of top results and the approval filter change which documents with known support labels are retrieved (`simulated`). | [Retrieval rules](../src/building_llm_systems/domain/retrieval.py) and four `retrieval_suite` cases select from four documents in fixed order and check registered `supports` values. | Scores, approval states and support labels are manually assigned. Actual search, embeddings, date-based expiration, citation entailment and the factuality of generated answers remain untested. |
 | 5. Tools and side effects | Additional checks distinguish states that stop unapproved, unauthorized and duplicate operations (`simulated`). | [Authority rules](../src/building_llm_systems/domain/authority.py) and six `authority_suite` cases return a state based on operation type and flags for format, authorization, approval and duplication. | `EXECUTED` is a simulated decision with no external action. Authorization for real actors, persistent idempotency records, reconciliation after a lost response and audit integrity remain unverified. |
@@ -93,9 +122,9 @@ Input counts and repetitions in `experiment.samplePlan` are planned sample sizes
 | 7. Collaboration and handoffs | A cost ceiling can reject an improved configuration when the adoption rule runs on declared passes and costs (`declared`). | [Collaboration profiles](../src/building_llm_systems/domain/coordination.py) and five `coordination_suite` cases aggregate the predefined passing configurations and fixed metrics. | No multiple agents ran. Gains from independent information, reductions in common-cause errors, actual typed handoffs, cost and latency were not measured. |
 | 8. Production operations and human judgment | A missing prerequisite can stop release despite a high score. Once prerequisites pass, the rule distinguishes rollout stages (`simulated`). | [Release rules](../src/building_llm_systems/domain/release.py) and six `release_suite` cases compare critical failures, data approval, rollback conditions and quality scores. | Owners, approvals and rollback are inputs. The experiment neither performed nor verified actual approvals, deployment or recovery. The practical validity of thresholds and effectiveness of decisions remain unknown. |
 
-In Chapter 1 the optional model run supplies a single-input observation. In Chapters 2–8 the [experiment API](../src/building_llm_systems/api/experiments.py) invokes the chapter rules for single-input controls. Live runs in Chapters 3–8 observe responses to chapter prompts. They do not connect retrieval, permissions or loops in the controls to a provider for integrated testing.
+In Chapter 1 the optional model run supplies a single-input observation. In Chapters 2–8 the [experiment API](../src/building_llm_systems/api/experiments.py) invokes the chapter rules for single-input controls. In Chapters 3–8, `/api/v1/runs` calls record responses to chapter prompts. They do not connect retrieval, permissions or loops in the controls to a provider for integrated testing.
 
-The [output checks](../src/building_llm_systems/domain/output_checks.py) separate complete from incomplete responses. For complete samples they count distinct normalized outputs and compute minimum, median and maximum token counts and latency. Distinct outputs count neither claims nor semantic differences. There is no automatic count of contradictions, Jaccard coefficient or interval estimate of failure rates. Chapter-specific automated checks are limited to syntax and semantic contracts in Chapter 2. The fixed candidate’s prefix check does not score live outputs.
+The [output checks](../src/building_llm_systems/domain/output_checks.py) separate complete from incomplete responses. For complete samples they count distinct normalized outputs and compute minimum, median and maximum token counts and latency. Distinct outputs count neither claims nor semantic differences. There is no automatic count of contradictions, Jaccard coefficient or interval estimate of failure rates. For `/api/v1/runs`, only Chapter 2 adds automated checks for syntax and the semantic contract. The exact string check applies only to the fixed cases.
 
 ### B1 verification and remaining work
 

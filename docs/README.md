@@ -6,6 +6,8 @@ How should an application record, evaluate and act on model output? Use these gu
 
 ## Using and assessing the application
 
+[Japanese text of all eight chapters](ja/CHAPTERS.md)
+
 | English | 日本語 | What you can check |
 | --- | --- | --- |
 | [Project overview](../README.md) | [プロジェクト概要](ja/README.md) | Purpose, examples and quick start |

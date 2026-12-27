@@ -71,7 +71,7 @@ PythonとWeb APIの基礎を知っている開発者を対象とする。機械�
 | --- | --- | --- |
 | 一入力の制御実験 | 架空入力、外部接続なし | Python規則が一つの入力をどう処理するか |
 | 固定ケース比較 | 章ごとの架空ケース、外部接続なし | 登録済みケースで候補案が基準案より失敗を減らすか |
-| モデル反復実行 | OpenAI API、ローカルSQLiteへ保存 | 同batchで1〜5回観測した応答状態、出力、使用量、待ち時間の差と章固有の検査 |
+| モデル反復実行 | OllamaまたはOpenAI API、ローカルSQLiteへ保存 | 同batchで1〜5回観測した応答状態、出力、使用量、待ち時間の差と章固有の検査 |
 
 固定ケース比較の費用と待ち時間は相対値であり、API料金や実時間ではない。登録済みケースを通過しても、未登録入力や実利用分布に対する性能は証明しない。
 
@@ -95,3 +95,7 @@ PythonとWeb APIの基礎を知っている開発者を対象とする。機械�
 - [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
 - [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
 - [Google SRE: Embracing Risk](https://sre.google/sre-book/embracing-risk/)
+
+## 一つの申請を第4〜7章で追う
+
+[全8章の日本語版](CHAPTERS.md)を読みながら、[ローカルの旅費申請](GETTING_STARTED.md#旅費申請をローカルで試す)で9,000円の切符を試す。第4章では旅行日に有効な規程が見つかるか、第5章では誰が申請を確定できるか、第6章では中断後に何が残るか、第7章では4役に分けるだけの効果があったかを確かめる。第8章では、これだけの観測で実運用を判断できるかを考える。

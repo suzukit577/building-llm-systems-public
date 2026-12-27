@@ -6,12 +6,12 @@ import { useExperimentResult } from "@/frontend/src/hooks/use-experiment-result"
 import type { AgentState } from "@/frontend/src/types";
 
 const stateLabels: Record<AgentState, string> = {
-  READY: "準備完了",
-  RUNNING: "実行中",
-  BLOCKED: "中断",
-  CHECKPOINTED: "確定済み",
-  COMPLETED: "完了",
-  BUDGET_EXHAUSTED: "上限到達",
+  READY: "Ready",
+  RUNNING: "Running",
+  BLOCKED: "Blocked",
+  CHECKPOINTED: "Checkpoint saved",
+  COMPLETED: "Completed",
+  BUDGET_EXHAUSTED: "Budget exhausted",
 };
 
 // 表示するresume pointを外部side effectの安全性と一致させるため、failureはcommit前に注入する
@@ -27,12 +27,12 @@ export function AgentLoopExperiment() {
   return (
     <div className="deterministic-experiment">
       <header>
-        <span>実行ループ</span>
-        <h3>上限、失敗位置、再開位置を確認する</h3>
+        <span>Agent loop</span>
+        <h3>Test step limits, failures and recovery</h3>
       </header>
       <div className="control-row compact">
         <label>
-          最大ステップ数
+          Step limit
           <input
             max={4}
             min={1}
@@ -42,12 +42,12 @@ export function AgentLoopExperiment() {
           />
         </label>
         <label>
-          失敗させる位置
+          Fail at
           <select onChange={(event) => setFailureAt(Number(event.target.value))} value={failureAt}>
-            <option value={0}>失敗なし</option>
-            <option value={1}>ステップ1</option>
-            <option value={2}>ステップ2</option>
-            <option value={3}>ステップ3</option>
+            <option value={0}>No failure</option>
+            <option value={1}>Step 1</option>
+            <option value={2}>Step 2</option>
+            <option value={3}>Step 3</option>
           </select>
         </label>
       </div>
@@ -63,14 +63,16 @@ export function AgentLoopExperiment() {
       <div className="state-result stop">
         <CircleStop size={22} />
         <div>
-          <strong>{result ? (stateLabels[result.terminal] ?? result.terminal) : "評価中"}</strong>
+          <strong>{result ? (stateLabels[result.terminal] ?? result.terminal) : "Evaluating…"}</strong>
           <p>
-            {result ? `確定済みステップ${result.resumeFrom}から再開` : error || "上限付きループを実行しています..."}
+            {result
+              ? `Resume from the checkpoint at step ${result.resumeFrom}.`
+              : error || "Running the loop with a step limit…"}
           </p>
         </div>
       </div>
       <BackendExchange error={error} request={request} resource="agent-loop-simulations" response={result} />
-      <p className="experiment-insight">処理を開始した位置ではなく、外部状態と一致する最後の確定位置から再開します。</p>
+      <p className="experiment-insight">Resume from the last checkpoint that matches the external state.</p>
     </div>
   );
 }

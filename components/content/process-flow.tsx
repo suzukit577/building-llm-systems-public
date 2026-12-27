@@ -9,7 +9,7 @@ type ProcessFlowProps = {
 };
 
 // 箇条書きでは見落としやすい処理順と境界を、入力から出力へ向かう図として固定する
-export function ProcessFlow({ steps, title = "処理の流れ" }: ProcessFlowProps) {
+export function ProcessFlow({ steps, title = "Process flow" }: ProcessFlowProps) {
   return (
     <figure className="process-diagram">
       <figcaption>{title}</figcaption>

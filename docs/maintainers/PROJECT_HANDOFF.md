@@ -13,7 +13,7 @@ The guide uses fictional data to connect assumptions, observations, failures and
 ## Current design
 
 - `/handbook` indexes eight design problems. `/chapters/<slug>` brings together explanations, experiments and reference implementations.
-- Python owns decision rules, REST, OpenAI integration and SQLite. React and TypeScript display inputs, experiment conditions and results.
+- Python owns decision rules, REST, OpenAI and Ollama integration and SQLite. React and TypeScript display inputs, experiment conditions and results.
 - Development uses Vite and Uvicorn. Local production-style runs use one FastAPI process.
 - Chapter text, single-input controls and fixed comparisons require no API key.
 - With a key, chapter comparisons can make one to five sequential model calls.
@@ -47,7 +47,8 @@ The handbook and chapter pages share the same text. Pydantic validates `chapters
 - FastAPI on `3000` in local production-style runs
 - SQLite at `data/app.db`, outside Git
 - OpenAI with `store=False`, `0` retries, a `30`-second timeout and an 800-token output limit
-- Allowed models `gpt-6-luna` and `gpt-6.1-sol`
+- Allowed OpenAI models `gpt-6-luna` and `gpt-6.1-sol`
+- Local chat models `qwen2.5:3b` and `qwen2.5:7b`, with `nomic-embed-text-v2-moe:latest` for travel policy retrieval
 - Allowed Host values `127.0.0.1` and `localhost` only
 - Browser writes from local `Origin` values only
 
@@ -59,7 +60,7 @@ SQLite saves complete and incomplete `ExperimentRun` records finalized by the pr
 | --- | --- |
 | `api` | HTTP contracts, request validation and error mapping |
 | `domain` | Decision rules and fixed cases independent of the model |
-| `services` | A single OpenAI call and sequencing of one to five calls |
+| `services` | Chapter runs on OpenAI or Ollama, travel claim steps and approval |
 | `infrastructure` | SQLite connections, schema and run records |
 | `models` | Pydantic wire and storage contracts |
 | `frontend/src` | Routes, API client and page structure |
@@ -99,8 +100,8 @@ On 2026-11-15, the project retained its central theme and established a [reading
 | --- | --- | --- | --- |
 | B1. Map claims to evidence | Existing eight chapters, fixed cases, reference implementation and quality record | Completed 2026-11-15. Cross-checked theses, experiment plans and implementations in all eight chapters. Ran all 18 candidates. Recorded the [mapping and limitations](../QUALITY.md#chapter-claims-and-evidence). | Readers can trace each claim to a computed rule, assumed result or live observation. |
 | B2. Check baseline and candidate failure conditions | B1, shared cases and decision rules per chapter | Fixed comparisons exist. A full review across chapters is pending. | Distinguish critical failures, overrejection, cost and latency. Identify unmeasured items and limits on unfamiliar inputs. |
-| B3. Check chapter transitions in the text | B1 and B2 | Reading order documented. Chapter text unchanged. | Explain what each chapter resolves and what it leaves for later decisions. Edit `chapters.json` as needed and update content tests and rendering. |
-| B4. Identify questions needing live observations | B1–B3, fixed conditions and transfer scope | Optional runs exist. No additional live observations under current conditions. | Record whether observations are needed and why any were omitted. For live runs, distinguish a few repetitions from population performance and record conditions and limits in the quality record. |
+| B3. Check chapter transitions in the text | B1 and B2 | Eight English chapters and a separate Japanese edition. | Explain what each chapter resolves and what it leaves for later decisions. Edit `chapters.json` as needed and update content tests and rendering. |
+| B4. Identify questions needing live observations | B1–B3, fixed conditions and transfer scope | Measured four claims on two local models. OpenAI calls were not repeated. | Record whether observations are needed and why any were omitted. For live runs, distinguish a few repetitions from population performance and record conditions and limits in the quality record. |
 
 The main guide is complete when readers can choose a design based on observed failures, the scope of the rules and remaining unknowns. A candidate need not outperform the baseline in every case. Track status and results here and in the [quality record](../QUALITY.md) without another ledger.
 
@@ -118,3 +119,7 @@ Do not initialize public history or change visibility as part of an ordinary imp
 ## Data handling work on 2026-11-22
 
 The [procedure](DATA_ENGINEERING_PRACTICE.md) and existing transaction tests were updated. The [quality record](../QUALITY.md) contains results. This work excluded live API verification, recovery of real data, confirmation of the user’s understanding, independent review, commit and push.
+
+## Local expense exercise
+
+All eight chapters offer a choice of Ollama and OpenAI. See the [local measurements](../QUALITY.md#local-travel-claim-results) for retrieval, evidence checks, recovery and approval retries. The exercise uses fictional policies and makes no payment.

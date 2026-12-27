@@ -21,7 +21,7 @@ export function EvaluationWorkbench({ specification }: { specification: LabSpeci
     try {
       setComparison(await api.labs.compare(specification.chapterSlug, candidateId));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "比較を実行できませんでした");
+      setError(reason instanceof Error ? reason.message : "Could not run the comparison.");
     } finally {
       setRunning(false);
     }
@@ -31,8 +31,8 @@ export function EvaluationWorkbench({ specification }: { specification: LabSpeci
     <section className="evaluation-workbench" aria-labelledby="evaluation-workbench-title">
       <header>
         <div>
-          <span>固定ケース比較</span>
-          <h3 id="evaluation-workbench-title">ケース集合で設計案を比較する</h3>
+          <span>Fixed cases</span>
+          <h3 id="evaluation-workbench-title">Compare designs on the same cases</h3>
           <p>{specification.title}</p>
         </div>
         <code>POST /api/v1/labs/{specification.chapterSlug}/comparisons</code>
@@ -40,15 +40,15 @@ export function EvaluationWorkbench({ specification }: { specification: LabSpeci
 
       <div className="lab-setup">
         <div className="lab-fixed-conditions">
-          <Definition label="固定した基準案" value={baseline?.label ?? specification.baselineId} />
-          <Definition label="結果の由来" value={evidenceKindLabel(candidate?.evidenceKind ?? "simulated")} />
-          <Definition label="評価ケース" value={`${specification.cases.length}件`} />
-          <Definition label="費用上限" value={`${specification.costLimit}単位`} />
-          <Definition label="待ち時間上限" value={`${specification.latencyLimit}単位`} />
+          <Definition label="Fixed baseline" value={baseline?.label ?? specification.baselineId} />
+          <Definition label="Source of results" value={evidenceKindLabel(candidate?.evidenceKind ?? "simulated")} />
+          <Definition label="Test cases" value={`${specification.cases.length}`} />
+          <Definition label="Cost limit" value={`${specification.costLimit} units`} />
+          <Definition label="Latency limit" value={`${specification.latencyLimit} units`} />
         </div>
         <div className="lab-candidate-control">
           <label>
-            比較する候補案
+            Candidate
             <select
               onChange={(event) => {
                 setCandidateId(event.target.value);
@@ -66,13 +66,13 @@ export function EvaluationWorkbench({ specification }: { specification: LabSpeci
           <p>{candidate?.description}</p>
           <button className="primary-action" disabled={running || !candidateId} onClick={runComparison} type="button">
             {running ? <LoaderCircle className="spin" size={17} /> : <FlaskConical size={17} />}
-            {running ? "比較中" : "固定ケースで比較"}
+            {running ? "Comparing…" : "Compare fixed cases"}
           </button>
         </div>
       </div>
 
       <p className="lab-decision-rule">
-        <strong>事前に固定した判断規則</strong>
+        <strong>Decision rule set before the comparison</strong>
         {specification.decisionRule}
       </p>
       {error && (
@@ -87,7 +87,7 @@ export function EvaluationWorkbench({ specification }: { specification: LabSpeci
 }
 
 function evidenceKindLabel(kind: "simulated" | "declared") {
-  return kind === "declared" ? "宣言した比較モデル" : "Python規則によるsimulation";
+  return kind === "declared" ? "Assumed outcomes (declared)" : "Python simulation";
 }
 
 function Definition({ label, value }: { label: string; value: string }) {

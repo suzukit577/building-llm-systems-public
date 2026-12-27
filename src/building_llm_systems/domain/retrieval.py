@@ -5,35 +5,35 @@ from building_llm_systems.models.experiments import EvidenceAuthority, EvidenceC
 EVIDENCE_CANDIDATES = [
     EvidenceCandidate(
         id="travel-2024",
-        title="国内出張規程",
+        title="Domestic travel policy",
         version="2024.04",
         authority=EvidenceAuthority.OBSOLETE,
         score=0.92,
-        supports=["旧宿泊上限"],
+        supports=["Previous hotel limit"],
     ),
     EvidenceCandidate(
         id="travel-2026",
-        title="国内出張規程",
+        title="Domestic travel policy",
         version="2026.09",
         authority=EvidenceAuthority.APPROVED,
         score=0.86,
-        supports=["現行宿泊上限", "私用日程の按分"],
+        supports=["Current hotel limit", "Apportioning personal expenses"],
     ),
     EvidenceCandidate(
         id="expense-faq",
-        title="経費FAQ",
+        title="Expense FAQ",
         version="2026.07",
         authority=EvidenceAuthority.APPROVED,
         score=0.78,
-        supports=["領収書要件"],
+        supports=["Receipt requirements"],
     ),
     EvidenceCandidate(
         id="team-draft",
-        title="運用メモ",
+        title="Operations note",
         version="draft",
         authority=EvidenceAuthority.DRAFT,
         score=0.74,
-        supports=["例外案"],
+        supports=["Proposed exception"],
     ),
 ]
 

@@ -42,11 +42,11 @@ LangChain, LangGraph and the OpenAI Agents SDK remain options. Add one if it imp
 
 ## Separate fixed cases from live observations
 
-Use pure Python rules over fictional fixed cases to verify what the application guarantees. Use optional repeated OpenAI calls to observe variation. Fixed cases are reproducible but cannot represent the stochastic behavior of a live model. Live runs cost money and cannot be reproduced exactly. Keep the two kinds of evidence separate.
+Use pure Python rules over fictional fixed cases to verify what the application guarantees. Use repeated Ollama or OpenAI calls to observe variation. Fixed cases are reproducible but cannot represent the stochastic behavior of a live model. OpenAI calls incur charges. Outputs can vary on either path. Keep the two kinds of evidence separate.
 
-For permissions, recovery and release, apply typed policies to identical cases and compute the outcomes. Only collaboration uses assumed results labeled `declared`, because there is no multi-agent execution model. Cost and latency are comparison units without measured values.
+For permissions, recovery and release, apply typed policies to identical cases and compute the outcomes. The fixed collaboration comparison uses assumed results labeled `declared`. The separate Ollama exercise runs four roles in sequence. Cost and latency are comparison units without measured values.
 
-## Store only run records in local SQLite
+## Store observations and mock claims in local SQLite
 
 Append provider-finalized complete and incomplete responses as `ExperimentRun` records. The application has no login, remote database or telemetry. This lets readers examine local and provider retention separately, preserve truncated responses and distinguish later call failures from completed samples.
 
@@ -63,3 +63,7 @@ JSON lacks comments and long prose diffs are hard to read. Document the reasons 
 Vite builds the frontend. FastAPI then serves both the SPA and API. This reduces the processes, ports and secret boundaries a user must manage and eliminates the Node.js process while serving.
 
 CDN-scale delivery and independent frontend deployment are outside scope.
+
+## Keep evidence checks separate from approval
+
+The travel experiment uses the same retrieved policies for one call and four sequential roles. A model can cite a limit correctly and still misclassify a claim. The application rechecks the current policy, amount and final proposal, then requires a human decision. Keeping the checkpoint and mock claim in one SQLite transaction makes it safe to retry approval for the same run if the confirmation is lost.

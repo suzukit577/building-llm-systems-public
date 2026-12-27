@@ -2,9 +2,9 @@ import { TexText } from "@/components/content/tex-equation";
 import type { Chapter } from "@/frontend/src/types";
 
 const lensLabels = {
-  存在論: "何を対象として扱うか（存在論）",
-  認識論: "観測から何が言えるか（認識論）",
-  規範論: "どの失敗を許容しないか（規範論）",
+  Ontology: "What are we modeling? (Ontology)",
+  Epistemology: "What can we infer from observations? (Epistemology)",
+  "Normative ethics": "Which failures are unacceptable? (Normative ethics)",
 } satisfies Record<Chapter["philosophicalFrame"][number]["lens"], string>;
 
 // 概念上の論点が実装から離れないよう、各論点に検査可能な設計判断を対応させる
@@ -12,8 +12,8 @@ export function PhilosophicalFrame({ perspectives }: { perspectives: Chapter["ph
   return (
     <section className="philosophical-frame">
       <div className="philosophical-frame-heading">
-        <p className="eyebrow">設計上の論点</p>
-        <h3>対象、観測、判断基準</h3>
+        <p className="eyebrow">Design questions</p>
+        <h3>Objects, observations and decision criteria</h3>
       </div>
       <div className="philosophical-perspectives">
         {perspectives.map((perspective) => (
@@ -26,7 +26,9 @@ export function PhilosophicalFrame({ perspectives }: { perspectives: Chapter["ph
               <TexText text={perspective.position} />
             </p>
             <p className="perspective-consequence">
-              <strong>設計への帰結:</strong> <TexText text={perspective.designConsequence} />
+              <strong>Design consequence</strong>
+              <br />
+              <TexText text={perspective.designConsequence} />
             </p>
           </article>
         ))}

@@ -224,6 +224,7 @@ select:focus {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  container: runner / inline-size;
   display: grid;
   grid-template-columns: minmax(300px, 0.78fr) minmax(0, 1.22fr);
   min-height: 500px;
@@ -269,8 +270,9 @@ select:focus {
   background: #edf2f3;
   color: #36525c;
   font-size: 0.6875rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 7px 9px;
-  white-space: nowrap;
 }
 
 .execution-trace {
@@ -431,6 +433,15 @@ select:focus {
   display: grid;
   gap: 10px;
   grid-template-columns: 1fr 100px;
+}
+
+.runner-controls .control-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.runner-controls .control-row :is(label, input, select) {
+  min-width: 0;
+  width: 100%;
 }
 
 .inline-alert {
@@ -1010,6 +1021,17 @@ select:focus {
   to { transform: rotate(360deg); }
 }
 
+@container runner (max-width: 38rem) {
+  .execution-path {
+    grid-template-columns: 1fr;
+  }
+
+  .execution-path > svg {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+}
+
 @media (max-width: 920px) {
   .experiment-runner {
     grid-template-columns: 1fr;
@@ -1051,15 +1073,6 @@ select:focus {
   .lab-metric-comparison > section + section {
     border-left: 0;
     border-top: 1px solid var(--line);
-  }
-
-  .execution-path {
-    grid-template-columns: 1fr;
-  }
-
-  .execution-path > svg {
-    justify-self: center;
-    transform: rotate(90deg);
   }
 
   .execution-details {

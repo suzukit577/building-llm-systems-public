@@ -4,9 +4,9 @@ import { Link } from "react-router-dom";
 export function NotFoundPage() {
   return (
     <main className="content-width route-state">
-      <h1>ページが見つかりません</h1>
+      <h1>Page not found</h1>
       <Link className="primary-action" to="/">
-        章一覧へ戻る
+        Back to the chapter list
       </Link>
     </main>
   );

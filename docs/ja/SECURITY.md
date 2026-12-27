@@ -12,6 +12,7 @@ Building LLM Systemsは、一人の利用者がローカル端末で動かすア
 ブラウザー
   -> ローカルFastAPI REST API
       -> OpenAI API
+      -> Ollama (127.0.0.1:11434)
       -> ローカルSQLite
 ```
 
@@ -80,3 +81,9 @@ GitHubの非公開脆弱性報告は公開repositoryで利用できる機能で�
 公開前に現行ツリーとGit履歴を秘密情報スキャナーで検査する。生成したPNG、SQLite、テスト追跡情報に秘密情報やローカルパスが残っていないかも確認する。
 
 公開時にDependabot alerts、Dependabot security updates、secret scanning、push protection、非公開脆弱性報告を有効化する。設定後は、Security画面と非公開報告URLを実際に開いて確認する。
+
+## ローカルのOllama
+
+Pythonは `127.0.0.1:11434` に直接接続する。リクエストで任意のURLは指定できない。章ごとの比較は入力と開発者指示をローカルの選択モデルに渡す。旅費実験では架空の例だけを使う。前段の出力も未検証の提案として扱う。モデルが失敗してもOpenAIに切り替えない。Ollamaの実行環境、ログとモデルの取得元は別に確認する。
+
+旅費の提案と根拠はSQLiteに、直近の旅費実験のIDはブラウザーの `sessionStorage` に残る。タブを閉じてもDBの記録は消えない。ローカルデータの保持と削除の手順は旅費実験にも適用する。

@@ -47,6 +47,35 @@ Viteは`/api`を`8000`へプロキシする。両プロセスともループバ�
 
 終了するときは、`npm run dev`を実行したターミナルで`Ctrl+C`を押します。`.env`とインストール済みの依存関係は残るため、次回は`npm run dev`だけで起動できます。
 
+## Ollamaで各章の実験を実行する
+
+[Ollama](https://ollama.com/)を `127.0.0.1:11434` で起動します。デスクトップアプリが起動済みならそのまま使えます。未起動の場合は別のターミナルで `OLLAMA_NO_CLOUD=1 ollama serve` を実行します。1つ目は章の実験用、2つ目は旅費規程の検索用、3つ目はモデルの規模を比較する場合に使います。
+
+```sh
+ollama pull qwen2.5:3b
+ollama pull nomic-embed-text-v2-moe
+ollama pull qwen2.5:7b
+```
+
+各章の「Model」でOllamaのモデルを選び、架空の入力と送信先を確認してから「Repetitions」で1〜5回を指定します。第2章では「Text (no schema)」と「JSON Schema」を切り替えられます。モデルのタグが同じでも中身が変わるため、`ollama list` の識別値を[実測条件](QUALITY.md#旅費申請の実測結果)と照合してください。モデルの重みは別途取得し、それぞれのライセンスに従います。
+
+## 旅費申請をローカルで試す
+
+1. [第4章](http://127.0.0.1:3000/chapters/retrieval-evidence#expense)で「Rail」を選び、「Current policies only」にチェックを入れて上限を2件にします。「Search policies」で質問と架空の規程7件を埋め込み、対象の版を絞ってからコサイン類似度順に並べ、検索結果を保存します。
+2. 「Run next call」で規程を渡さない場合の判断を確認します。「Run remaining calls」で同じ検索結果を使った単独の判断と4役の判断を比較します。各行を開くと、理由、引用元、上限額、トークン数と所要時間が分かります。
+3. 同じタブを再読み込みし、「Load saved run」を押すと、タブに記録した直近の実行IDでSQLiteから状態を復元できます。再検索すると直近のIDは変わりますが、以前の記録もSQLiteに残ります。承認を再送するときは新しい検索を始めないでください。
+4. 承認待ちになったら「Simulate a lost response after approval」を選び、「Approve mock claim」を押します。保存後にブラウザーが応答を破棄します。「Retry approval」で同じ承認結果が返ることを確認します。保留または却下で模擬申請は作成されません。
+5. ホテル、タクシー、会食でも試し、判断と根拠を別々に比較します。検索条件を変えるときは一度に一つだけ変えます。失敗したら `ollama list` とサーバーの状態を確認して、保存した段階から再開してください。
+
+[生成](https://docs.ollama.com/api/chat)と[埋め込み](https://docs.ollama.com/api/embed)にはローカルのOllamaを使います。失敗時に有料のAPIへ切り替える処理はありません。
+
+ブラウザーを使わずに[4例の比較](QUALITY.md#旅費申請の実測結果)を再現するには、3つのモデルを用意し、Ollamaを起動した状態で次のコマンドを順に実行します。各コマンドは一時DBを使い、ローカルで埋め込みを4回、チャットを24回実行します。採点結果、トークン数、所要時間をJSONで出力し、人の承認に進む前に終了します。
+
+```bash
+uv run --locked python scripts/compare_local_claims.py --model qwen2.5:3b
+uv run --locked python scripts/compare_local_claims.py --model qwen2.5:7b
+```
+
 ## OpenAI APIを使う場合
 
 章別のモデル比較を使う場合は、Git管理外の`.env`へAPI keyを設定する。バックエンド制御シミュレーターと固定ケース比較には必要ない。まだ作成していない場合はexampleを複製する。
@@ -81,7 +110,7 @@ npm run dev
 
 ### 章別のモデル比較を実行する
 
-各章ページの「LLMの比較実行」では、画面に表示した一つの開発者指示と架空入力を同じモデルへ送る。モデルと1〜5回の反復回数を選び、入力と保存範囲を確認してから実行する。
+各章ページの「Compare repeated model calls」では、画面に表示した一つの開発者指示と架空入力を同じモデルへ送る。モデルと1〜5回の反復回数を選び、入力と保存範囲を確認してから実行する。
 
 FastAPIはモデル許可リスト、反復上限、タイムアウト、出力上限を検証する。各呼び出しは逐次実行し、Providerが確定した完了・不完全応答を`data/app.db`へ状態付きで保存する。画面には入力、開発者指示、保存範囲を実行前に表示する。第2章では指示だけでJSONを求めるText出力とProviderが強制するJSON Schemaを切り替え、保存後に同じ契約検査を適用できる。
 
@@ -118,7 +147,7 @@ npm run audit
 
 ## よくある問題
 
-### 実行ボタンが無効になっている
+### OpenAIの実行ボタンが無効になっている
 
 FastAPIプロセスから`.env`またはOS環境変数の`OPENAI_API_KEY`を解決できていない。バックエンド制御シミュレーターと固定ケース比較はそのまま利用できる。
 

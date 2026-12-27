@@ -67,7 +67,7 @@ Expand the supplementary material on ontology, epistemology, normative reasoning
 | --- | --- | --- |
 | Single-input control | Fictional input, offline | How Python rules process one input |
 | Fixed-case comparison | Fictional cases per chapter, offline | Whether the candidate reduces failures on registered cases |
-| Repeated model calls | OpenAI API with local SQLite storage | Differences in status, output, usage and latency across one to five calls in one batch, plus chapter-specific checks |
+| Repeated model calls | Ollama or OpenAI API with local SQLite storage | Differences in status, output, usage and latency across one to five calls in one batch, plus chapter-specific checks |
 
 Fixed costs and latencies are relative values. They do not represent API prices or elapsed time. Passing registered cases cannot establish performance on unregistered input or the real distribution of use.
 
@@ -89,3 +89,7 @@ Tie the analysis to examples, fixed cases and specific responsibilities in code 
 - [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
 - [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
 - [Google SRE: Embracing Risk](https://sre.google/sre-book/embracing-risk/)
+
+## Follow one claim through Chapters 4–7
+
+Try [a ¥9,000 rail ticket](GETTING_STARTED.md#travel-claims). In Chapter 4, find the policy in force on the travel date. In Chapter 5, decide who may approve the claim. In Chapter 6, interrupt the run and inspect what survives. In Chapter 7, decide whether four roles justified their extra time. Use Chapter 8 to ask what evidence is still missing before anyone could rely on the system.

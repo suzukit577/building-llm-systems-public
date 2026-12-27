@@ -14,8 +14,8 @@ export function RetrievalExperiment() {
   return (
     <div className="deterministic-experiment">
       <header>
-        <span>検索結果の確認</span>
-        <h3>類似度と文書の有効性を別々に扱う</h3>
+        <span>Retrieval results</span>
+        <h3>Check similarity and document status separately</h3>
       </header>
       <div className="retrieval-controls">
         <label>
@@ -25,7 +25,7 @@ export function RetrievalExperiment() {
         </label>
         <label className="toggle-label">
           <input checked={approvedOnly} onChange={(event) => setApprovedOnly(event.target.checked)} type="checkbox" />
-          承認済み文書だけを使う
+          Use approved documents only
         </label>
       </div>
       <div className="evidence-list">
@@ -36,7 +36,9 @@ export function RetrievalExperiment() {
             <div>
               <strong>{candidate.title}</strong>
               <p>
-                {candidate.version} · {candidate.authority === "approved" ? "承認済み" : "廃止済み"}
+                {candidate.version === candidate.authority
+                  ? candidate.authority
+                  : `${candidate.version} · ${candidate.authority}`}
               </p>
             </div>
             <code>{candidate.score.toFixed(2)}</code>
@@ -46,17 +48,18 @@ export function RetrievalExperiment() {
       {result ? (
         <p className={result.supportsCurrentPolicy ? "experiment-verdict pass" : "experiment-verdict fail"}>
           {result.supportsCurrentPolicy
-            ? "現行規程を支持する文書が含まれています。"
-            : "現行規程を支持する文書を取得できていません。"}
+            ? "The results include a document that supports the current policy."
+            : "None of the retrieved documents support the current policy."}
         </p>
       ) : (
         <p className="experiment-insight" role="status">
-          {error || "評価しています..."}
+          {error || "Evaluating…"}
         </p>
       )}
       <BackendExchange error={error} request={request} resource="retrievals" response={result} />
       <p className="experiment-insight">
-        固定したscoreを使う検査用データです。本番用の検索器ではなく、順位付けと文書状態の適用順を確認します。
+        These test documents have fixed scores. Use them to check the order of ranking and filtering by document status.
+        The experiment does not run a production retriever.
       </p>
     </div>
   );

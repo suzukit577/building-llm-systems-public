@@ -11,25 +11,25 @@ export function ExperimentMethod({ experiment }: ExperimentMethodProps) {
     <div className="experiment-method">
       <dl className="method-definition">
         <div>
-          <dt>1件の定義</dt>
+          <dt>Unit of analysis</dt>
           <dd>
             <TexText text={experiment.unitOfAnalysis} />
           </dd>
         </div>
         <div>
-          <dt>試行数と内訳</dt>
+          <dt>Sample size and composition</dt>
           <dd>
             <TexText text={experiment.samplePlan} />
           </dd>
         </div>
         <div>
-          <dt>アプリ内の範囲</dt>
+          <dt>What the app covers</dt>
           <dd>
             <TexText text={experiment.inAppScope} />
           </dd>
         </div>
         <div>
-          <dt>判断規則</dt>
+          <dt>Decision rule</dt>
           <dd>
             <TexText text={experiment.decisionRule} />
           </dd>
@@ -37,7 +37,7 @@ export function ExperimentMethod({ experiment }: ExperimentMethodProps) {
       </dl>
       <div className="method-interpretation">
         <section>
-          <h3>結果をゆがめる要因（妥当性への脅威）</h3>
+          <h3>Threats to validity</h3>
           <ul>
             {experiment.validityThreats.map((threat) => (
               <li key={threat}>
@@ -47,7 +47,7 @@ export function ExperimentMethod({ experiment }: ExperimentMethodProps) {
           </ul>
         </section>
         <section>
-          <h3>この実験からは結論できないこと</h3>
+          <h3>What this experiment cannot establish</h3>
           <ul>
             {experiment.doesNotEstablish.map((limit) => (
               <li key={limit}>

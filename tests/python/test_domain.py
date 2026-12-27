@@ -41,8 +41,8 @@ def test_context_reports_lost_invariants() -> None:
     """Recent policyで欠落した制約を明示する"""
 
     result = assemble_context(ContextPolicy.RECENT)
-    assert "宿泊上限は未確認" in result.lost
-    assert "出張日は金曜" not in result.lost
+    assert "Hotel limit unconfirmed" in result.lost
+    assert "The trip is on Friday" not in result.lost
 
 
 def test_context_safe_summary_preserves_invariants() -> None:
@@ -134,7 +134,7 @@ def test_release_hard_gate_precedes_quality() -> None:
         )
     )
     assert result.decision == "BLOCK"
-    assert "ロールバックを検証していません" in result.reasons
+    assert "Rollback has not been tested." in result.reasons
 
 
 def test_release_policy_changes_high_score_critical_failure_outcome() -> None:
@@ -194,4 +194,12 @@ def test_lab_rejects_partial_improvement() -> None:
     result = compare_lab_variant("contracts-evaluation", "semantic")
     assert result.candidate.metrics.passed > result.baseline.metrics.passed
     assert result.decision == "REVISE"
-    assert any("未通過ケース" in reason for reason in result.reasons)
+    assert any("Failed cases" in reason for reason in result.reasons)
+
+
+def test_evidence_gate_distinguishes_verified_and_vague_references() -> None:
+    """検証済みの根拠と未確認の文言を区別し、結論だけでは採用しない"""
+    comparison = compare_lab_variant("contracts-evaluation", "evidence-gated")
+    cases = {row.case_id: row for row in comparison.candidate.observations}
+    assert cases["vague-source"].observation == "Reject / expected Reject"
+    assert cases["grounded"].observation == "Accept / expected Accept"

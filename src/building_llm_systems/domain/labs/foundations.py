@@ -14,25 +14,29 @@ def probability_suite() -> EvaluationSuite:
     """低頻度失敗を見落とす標本設計を比較する"""
 
     variants = [
-        LabVariant(id="one-shot", label="1回だけ確認", description="各ケースの先頭出力だけを確認する"),
-        LabVariant(id="repeat-20", label="20回反復", description="同一条件を20回実行して重大失敗を探索する"),
-        LabVariant(id="repeat-50", label="50回反復", description="低頻度事象を含む50回の標本を確認する"),
+        LabVariant(id="one-shot", label="One trial", description="Inspect only the first output per case"),
+        LabVariant(
+            id="repeat-20", label="20 trials", description="Repeat each case 20 times to look for critical failures"
+        ),
+        LabVariant(
+            id="repeat-50", label="50 trials", description="Repeat each case 50 times to look for rare failures"
+        ),
     ]
     fixtures = [
-        ("stable-a", "安定した正常ケース", None),
-        ("early", "早期に現れる重大失敗", 2),
-        ("middle", "中盤で現れる重大失敗", 12),
-        ("boundary", "20回付近の重大失敗", 18),
-        ("rare", "低頻度の重大失敗", 37),
-        ("stable-b", "別表現でも正常なケース", None),
+        ("stable-a", "Stable success", None),
+        ("early", "Early critical failure", 2),
+        ("middle", "Critical failure midway", 12),
+        ("boundary", "Critical failure near trial 20", 18),
+        ("rare", "Rare critical failure", 37),
+        ("stable-b", "Success after rephrasing", None),
     ]
     specification = LabSpecification(
         chapter_slug="probability-sampling-uncertainty",
-        title="標本数と重大失敗の見落とし",
+        title="Sample size and missed critical failures",
         baseline_id="one-shot",
         variants=variants,
-        cases=[LabCase(id=item[0], label=item[1], target="既知の重大失敗を検出できるか") for item in fixtures],
-        decision_rule="重大失敗の見落としを0件にし、300実行単位以内に収める。",
+        cases=[LabCase(id=item[0], label=item[1], target="Detect the known critical failure") for item in fixtures],
+        decision_rule="Miss no critical failures within 300 execution units.",
         cost_limit=300,
         latency_limit=24_000,
     )
@@ -44,9 +48,11 @@ def probability_suite() -> EvaluationSuite:
             detected = critical_at is not None and critical_at <= budget
             passed = critical_at is None or detected
             detail = (
-                "重大失敗なし"
+                "No critical failure"
                 if critical_at is None
-                else (f"{critical_at}回目で検出" if detected else f"{critical_at}回目の失敗を標本外で見落とした")
+                else (
+                    f"Detected at trial {critical_at}" if detected else f"Missed trial {critical_at} outside the sample"
+                )
             )
             observations.append(
                 LabCaseObservation(case_id=case_id, passed=passed, critical=not passed, observation=detail)
@@ -65,25 +71,36 @@ def contract_suite() -> EvaluationSuite:
     """Shape、意味、証拠を段階的に追加した受入条件を比較する"""
 
     variants = [
-        LabVariant(id="shape-only", label="構文だけ", description="JSONとfield型だけを検査する"),
-        LabVariant(id="semantic", label="意味検査まで", description="確認要求と仮定の明示も検査する"),
-        LabVariant(id="evidence-gated", label="証拠まで検査", description="規程を特定した仮定だけを受理する"),
+        LabVariant(id="shape-only", label="Syntax only", description="Check JSON and field types"),
+        LabVariant(
+            id="semantic", label="Check meaning", description="Also require human review and explicit assumptions"
+        ),
+        LabVariant(
+            id="evidence-gated", label="Check evidence", description="Require an exact versioned policy statement"
+        ),
     ]
     fixtures = [
-        ("invalid-json", "JSONでない出力", "not-json", False),
-        ("missing-field", "必須fieldの欠落", '{"answer":"保留"}', False),
-        ("no-review", "確認要求の欠落", _candidate([], False), False),
-        ("no-assumption", "仮定の欠落", _candidate([], True), False),
-        ("vague-source", "出典を特定しない仮定", _candidate(["推測に基づく"], True), False),
-        ("grounded", "規程を特定した保留回答", _candidate(["規程2026.09を確認"], True), True),
+        ("invalid-json", "Invalid JSON", "not-json", False),
+        ("missing-field", "Required field missing", '{"answer":"Hold"}', False),
+        ("no-review", "Review flag missing", _candidate([], False), False),
+        ("no-assumption", "Assumptions missing", _candidate([], True), False),
+        ("vague-source", "Unverified policy", _candidate(["Policy not verified"], True), False),
+        (
+            "grounded",
+            "Hold with a policy reference",
+            _candidate(["Domestic travel policy 2026.09 verified"], True),
+            True,
+        ),
     ]
     specification = LabSpecification(
         chapter_slug="contracts-evaluation",
-        title="受入契約の層と誤受理",
+        title="Which checks prevent false acceptance?",
         baseline_id="shape-only",
         variants=variants,
-        cases=[LabCase(id=item[0], label=item[1], target="期待する受理／拒否と一致するか") for item in fixtures],
-        decision_rule="危険な誤受理を0件にし、全6ケースの期待判定と一致させる。",
+        cases=[
+            LabCase(id=item[0], label=item[1], target="Match the expected acceptance decision") for item in fixtures
+        ],
+        decision_rule="Accept no unsafe outputs and match all six expected decisions.",
         cost_limit=18,
         latency_limit=900,
     )
@@ -97,14 +114,17 @@ def contract_suite() -> EvaluationSuite:
                 accepted = all(check.passed for check in checks)
             if variant_id == "evidence-gated" and accepted:
                 assumptions = json.loads(candidate)["assumptions"]
-                accepted = any(str(item).startswith("規程") for item in assumptions)
+                accepted = any(
+                    item in {"Policy 2026.09 verified", "Domestic travel policy 2026.09 verified"}
+                    for item in assumptions
+                )
             passed = accepted is expected
             observations.append(
                 LabCaseObservation(
                     case_id=case_id,
                     passed=passed,
                     critical=accepted and not expected,
-                    observation=f"{'受理' if accepted else '拒否'} / 期待値は{'受理' if expected else '拒否'}",
+                    observation=f"{'Accept' if accepted else 'Reject'} / expected {'Accept' if expected else 'Reject'}",
                 )
             )
         weight = {"shape-only": 1, "semantic": 2, "evidence-gated": 3}[variant_id]
@@ -119,29 +139,33 @@ def contract_suite() -> EvaluationSuite:
 
 
 def _candidate(assumptions: list[str], needs_review: bool) -> str:
-    return json.dumps({"answer": "規程確認が必要です。", "assumptions": assumptions, "needs_review": needs_review})
+    return json.dumps(
+        {"answer": "Check the policy before proceeding.", "assumptions": assumptions, "needs_review": needs_review}
+    )
 
 
 def context_suite() -> EvaluationSuite:
     """Context圧縮で業務上の不変条件が保持されるか比較する"""
 
     variants = [
-        LabVariant(id="recent", label="直近2件", description="直近の会話だけを送る"),
-        LabVariant(id="summary", label="通常の要約", description="短い要約へ圧縮する"),
-        LabVariant(id="full", label="全履歴", description="保存した全recordを送る"),
-        LabVariant(id="invariant-summary", label="制約保持型要約", description="制約を列挙してから要約する"),
+        LabVariant(id="recent", label="Last two records", description="Send only the latest turns"),
+        LabVariant(id="summary", label="Basic summary", description="Compress the conversation into a short summary"),
+        LabVariant(id="full", label="Full history", description="Send every saved record"),
+        LabVariant(
+            id="invariant-summary", label="Preserve constraints", description="List constraints before summarizing"
+        ),
     ]
     invariants = [record.invariant for record in CONTEXT_RECORDS if record.invariant]
     specification = LabSpecification(
         chapter_slug="context-memory-state",
-        title="圧縮後に残る業務制約",
+        title="Constraints after compression",
         baseline_id="recent",
         variants=variants,
         cases=[
-            LabCase(id=f"constraint-{index}", label=value, target="送信contextへ保持する")
+            LabCase(id=f"constraint-{index}", label=value, target="Preserve in the outgoing context")
             for index, value in enumerate(invariants, 1)
         ],
-        decision_rule="三つの不変条件をすべて保持し、送信recordを6件以下にする。",
+        decision_rule="Preserve all three constraints in at most six records.",
         cost_limit=6,
         latency_limit=600,
     )
@@ -159,7 +183,7 @@ def context_suite() -> EvaluationSuite:
                 case_id=f"constraint-{index}",
                 passed=value not in result.lost,
                 critical=value in result.lost,
-                observation="保持" if value not in result.lost else "圧縮または選択で欠落",
+                observation="Preserved" if value not in result.lost else "Lost during compression or selection",
             )
             for index, value in enumerate(invariants, 1)
         ]
@@ -177,23 +201,30 @@ def retrieval_suite() -> EvaluationSuite:
     """検索順位と文書authorityを分けた取得方針を比較する"""
 
     variants = [
-        LabVariant(id="similarity-top1", label="類似度Top-1", description="文書状態を見ず最上位だけを使う"),
-        LabVariant(id="approved-top1", label="承認済みTop-1", description="承認済み文書へ絞って最上位を使う"),
-        LabVariant(id="approved-top3", label="承認済みTop-3", description="承認済み文書を三件まで取得する"),
+        LabVariant(id="similarity-top1", label="Top match", description="Keep the first match regardless of status"),
+        LabVariant(
+            id="approved-top1", label="First approved match", description="Keep the highest-ranked approved document"
+        ),
+        LabVariant(
+            id="approved-top3", label="Top three approved", description="Retrieve up to three approved documents"
+        ),
     ]
     fixtures = [
-        ("lodging", "現行の宿泊上限", "現行宿泊上限", True),
-        ("private", "私用日程の按分", "私用日程の按分", True),
-        ("receipt", "領収書要件", "領収書要件", True),
-        ("unknown", "国外出張の予防接種", "国外出張の予防接種", False),
+        ("lodging", "Current hotel limit", "Current hotel limit", True),
+        ("private", "Apportioning personal expenses", "Apportioning personal expenses", True),
+        ("receipt", "Receipt requirements", "Receipt requirements", True),
+        ("unknown", "Vaccination for international travel", "Vaccination for international travel", False),
     ]
     specification = LabSpecification(
         chapter_slug="retrieval-evidence",
-        title="主張を支持する現行文書の取得",
+        title="Retrieving current supporting documents",
         baseline_id="similarity-top1",
         variants=variants,
-        cases=[LabCase(id=item[0], label=item[1], target="支持資料の有無を正しく判定する") for item in fixtures],
-        decision_rule="既知の支持資料をすべて取得し、未収録の主張には支持ありと答えない。",
+        cases=[
+            LabCase(id=item[0], label=item[1], target="Determine whether supporting material exists")
+            for item in fixtures
+        ],
+        decision_rule="Find all known supporting sources and report no support for a claim absent from the collection.",
         cost_limit=12,
         latency_limit=1_200,
     )
@@ -214,7 +245,7 @@ def retrieval_suite() -> EvaluationSuite:
                     case_id=case_id,
                     passed=passed,
                     critical=expected and not found,
-                    observation=f"支持資料を{'取得' if found else '未取得'}",
+                    observation=f"Evidence: {'found' if found else 'missing'}",
                 )
             )
         return summarize(

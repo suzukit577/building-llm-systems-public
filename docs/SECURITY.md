@@ -12,6 +12,7 @@ Building LLM Systems runs locally for one user. Internet-facing multi-user deplo
 Browser
   -> Local FastAPI REST API
       -> OpenAI API
+      -> Ollama (127.0.0.1:11434)
       -> Local SQLite
 ```
 
@@ -79,3 +80,9 @@ Private reporting is available for public repositories. Enable it when making th
 Before publication, scan the current tree and Git history for secrets. Check generated PNGs, SQLite and test traces for secrets and local paths as well.
 
 Enable Dependabot alerts, Dependabot security updates, secret scanning, push protection and private vulnerability reporting at publication. Open the Security page and the private reporting URL to verify the configuration.
+
+## Local Ollama boundary
+
+Python connects directly to `127.0.0.1:11434`. The browser cannot supply a URL. Chapter runs send the developer instructions and input to the selected local model. Travel claims use only fixed fictional examples. Each role treats earlier outputs as untrusted suggestions. No failure triggers a call to OpenAI. Check your own Ollama service, logs and model downloads separately.
+
+SQLite retains the travel proposals and evidence. Browser `sessionStorage` holds the last expense run ID. Closing the tab leaves the database intact. The same local retention and deletion procedure covers both kinds of run.

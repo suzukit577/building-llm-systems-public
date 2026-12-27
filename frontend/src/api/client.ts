@@ -1,4 +1,6 @@
 import type {
+  ExpenseRequest,
+  ExpenseRun,
   ExperimentRequest,
   ExperimentResource,
   ExperimentResponse,
@@ -25,7 +27,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     // Providerの内部情報を推測せず、serverが公開した安全なdetailだけを表示する
     const payload = (await response.json().catch(() => null)) as { detail?: string } | null;
-    throw new ApiError(payload?.detail ?? "リクエストに失敗しました", response.status);
+    throw new ApiError(typeof payload?.detail === "string" ? payload.detail : "The request failed.", response.status);
   }
   return (await response.json()) as T;
 }
@@ -41,6 +43,14 @@ function jsonRequest(body: unknown, method = "POST", signal?: AbortSignal): Requ
 
 export const api = {
   runtime: () => request<RuntimeConfig>("/runtime-config"),
+  expenses: {
+    start: (body: ExpenseRequest) => request<ExpenseRun>("/expenses", jsonRequest(body)),
+    read: (id: string) => request<ExpenseRun>(`/expenses/${encodeURIComponent(id)}`),
+    step: (id: string, index: number) =>
+      request<ExpenseRun>(`/expenses/${encodeURIComponent(id)}/steps/${index}`, { method: "POST" }),
+    decide: (id: string, approve: boolean) =>
+      request<ExpenseRun>(`/expenses/${encodeURIComponent(id)}/decision`, jsonRequest({ approve })),
+  },
   runs: {
     list: (chapter?: string) =>
       request<RunsPayload>(`/runs${chapter ? `?chapter=${encodeURIComponent(chapter)}` : ""}`),

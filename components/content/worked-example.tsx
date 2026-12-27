@@ -5,7 +5,7 @@ import type { Chapter } from "@/frontend/src/types";
 export function WorkedExample({ example }: { example: Chapter["workedExample"] }) {
   return (
     <section className="worked-example">
-      <p className="eyebrow">具体例</p>
+      <p className="eyebrow">Worked example</p>
       <h3>{example.title}</h3>
       <p>
         <TexText text={example.situation} />
@@ -18,7 +18,9 @@ export function WorkedExample({ example }: { example: Chapter["workedExample"] }
         ))}
       </ol>
       <p className="worked-example-conclusion">
-        <strong>判断:</strong> <TexText text={example.conclusion} />
+        <strong>Decision</strong>
+        <br />
+        <TexText text={example.conclusion} />
       </p>
     </section>
   );
