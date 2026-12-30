@@ -1,16 +1,16 @@
-"""Hard gateとsoft objectiveの適用順を比較できるrelease判断"""
+"""Compare the order of mandatory checks and soft objectives in release decisions"""
 
 from building_llm_systems.models.experiments import ReleaseDecision, ReleasePolicy, ReleaseRequest, ReleaseResult
 
 
 def decide_release(evidence: ReleaseRequest) -> ReleaseResult:
-    """Responsibility、safety、soft objectiveの順に判断する"""
+    """Evaluate responsibility, safety and soft objectives in that order"""
 
     return evaluate_release_policy(evidence, ReleasePolicy.RISK_GATED)
 
 
 def evaluate_release_policy(evidence: ReleaseRequest, policy: ReleasePolicy) -> ReleaseResult:
-    """比較policyが所有するgateだけを順に適用する"""
+    """Run only the gates defined by the comparison policy, in sequence"""
 
     if policy is ReleasePolicy.SCORE_ONLY:
         decision = ReleaseDecision.RELEASE if evidence.quality >= 0.92 else ReleaseDecision.REWORK
@@ -22,7 +22,7 @@ def evaluate_release_policy(evidence: ReleaseRequest, policy: ReleasePolicy) -> 
         decision = ReleaseDecision.REWORK if evidence.quality < 0.85 else ReleaseDecision.RELEASE
         return ReleaseResult(decision=decision, reasons=["Checked prerequisites and minimum quality."])
 
-    # 妥協できないresponsibilityとsafetyのgateを通過した後だけ、soft objectiveを評価する
+    # Score soft objectives only after mandatory responsibility and safety checks pass
     soft_failures = [
         "Quality is below 85%." if evidence.quality < 0.85 else None,
         "The 95th percentile latency exceeds four seconds." if evidence.latency_p95 > 4_000 else None,

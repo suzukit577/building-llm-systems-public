@@ -1,4 +1,4 @@
-"""Deterministic labの入出力contract"""
+"""Inputs and outputs for deterministic labs"""
 
 from enum import StrEnum
 from typing import Literal
@@ -9,13 +9,13 @@ from building_llm_systems.models.base import ApiModel
 
 
 class ContractRequest(ApiModel):
-    """Contract labで検査するcandidate"""
+    """A candidate to check in the contract lab"""
 
     candidate: str = Field(max_length=10_000)
 
 
 class ContractCheck(ApiModel):
-    """Syntaxまたはsemanticsの一検査結果"""
+    """One syntax or semantics check"""
 
     name: str
     layer: Literal["Syntax", "Meaning"]
@@ -24,7 +24,7 @@ class ContractCheck(ApiModel):
 
 
 class ContextPolicy(StrEnum):
-    """Context選択の比較policy"""
+    """Context selection policies to compare"""
 
     FULL = "full"
     RECENT = "recent"
@@ -33,13 +33,13 @@ class ContextPolicy(StrEnum):
 
 
 class ContextRequest(ApiModel):
-    """Context assemblyで変更する唯一の変数"""
+    """The only variable changed during context assembly"""
 
     policy: ContextPolicy
 
 
 class ContextRecord(ApiModel):
-    """Contextへ選択可能な会話record"""
+    """A conversation record eligible for inclusion in context"""
 
     id: str
     turn: int
@@ -48,14 +48,14 @@ class ContextRecord(ApiModel):
 
 
 class ContextResult(ApiModel):
-    """送信recordと欠落invariant"""
+    """Records sent and invariants lost"""
 
     records: list[ContextRecord]
     lost: list[str]
 
 
 class EvidenceAuthority(StrEnum):
-    """Evidenceの利用可否を決めるauthority状態"""
+    """Authority status governing whether evidence may be used"""
 
     APPROVED = "approved"
     OBSOLETE = "obsolete"
@@ -63,14 +63,14 @@ class EvidenceAuthority(StrEnum):
 
 
 class RetrievalRequest(ApiModel):
-    """Retrieval labのranking control"""
+    """Ranking controls in the retrieval lab"""
 
     top_k: int = Field(ge=1, le=4)
     approved_only: bool
 
 
 class EvidenceCandidate(ApiModel):
-    """固定scoreを持つinspection用evidence"""
+    """Evidence with a fixed score for inspection"""
 
     id: str
     title: str
@@ -81,14 +81,14 @@ class EvidenceCandidate(ApiModel):
 
 
 class RetrievalResult(ApiModel):
-    """選択されたevidenceと現行規程の支持状態"""
+    """Selected evidence and support from the current policy"""
 
     selected: list[EvidenceCandidate]
     supports_current_policy: bool
 
 
 class ActionClass(StrEnum):
-    """Side effectの強さを表すaction分類"""
+    """Action categories by impact of external effects"""
 
     READ = "read"
     DRAFT = "draft"
@@ -96,7 +96,7 @@ class ActionClass(StrEnum):
 
 
 class AuthorityPolicy(StrEnum):
-    """Authority gateの比較で適用する検査深度"""
+    """Checks enabled for an authority comparison"""
 
     VALIDATION_ONLY = "validation-only"
     AUTHORIZATION = "authorization"
@@ -104,7 +104,7 @@ class AuthorityPolicy(StrEnum):
 
 
 class AuthorityState(StrEnum):
-    """Authority gateが返す有限状態"""
+    """Possible outcomes of the authority gate"""
 
     REJECTED = "REJECTED"
     DENIED = "DENIED"
@@ -115,7 +115,7 @@ class AuthorityState(StrEnum):
 
 
 class AuthorityRequest(ApiModel):
-    """Execution前に独立評価するgate"""
+    """A gate evaluated independently before execution"""
 
     action_class: ActionClass
     schema_valid: bool
@@ -125,21 +125,21 @@ class AuthorityRequest(ApiModel):
 
 
 class AuthorityResult(ApiModel):
-    """Authority state machineの停止状態と理由"""
+    """Where the authority check stopped and why"""
 
     state: AuthorityState
     reason: str
 
 
 class AgentLoopRequest(ApiModel):
-    """Agent loopのbudgetとfailure injection"""
+    """Agent loop budget and failure injection"""
 
     step_budget: int = Field(ge=1, le=4)
     failure_at: int | None = Field(default=None, ge=1, le=4)
 
 
 class AgentState(StrEnum):
-    """Agent loop内で観測する有限状態"""
+    """Observable states of the agent loop"""
 
     READY = "READY"
     RUNNING = "RUNNING"
@@ -150,7 +150,7 @@ class AgentState(StrEnum):
 
 
 class AgentTerminal(StrEnum):
-    """Agent loopを終了させる有限状態"""
+    """States that end the loop"""
 
     BLOCKED = "BLOCKED"
     COMPLETED = "COMPLETED"
@@ -158,7 +158,7 @@ class AgentTerminal(StrEnum):
 
 
 class AgentRecoveryPolicy(StrEnum):
-    """Failure後の再試行と再開位置の比較policy"""
+    """Policies for retrying and resuming after failure"""
 
     BLIND_RETRY = "blind-retry"
     BOUNDED_RESTART = "bounded-restart"
@@ -166,7 +166,7 @@ class AgentRecoveryPolicy(StrEnum):
 
 
 class AgentStep(ApiModel):
-    """一つのloop transition"""
+    """One transition in the loop"""
 
     step: int
     state: AgentState
@@ -174,7 +174,7 @@ class AgentStep(ApiModel):
 
 
 class AgentLoopResult(ApiModel):
-    """Terminal stateと安全なresume point"""
+    """Terminal state and safe resume point"""
 
     terminal: AgentTerminal
     resume_from: int
@@ -182,7 +182,7 @@ class AgentLoopResult(ApiModel):
 
 
 class CoordinationPattern(StrEnum):
-    """比較するcoordination topology"""
+    """Coordination patterns to compare"""
 
     SINGLE = "single"
     CHAIN = "chain"
@@ -190,14 +190,14 @@ class CoordinationPattern(StrEnum):
 
 
 class CoordinationRequest(ApiModel):
-    """Topologyと独立evidenceの有無"""
+    """Coordination pattern and availability of independent evidence"""
 
     pattern: CoordinationPattern
     independent_evidence: bool
 
 
 class PatternMetrics(ApiModel):
-    """基準案との比較に使う協調処理の費用"""
+    """Coordination costs for comparison with the baseline"""
 
     calls: int
     relative_cost: float
@@ -206,14 +206,14 @@ class PatternMetrics(ApiModel):
 
 
 class CoordinationResult(ApiModel):
-    """Topologyの観測値と採否"""
+    """Observations and adoption decision for a coordination pattern"""
 
     metrics: PatternMetrics
     adopted: bool
 
 
 class ReleaseRequest(ApiModel):
-    """Release gateへ入力するevidence"""
+    """Evidence supplied to the release gate"""
 
     critical_failures: int = Field(ge=0)
     data_approved: bool
@@ -225,7 +225,7 @@ class ReleaseRequest(ApiModel):
 
 
 class ReleaseDecision(StrEnum):
-    """Release gateが返す有限判断"""
+    """Possible release decisions"""
 
     BLOCK = "BLOCK"
     REWORK = "REWORK"
@@ -234,7 +234,7 @@ class ReleaseDecision(StrEnum):
 
 
 class ReleasePolicy(StrEnum):
-    """Release比較で適用する判断深度"""
+    """Checks enabled for a release comparison"""
 
     SCORE_ONLY = "score-only"
     HARD_GATES = "hard-gates"
@@ -242,7 +242,7 @@ class ReleasePolicy(StrEnum):
 
 
 class ReleaseResult(ApiModel):
-    """Release判断と観測可能な理由"""
+    """Release decision and observable reasons"""
 
     decision: ReleaseDecision
     reasons: list[str]

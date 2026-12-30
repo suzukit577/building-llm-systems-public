@@ -43,6 +43,24 @@ describe("documentation architecture", () => {
     }
   });
 
+  it("preserves chapter identity, equations, citations and implementation paths in the Japanese UI", () => {
+    const ja: typeof chapters = JSON.parse(readFileSync("frontend/src/chapters.ja.json", "utf8"));
+    function contract(chapter: (typeof chapters)[number]) {
+      return {
+        number: chapter.number,
+        slug: chapter.slug,
+        minutes: chapter.estimatedMinutes,
+        equations: chapter.analyticalFrame.formalization.map(({ tex }) => tex),
+        sources: chapter.references.map(({ href }) => href),
+        files: [...chapter.referenceImplementation.files, ...chapter.implementationExercise.files].map(
+          ({ path }) => path,
+        ),
+      };
+    }
+    expect(ja.map(contract)).toEqual(chapters.map(contract));
+    for (const chapter of ja) expect(chapter.question).toMatch(/[ぁ-ん一-龠]/u);
+  });
+
   it("registers every current document in the documentation index", () => {
     for (const indexPath of ["docs/README.md", "docs/ja/index.md"]) {
       const japaneseOnly = indexPath === "docs/ja/index.md";
@@ -50,7 +68,7 @@ describe("documentation architecture", () => {
       for (const file of docs) {
         if (file === indexPath || (japaneseOnly && !file.startsWith("docs/ja/"))) continue;
         const relativePath = path.relative(path.dirname(indexPath), file);
-        // ファイル名だけの記載と区別するため、各言語の一覧に相対リンクがあることを確かめる
+        // Require a relative link in each language index so plain filenames cannot pass
         expect(index, `${file} is missing from ${indexPath}`).toContain(`(${relativePath})`);
       }
     }
@@ -86,9 +104,9 @@ describe("documentation architecture", () => {
   });
 
   it("keeps the repository root focused on entry and agent guidance", () => {
-    // Portfolioのnavigationを意図どおりに保つため、運用・compliance文書はdocs配下へ限定する
+    // Keep operations and compliance documents under docs to preserve navigation
     const rootMarkdown = readdirSync(".")
-      // Git管理外のローカル引き継ぎは公開文書ではないため、隠しファイルを対象から外す
+      // Skip hidden files because local handoffs stay out of the public documentation
       .filter((name) => name.endsWith(".md") && !name.startsWith("."))
       .sort();
     expect(rootMarkdown).toEqual(["AGENTS.md", "CLAUDE.md", "README.md", "REVIEW.md"]);
@@ -107,7 +125,7 @@ describe("documentation architecture", () => {
     for (const file of currentDocuments) {
       const headings = [...readFileSync(file, "utf8").matchAll(/^#{1,4} (.+)$/gm)].map((match) => match[1]);
       for (const heading of headings) {
-        // 日本語版の見出しでもプロジェクト名は英語のまま使う
+        // Keep the English project name in Japanese headings
         if (!file.startsWith("docs/ja/")) {
           expect(heading).toMatch(/[a-z]/i);
           expect(heading).not.toMatch(/[ぁ-んァ-ヶ一-龠々]/u);
@@ -128,7 +146,7 @@ describe("documentation architecture", () => {
     const example = readFileSync(".env.example", "utf8");
     const gitignore = readFileSync(".gitignore", "utf8");
 
-    // 実値をtemplateへ複製せず、serverだけがGit管理外のdotenv fileを読む
+    // Only the server reads the untracked dotenv file and the template uses no real values
     expect(example).toMatch(/^OPENAI_API_KEY=$/m);
     expect(gitignore).toContain("!.env.example");
   });

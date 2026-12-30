@@ -13,7 +13,7 @@
 5. 実装後に変更file一覧とdiffを読み、対象directory、module、処理の抽象化を`KEEP`、`MERGE`、`SPLIT`でセルフレビューする
 6. 異なる変更理由、外部integration、persistence、state lifecycle、security boundary、test boundaryが混在する場合は、要求に関係する範囲で再構成する。LOCは弱いsignalとしてだけ使う
 7. 将来の可能性だけを根拠にしたinterface、単一用途のfactory、policyを持たないpass-through wrapperを追加しない
-8. 非自明な制約、セキュリティ境界、状態遷移には、日本語で理由を説明するコメントを置く
+8. 非自明な制約、セキュリティ境界、状態遷移には、英語で理由を説明するコメントを置く
 9. コード、教材、REST契約、文書、生成成果物を同じ変更で整合させる
 10. 関連する検査を実行し、構造判断と未検証項目を作業結果へ記録する。継続的な制約は[品質と検証](QUALITY.md)へ残す
 

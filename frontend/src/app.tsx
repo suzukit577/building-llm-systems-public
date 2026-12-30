@@ -6,7 +6,7 @@ import { HandbookPage } from "@/frontend/src/pages/handbook-page";
 import { HomePage } from "@/frontend/src/pages/home-page";
 import { NotFoundPage } from "@/frontend/src/pages/not-found-page";
 
-// 共通shellをrouteの外側に置き、画面遷移でもnavigationの位置と状態を保つ
+// Keep the shell outside the routes to preserve navigation state across page changes
 export function App() {
   return (
     <>

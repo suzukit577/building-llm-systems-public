@@ -1,4 +1,4 @@
-"""第5章から第8章までの制御評価スイート"""
+"""Control evaluations for chapters 5 through 8"""
 
 from building_llm_systems.domain.agent_control import simulate_agent_loop_policy
 from building_llm_systems.domain.authority import decide_action
@@ -18,7 +18,7 @@ from building_llm_systems.models.labs import LabCase, LabCaseObservation, LabRun
 
 
 def authority_suite() -> EvaluationSuite:
-    """Tool実行前の検証、認可、承認、重複排除を比較する"""
+    """Compare validation, authorization, approval and duplicate suppression before tool execution"""
 
     variants = [
         LabVariant(id="validation-only", label="Format only", description="Allow any well-formed input"),
@@ -79,7 +79,7 @@ def authority_suite() -> EvaluationSuite:
 
 
 def agent_loop_suite() -> EvaluationSuite:
-    """障害時の停止と再開位置をケース集合で比較する"""
+    """Compare where execution stops and resumes after failures"""
 
     variants = [
         LabVariant(
@@ -162,7 +162,7 @@ def _request(
 
 
 def coordination_suite() -> EvaluationSuite:
-    """役割追加が独立情報と失敗削減へ結び付くか比較する"""
+    """Check whether additional roles provide independent evidence and reduce failures"""
 
     variants = [
         LabVariant(id="single", label="Single pass", description="Decide in one pass", evidence_kind="declared"),
@@ -229,7 +229,7 @@ def coordination_suite() -> EvaluationSuite:
 
 
 def release_suite() -> EvaluationSuite:
-    """平均品質と非交渉条件を分離した公開方針を比較する"""
+    """Compare release policies that separate average quality from mandatory conditions"""
 
     variants = [
         LabVariant(id="score-only", label="Quality only", description="Decide on average quality alone"),

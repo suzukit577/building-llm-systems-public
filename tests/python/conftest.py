@@ -1,4 +1,4 @@
-"""FastAPI testへ一時database付きclientを提供する"""
+"""Provide a FastAPI client with a temporary database"""
 
 from collections.abc import Iterator
 from pathlib import Path
@@ -12,9 +12,9 @@ from building_llm_systems.main import create_app
 
 @pytest.fixture
 def client(tmp_path: Path) -> Iterator[TestClient]:
-    """Testごとにstateを分離したHTTP client"""
+    """An HTTP client with fresh state for each test"""
 
-    # Model実行履歴がtest間で混ざらないよう、database fileをfixture単位で分離する
+    # Use a separate database per fixture to isolate model history
     settings = Settings(
         database_path=tmp_path / "app.db",
         static_directory=tmp_path / "dist",

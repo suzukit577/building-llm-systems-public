@@ -1,4 +1,4 @@
-"""Backendの制御規則を対話的に確認するrouter"""
+"""Expose interactive experiments for backend controls"""
 
 from fastapi import APIRouter
 
@@ -29,7 +29,7 @@ from building_llm_systems.models.experiments import (
 router = APIRouter(prefix="/api/v1/experiments", tags=["backend control simulators"])
 
 
-# 各endpointは入力contractとpure functionの対応だけを担い、教材上の判断規則をHTTP層へ重複させない
+# Map each input contract to its pure function and keep lesson rules out of HTTP handlers
 @router.post("/contract-evaluations", response_model=list[ContractCheck])
 def evaluate_contract_experiment(request: ContractRequest) -> list[ContractCheck]:
     return evaluate_contract(request.candidate)

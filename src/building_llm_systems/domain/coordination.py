@@ -1,4 +1,4 @@
-"""Coordination patternの限界改善とcostを比較する"""
+"""Compare the marginal gain and cost of each coordination pattern"""
 
 from dataclasses import dataclass
 
@@ -11,7 +11,7 @@ from building_llm_systems.models.experiments import (
 
 @dataclass(frozen=True)
 class CoordinationProfile:
-    """単一入力と固定ケース比較で共有する費用・待ち時間profile"""
+    """Share latency and cost assumptions across single inputs and fixed cases"""
 
     calls: int
     relative_cost: float
@@ -30,7 +30,7 @@ LAB_COST_SCALE = 5
 
 
 def evaluate_coordination(pattern: CoordinationPattern, independent_evidence: bool) -> CoordinationResult:
-    """Single-call baselineに対するpatternの採否を返す"""
+    """Decide whether to adopt the pattern relative to a single call"""
 
     profile = coordination_profile(pattern.value)
     metrics = PatternMetrics(
@@ -42,7 +42,7 @@ def evaluate_coordination(pattern: CoordinationPattern, independent_evidence: bo
     if pattern is CoordinationPattern.MANAGER and independent_evidence:
         metrics.critical_failures = 0
 
-    # Coordination costを無制限に増やさず、特定したfailureを減らせる場合だけrole追加を受け入れる
+    # Accept an extra role only if it reduces the specified failure within the coordination budget
     baseline = coordination_profile(CoordinationPattern.SINGLE.value)
     adopted = pattern is CoordinationPattern.SINGLE or (
         metrics.critical_failures < baseline.critical_failures and metrics.relative_cost <= MAX_RELATIVE_COST
@@ -51,6 +51,6 @@ def evaluate_coordination(pattern: CoordinationPattern, independent_evidence: bo
 
 
 def coordination_profile(variant_id: str) -> CoordinationProfile:
-    """設計案IDに対応する共有profileを返す"""
+    """Return the shared profile for a design ID"""
 
     return COORDINATION_PROFILES[variant_id]

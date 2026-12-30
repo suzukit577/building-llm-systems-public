@@ -1,11 +1,12 @@
 import { FileCheck2, FileWarning } from "lucide-react";
 import { useState } from "react";
-
 import { BackendExchange } from "@/components/experiments/backend-exchange";
 import { useExperimentResult } from "@/frontend/src/hooks/use-experiment-result";
+import { useText } from "../../frontend/src/language";
 
-// 古い証拠が高順位になる危険を観測できるよう、authority filterをtop-kから独立させる
+// Separate authority filtering from top-k selection to expose highly ranked stale evidence
 export function RetrievalExperiment() {
+  const t = useText();
   const [topK, setTopK] = useState(1);
   const [approvedOnly, setApprovedOnly] = useState(false);
   const request = { topK, approvedOnly };
@@ -14,8 +15,8 @@ export function RetrievalExperiment() {
   return (
     <div className="deterministic-experiment">
       <header>
-        <span>Retrieval results</span>
-        <h3>Check similarity and document status separately</h3>
+        <span>{t("Retrieval results")}</span>
+        <h3>{t("Check similarity and document status separately")}</h3>
       </header>
       <div className="retrieval-controls">
         <label>
@@ -25,7 +26,7 @@ export function RetrievalExperiment() {
         </label>
         <label className="toggle-label">
           <input checked={approvedOnly} onChange={(event) => setApprovedOnly(event.target.checked)} type="checkbox" />
-          Use approved documents only
+          {t("Use approved documents only")}
         </label>
       </div>
       <div className="evidence-list">
@@ -48,18 +49,19 @@ export function RetrievalExperiment() {
       {result ? (
         <p className={result.supportsCurrentPolicy ? "experiment-verdict pass" : "experiment-verdict fail"}>
           {result.supportsCurrentPolicy
-            ? "The results include a document that supports the current policy."
-            : "None of the retrieved documents support the current policy."}
+            ? t("The results include a document that supports the current policy.")
+            : t("None of the retrieved documents support the current policy.")}
         </p>
       ) : (
         <p className="experiment-insight" role="status">
-          {error || "Evaluating…"}
+          {error || t("Evaluating…")}
         </p>
       )}
       <BackendExchange error={error} request={request} resource="retrievals" response={result} />
       <p className="experiment-insight">
-        These test documents have fixed scores. Use them to check the order of ranking and filtering by document status.
-        The experiment does not run a production retriever.
+        {t(
+          "These test documents have fixed scores. Use them to check the order of ranking and filtering by document status. The experiment does not run a production retriever.",
+        )}
       </p>
     </div>
   );

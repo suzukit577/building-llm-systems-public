@@ -42,7 +42,7 @@
 | 最新の検証結果と制約 | `docs/QUALITY.md` |
 | 依存関係の正確なバージョン | `package.json`とロックファイル。依存関係一覧は特定日時点の記録 |
 | 各章の英語本文と数式 | `src/building_llm_systems/content/chapters.json` |
-| 各章の日本語本文 | [日本語版](../CHAPTERS.md)。英語本文と同時に更新する。条件、数式、出典が食い違ったら、章データを実装と参考資料に照らし、誤りのある箇所を修正する。 |
+| 各章の日本語本文 | [通読用の文書](../CHAPTERS.md)とアプリ用の `frontend/src/chapters.ja.json` を英語本文と同時に更新する。操作名は `frontend/src/messages.ja.json` に記す。条件、数式、出典が食い違ったら、章データを実装と参考資料に照らし、誤りのある箇所を修正する。 |
 
 ## 4. ポートフォリオ上の表現
 

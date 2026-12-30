@@ -13,7 +13,28 @@ test("the travel claim menu matches the local models allowed by the API", async 
   }
 });
 
-// 実モデルに依存せず、保存済みの段階から再開し承認の再送に同じIDを使うことを検査する
+test("switch languages without resetting the travel model or posting another experiment", async ({ page }) => {
+  // The page evaluates its initial coordination settings once before the first language change
+  const firstEvaluation = page.waitForResponse("**/experiments/coordination-evaluations");
+  const posts: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST") posts.push(new URL(request.url()).pathname);
+  });
+  await page.goto("/chapters/coordination-handoffs#expense");
+  const select = page.getByRole("combobox", { name: "Chat model" });
+  await expect(select.locator("option").nth(1)).toBeAttached();
+  expect((await firstEvaluation).ok()).toBe(true);
+  const [value] = await select.selectOption({ index: 1 });
+  await page.getByRole("button", { name: "日本語" }).press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  await expect(page.getByRole("combobox", { name: "チャットモデル" })).toHaveValue(value);
+  await expect(page).toHaveURL(/coordination-handoffs#expense$/);
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(select).toHaveValue(value);
+  expect(posts).toEqual(["/api/v1/experiments/coordination-evaluations"]);
+});
+
+// Verify resume and repeat approval with a stable ID without calling a model
 test("resume a local claim and retry a lost confirmation", async ({ page }) => {
   const decisions: unknown[] = [];
   const run = {

@@ -1,4 +1,4 @@
-"""共有curriculum dataの構造と対応関係を検証する"""
+"""Check the structure and relationships of the shared curriculum"""
 
 from pathlib import Path
 
@@ -6,16 +6,16 @@ from building_llm_systems.content.catalog import chapters, experiment_prompts
 
 
 def test_catalog_has_eight_ordered_chapters() -> None:
-    """全8章が重複なく順序付けられている"""
+    """Keep all eight chapters in order without duplicates"""
 
     catalog = chapters()
-    # 技術ガイドと章一覧の順序が暗黙に変わらないよう、番号の連続性も検査する
+    # Require consecutive chapter numbers to preserve the guide and catalog order
     assert [chapter.number for chapter in catalog] == list(range(1, 9))
     assert len({chapter.slug for chapter in catalog}) == 8
 
 
 def test_every_referenced_implementation_file_exists() -> None:
-    """章contractで宣言した参照実装をrepository内で解決できる"""
+    """Resolve every reference implementation declared by a chapter within the repository"""
 
     for chapter in chapters():
         assert all(Path(source.path).is_file() for source in chapter.reference_implementation.files)
@@ -23,6 +23,6 @@ def test_every_referenced_implementation_file_exists() -> None:
 
 
 def test_every_chapter_has_a_comparison_prompt() -> None:
-    """Provider比較用promptが全章へ対応している"""
+    """Provide a comparison prompt for every chapter"""
 
     assert set(experiment_prompts()) == {chapter.slug for chapter in chapters()}

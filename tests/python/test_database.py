@@ -1,4 +1,4 @@
-"""SQLite connection lifecycleを検証する"""
+"""Test the SQLite connection lifecycle"""
 
 import sqlite3
 from datetime import UTC, datetime
@@ -12,7 +12,7 @@ from building_llm_systems.models.records import ExperimentRun
 
 
 def test_connect_commits_and_closes_connection(tmp_path: Path) -> None:
-    """Context終了時にtransactionとnative connectionを閉じる"""
+    """Finish the transaction and close the native connection on context exit"""
 
     database_path = tmp_path / "app.db"
     with connect(database_path) as connection:
@@ -27,7 +27,7 @@ def test_connect_commits_and_closes_connection(tmp_path: Path) -> None:
 
 
 def test_initialize_database_migrates_legacy_runs_without_losing_observations(tmp_path: Path) -> None:
-    """Version管理前のrunを最新contractへ移行する"""
+    """Migrate unversioned runs to the current contract"""
 
     database_path = tmp_path / "legacy.db"
     with sqlite3.connect(database_path) as connection:
@@ -68,7 +68,7 @@ def test_initialize_database_migrates_legacy_runs_without_losing_observations(tm
 
 
 def test_database_constraints_reject_negative_token_counts(tmp_path: Path) -> None:
-    """Application validationを迂回しても永続化invariantを保つ"""
+    """Preserve storage invariants even when callers bypass application validation"""
 
     database_path = tmp_path / "app.db"
     initialize_database(database_path)
@@ -103,7 +103,7 @@ def test_database_constraints_reject_negative_token_counts(tmp_path: Path) -> No
 
 
 def test_connect_rolls_back_failed_transaction_and_keeps_committed_rows(tmp_path: Path) -> None:
-    """保存途中の例外で既存行を残し、今回の未確定行だけを取り消す"""
+    """Roll back only pending inserts on failure and retain committed rows"""
 
     database_path = tmp_path / "rollback.db"
     with connect(database_path) as committed:
@@ -124,7 +124,7 @@ def test_connect_rolls_back_failed_transaction_and_keeps_committed_rows(tmp_path
 
 
 def test_history_keeps_the_whole_batch_at_the_limit(tmp_path: Path) -> None:
-    """直近2件に別のバッチが含まれる場合は、それぞれの観測をまとめて返す"""
+    """Return both complete batches when the two most recent runs belong to different batches"""
     path = tmp_path / "runs.db"
     initialize_database(path)
     for index, batch in enumerate(["old", "a", "a", "b", "other"]):

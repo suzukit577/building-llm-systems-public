@@ -1,4 +1,4 @@
-"""Response shapeとbusiness semanticsを別layerで評価する"""
+"""Check response structure and business meaning separately"""
 
 import json
 
@@ -16,13 +16,13 @@ class _ResponseContract(BaseModel):
 
 
 def response_contract_schema() -> dict[str, object]:
-    """Responses APIとlocal検査が共有するJSON Schemaを返す"""
+    """Return the JSON Schema shared by the Responses API and local validation"""
 
     return _ResponseContract.model_json_schema()
 
 
 def evaluate_contract(candidate: str) -> list[ContractCheck]:
-    """JSON candidateへsyntaxとsemantic checkを順に適用する"""
+    """Check syntax and then semantics for a JSON candidate"""
 
     try:
         value = json.loads(candidate)
@@ -41,7 +41,7 @@ def evaluate_contract(candidate: str) -> list[ContractCheck]:
             )
         ]
 
-    # 正しいshapeが正しいbusiness判断とは限らないため、semantic checkはparse後に実行する
+    # Check business rules after parsing since a valid shape can still encode an invalid decision
     return [
         ContractCheck(
             name="Response schema", layer="Syntax", passed=True, detail="Fields and types match the contract"

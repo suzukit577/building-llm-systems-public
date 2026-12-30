@@ -1,8 +1,11 @@
 import { BookOpen, Braces, Home } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { LanguageButton } from "../frontend/src/LanguageButton";
+import { useText } from "../frontend/src/language";
 
-// 現在地をrouteから導出し、ページを移動しても同じnavigation contractを保つ
+// Derive the active link from the route so navigation stays consistent across pages
 export function AppHeader() {
+  const t = useText();
   const { pathname } = useLocation();
   const overviewActive = pathname === "/";
   const guideActive = pathname === "/handbook" || pathname.startsWith("/chapters/");
@@ -10,20 +13,20 @@ export function AppHeader() {
   return (
     <header className="app-header">
       <div className="header-inner">
-        <Link className="brand" to="/" aria-label="Building LLM Systems home">
+        <Link className="brand" to="/" aria-label={t("Building LLM Systems home")}>
           <span className="brand-mark" aria-hidden="true">
             <Braces size={19} strokeWidth={2.2} />
           </span>
           <strong>Building LLM Systems</strong>
         </Link>
-        <nav aria-label="Primary">
+        <nav aria-label={t("Primary")}>
           <Link
             aria-current={overviewActive ? "page" : undefined}
             className={overviewActive ? "active" : undefined}
             to="/"
           >
             <Home size={17} aria-hidden="true" />
-            Overview
+            {t("Overview")}
           </Link>
           <Link
             aria-current={guideActive ? "page" : undefined}
@@ -31,8 +34,9 @@ export function AppHeader() {
             to="/handbook"
           >
             <BookOpen size={17} aria-hidden="true" />
-            Handbook
+            {t("Handbook")}
           </Link>
+          <LanguageButton />
         </nav>
       </div>
     </header>

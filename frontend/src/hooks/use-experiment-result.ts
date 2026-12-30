@@ -5,7 +5,7 @@ import type { ExperimentRequest, ExperimentResource, ExperimentResponse } from "
 
 type ExperimentState<T> = { result: T | null; error: string; loading: boolean };
 
-// 入力中の古いrequestを中断し、最後に選んだ条件だけを観測結果として表示する
+// Cancel stale requests as inputs change and display only the latest selection
 export function useExperimentResult<Resource extends ExperimentResource>(
   resource: Resource,
   input: ExperimentRequest<Resource>,

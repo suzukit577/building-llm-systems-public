@@ -1,4 +1,4 @@
-"""保存済みの実モデル出力へ章固有の評価を適用する"""
+"""Apply chapter criteria to stored model outputs"""
 
 import json
 from collections import defaultdict
@@ -11,7 +11,7 @@ from building_llm_systems.models.responses import NumericRange, RunBatchAssessme
 
 
 def assess_run_batches(runs: list[ExperimentRun]) -> list[RunBatchAssessment]:
-    """Runをbatchへ戻し、保存値だけから評価を再計算する"""
+    """Regroup runs by batch and recompute evaluations from saved values alone"""
 
     grouped: dict[str, list[ExperimentRun]] = defaultdict(list)
     for run in runs:
@@ -40,13 +40,13 @@ def _assess_batch(runs: list[ExperimentRun]) -> RunBatchAssessment:
 
 
 def _normalize_output(output: str) -> str:
-    """JSONの表記差と自由文の連続空白を同一視する"""
+    """Ignore JSON formatting differences and repeated whitespace in prose"""
 
     try:
         parsed: Any = json.loads(output)
     except json.JSONDecodeError:
         return " ".join(output.split())
-    # JSONの値は変えず、objectのkey順と区切り空白だけを比較用に正規化する
+    # Normalize JSON key order and separator whitespace while preserving values
     return json.dumps(parsed, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
-  // 画面幅に依存する崩れを検出するため、同じ操作をdesktopとmobileの両方で検証する
+  // Repeat each interaction on desktop and mobile to catch width-dependent failures
   testDir: "./tests/e2e",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
@@ -16,7 +16,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["iPhone 14"], browserName: "chromium" } },
   ],
   webServer: {
-    // 開発proxyではなくFastAPIのstatic配信とsecurity headerを含む本番経路を検証する
+    // Exercise FastAPI static serving and security headers through the production path
     command: "npm run test:e2e:serve",
     url: "http://127.0.0.1:3000",
     reuseExistingServer: false,

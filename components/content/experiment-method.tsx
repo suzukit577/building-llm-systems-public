@@ -1,35 +1,37 @@
 import { TexText } from "@/components/content/tex-equation";
 import type { Chapter } from "@/frontend/src/types";
+import { useText } from "../../frontend/src/language";
 
 type ExperimentMethodProps = {
   experiment: Chapter["experiment"];
 };
 
-// 測定値だけで過剰な結論を出さないよう、判断規則と非主張を同じ実験仕様に含める
+// Show the decision rule and limits of inference alongside the measurements
 export function ExperimentMethod({ experiment }: ExperimentMethodProps) {
+  const t = useText();
   return (
     <div className="experiment-method">
       <dl className="method-definition">
         <div>
-          <dt>Unit of analysis</dt>
+          <dt>{t("Unit of analysis")}</dt>
           <dd>
             <TexText text={experiment.unitOfAnalysis} />
           </dd>
         </div>
         <div>
-          <dt>Sample size and composition</dt>
+          <dt>{t("Sample size and composition")}</dt>
           <dd>
             <TexText text={experiment.samplePlan} />
           </dd>
         </div>
         <div>
-          <dt>What the app covers</dt>
+          <dt>{t("What the app covers")}</dt>
           <dd>
             <TexText text={experiment.inAppScope} />
           </dd>
         </div>
         <div>
-          <dt>Decision rule</dt>
+          <dt>{t("Decision rule")}</dt>
           <dd>
             <TexText text={experiment.decisionRule} />
           </dd>
@@ -37,7 +39,7 @@ export function ExperimentMethod({ experiment }: ExperimentMethodProps) {
       </dl>
       <div className="method-interpretation">
         <section>
-          <h3>Threats to validity</h3>
+          <h3>{t("Threats to validity")}</h3>
           <ul>
             {experiment.validityThreats.map((threat) => (
               <li key={threat}>
@@ -47,7 +49,7 @@ export function ExperimentMethod({ experiment }: ExperimentMethodProps) {
           </ul>
         </section>
         <section>
-          <h3>What this experiment cannot establish</h3>
+          <h3>{t("What this experiment cannot establish")}</h3>
           <ul>
             {experiment.doesNotEstablish.map((limit) => (
               <li key={limit}>

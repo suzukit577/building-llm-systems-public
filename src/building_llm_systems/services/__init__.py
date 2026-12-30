@@ -1,3 +1,3 @@
-"""外部providerとのapplication service境界"""
+"""Application services that communicate with external providers"""
 
-# Domain functionとprovider SDKを分け、deterministic testがnetworkへ依存しないようにする
+# Keep provider SDK calls outside domain logic so deterministic tests run offline

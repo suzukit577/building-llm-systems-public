@@ -1,4 +1,4 @@
-"""FastAPI contract、persistence、error sanitizationを検証する"""
+"""Test FastAPI contracts, persistence and safe error messages"""
 
 from pathlib import Path
 from typing import Any
@@ -13,7 +13,7 @@ from building_llm_systems.services.run_workflow import RunBatchError, RunStorage
 
 
 def test_health_has_security_headers(client: TestClient) -> None:
-    """Runtime healthとbrowser security headerを返す"""
+    """Return process health and browser security headers"""
 
     response = client.get("/api/v1/health")
     assert response.status_code == 200
@@ -23,7 +23,7 @@ def test_health_has_security_headers(client: TestClient) -> None:
 
 
 def test_untrusted_host_is_rejected(client: TestClient) -> None:
-    """DNS rebindingを想定したHostをapplication到達前に拒否する"""
+    """Reject a DNS rebinding Host before it reaches the application"""
 
     response = client.get("/api/v1/health", headers={"host": "evil.example"})
     assert response.status_code == 400
@@ -31,7 +31,7 @@ def test_untrusted_host_is_rejected(client: TestClient) -> None:
 
 
 def test_api_docs_allows_only_required_external_assets(client: TestClient) -> None:
-    """Swagger UIに必要なassetだけをdocs固有CSPで許可する"""
+    """Allow Swagger UI assets only in the documentation CSP"""
 
     response = client.get("/api/docs")
     assert response.status_code == 200
@@ -42,7 +42,7 @@ def test_api_docs_allows_only_required_external_assets(client: TestClient) -> No
 
 
 def test_runtime_config_exposes_controls_without_secret(client: TestClient) -> None:
-    """Browserへ実行制約を返し、secretや値そのものは公開しない"""
+    """Expose execution limits to the browser without revealing secrets or their values"""
 
     response = client.get("/api/v1/runtime-config")
     assert response.status_code == 200
@@ -83,7 +83,7 @@ def test_runtime_config_exposes_controls_without_secret(client: TestClient) -> N
 
 
 def test_cross_site_origin_is_rejected_before_model_execution(client: TestClient) -> None:
-    """外部siteからlocal APIへの状態変更を拒否する"""
+    """Reject changes to the local API from external sites"""
 
     response = client.post(
         "/api/v1/runs",
@@ -101,7 +101,7 @@ def test_cross_site_origin_is_rejected_before_model_execution(client: TestClient
 
 
 def test_body_without_content_type_is_not_parsed_as_json(client: TestClient) -> None:
-    """CORS preflightを伴わないbodyをRunRequestとして受け入れない"""
+    """Reject RunRequest bodies sent in formats that can bypass CORS preflight"""
 
     response = client.post(
         "/api/v1/runs",
@@ -111,13 +111,13 @@ def test_body_without_content_type_is_not_parsed_as_json(client: TestClient) -> 
 
 
 def test_unused_redoc_route_is_disabled(client: TestClient) -> None:
-    """CSP対象外の自動生成UIを公開しない"""
+    """Keep generated interfaces outside the CSP coverage disabled"""
 
     assert client.get("/redoc").status_code == 404
 
 
 def test_recording_resources_are_not_exposed(client: TestClient) -> None:
-    """文章メモと完了状態をREST資源として公開しない"""
+    """Keep notes and completion state out of the REST API"""
 
     paths = client.get("/api/v1/openapi.json").json()["paths"]
     assert not any(path.startswith("/api/v1/notebook-entries") for path in paths)
@@ -125,7 +125,7 @@ def test_recording_resources_are_not_exposed(client: TestClient) -> None:
 
 
 def test_openai_run_requires_server_key(client: TestClient) -> None:
-    """API keyなしのprovider callを安定したerrorへ変換する"""
+    """Return a stable error when a provider call lacks an API key"""
 
     response = client.post(
         "/api/v1/runs",
@@ -147,7 +147,7 @@ def test_model_run_reports_completed_records_on_partial_failure(
     client: TestClient,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """途中失敗時に保存済み観測の件数を返す"""
+    """Return the saved observation count after a partial failure"""
 
     def fail_after_completed_runs(*_: Any) -> list[Any]:
         if storage_failure:
@@ -175,7 +175,7 @@ def test_model_run_reports_completed_records_on_partial_failure(
 
 
 def test_empty_run_history_includes_recomputed_assessments(client: TestClient) -> None:
-    """Runと評価のresponse envelopeを固定する"""
+    """Check response envelopes for runs and evaluations"""
 
     response = client.get("/api/v1/runs?chapter=contracts-evaluation")
 
@@ -184,7 +184,7 @@ def test_empty_run_history_includes_recomputed_assessments(client: TestClient) -
 
 
 def test_experiment_endpoint_runs_python_domain(client: TestClient) -> None:
-    """Browser contractからPython domain resultを得られる"""
+    """Return Python domain results through the browser contract"""
 
     response = client.post("/api/v1/experiments/context-assemblies", json={"policy": "summary"})
     assert response.status_code == 200
@@ -193,7 +193,7 @@ def test_experiment_endpoint_runs_python_domain(client: TestClient) -> None:
 
 @pytest.mark.parametrize("chapter_slug", [chapter.slug for chapter in chapters()])
 def test_all_lab_variants_work_without_provider_key(client: TestClient, chapter_slug: str) -> None:
-    """8章で公開する全候補を外部APIなしで比較できる"""
+    """Compare every candidate in all eight chapters without an external API"""
 
     specification = client.get(f"/api/v1/labs/{chapter_slug}")
     assert specification.status_code == 200
@@ -209,7 +209,7 @@ def test_all_lab_variants_work_without_provider_key(client: TestClient, chapter_
         assert comparison.json()["decision"] in {"ADOPT", "REVISE"}
 
 
-# 実験追加時にprovider依存が紛れ込むのを検出できるよう、同じkeyなし境界を全resourceへ適用する
+# Test every resource without a key to detect unintended provider dependencies
 @pytest.mark.parametrize(
     ("resource", "payload"),
     [
@@ -247,14 +247,14 @@ def test_all_deterministic_experiments_work_without_provider_key(
     resource: str,
     payload: dict[str, Any],
 ) -> None:
-    """Provider keyがない状態でも7つのbackend制御を実行できる"""
+    """Exercise all seven backend controls without a provider key"""
 
     assert client.get("/api/v1/runtime-config").json()["apiAvailable"] is False
     assert client.post(f"/api/v1/experiments/{resource}", json=payload).status_code == 200
 
 
 def test_spa_fallback_keeps_missing_assets_as_404(tmp_path: Path) -> None:
-    """Browser routeだけをSPAへfallbackし、asset typoを隠さない"""
+    """Return the SPA for browser routes while rejecting misspelled assets"""
 
     static_directory = tmp_path / "dist"
     static_directory.mkdir()
@@ -273,7 +273,7 @@ def test_spa_fallback_keeps_missing_assets_as_404(tmp_path: Path) -> None:
 def test_local_chapter_run_needs_no_key_and_preserves_partial_output(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """章の反復実験では完了と上限停止を区別し、契約の章だけでスキーマを渡す"""
+    """Distinguish completed and capped trials and pass a schema only for the contract chapter"""
     import json
 
     from building_llm_systems.domain.contract import response_contract_schema
@@ -319,7 +319,7 @@ def test_local_chapter_run_needs_no_key_and_preserves_partial_output(
 
 
 def test_local_failure_never_switches_to_paid_provider(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    """ローカルの接続失敗で外部APIへ切り替えず、応答本文を公開しない"""
+    """Keep connection failures local and hide the response body"""
     from building_llm_systems.services import ollama, run_workflow
 
     def block(settings: Settings) -> None:

@@ -1,4 +1,4 @@
-"""FastAPI application factoryとPython runtime entrypoint"""
+"""FastAPI application factory and Python runtime entry point"""
 
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -33,13 +33,13 @@ LOCAL_ORIGINS = {
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    """明示settingsを注入可能なapplicationを作る"""
+    """Build an application with optional explicit settings"""
 
     runtime_settings = settings or Settings()
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        # 起動時にcontentとschemaを検証し、不完全な教材を配信する前に停止する
+        # Check content and schema on startup before serving any chapter
         chapters()
         experiment_prompts()
         initialize_database(runtime_settings.database_path)
@@ -55,13 +55,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     application.state.settings = runtime_settings
-    # 認証のないlocal APIをDNS rebinding経由で操作されないようHostを限定する
+    # Restrict Host to protect the unauthenticated local API against DNS rebinding
     application.add_middleware(
         TrustedHostMiddleware,
         allowed_hosts=["127.0.0.1", "localhost"],
     )
     application.add_middleware(BaseHTTPMiddleware, dispatch=_enforce_local_origin)
-    # 拒否応答にもheaderを付与するため、最後に追加してmiddlewareの最外層に置く
+    # Register this middleware last so even rejected requests receive the headers
     application.add_middleware(BaseHTTPMiddleware, dispatch=_add_security_headers)
     application.include_router(runtime.router)
     application.include_router(expenses.router)
@@ -79,11 +79,11 @@ async def _enforce_local_origin(
     request: Request,
     call_next: Callable[[Request], Awaitable[Response]],
 ) -> Response:
-    """Browserからの状態変更をlocal originだけに限定する"""
+    """Limit browser state changes to local origins"""
 
     origin = request.headers.get("origin")
     if request.method not in {"GET", "HEAD", "OPTIONS"} and origin is not None and origin not in LOCAL_ORIGINS:
-        # Curl等のOriginを持たないclientは許可し、browserが送る外部Originだけを拒否する
+        # Allow clients such as curl without an Origin header and reject foreign browser origins
         return JSONResponse(status_code=403, content={"detail": "Origin is not allowed."})
     return await call_next(request)
 
@@ -93,12 +93,12 @@ async def _add_security_headers(
     call_next: Callable[[Request], Awaitable[Response]],
 ) -> Response:
     response = await call_next(request)
-    # Local実行でもbrowser boundaryを明示し、将来のhost変更で危険なdefaultを持ち越さない
+    # Keep the local browser boundary explicit in case the host changes later
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-    # Swagger UIだけはFastAPI既定のCDN assetとinline初期化scriptを必要とする
+    # Only Swagger UI needs FastAPI's default CDN assets and inline initialization script
     response.headers["Content-Security-Policy"] = API_DOCS_CSP if request.url.path == "/api/docs" else APPLICATION_CSP
     return response
 

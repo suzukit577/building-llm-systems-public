@@ -25,7 +25,7 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_ROOT}${path}`, init);
   if (!response.ok) {
-    // Providerの内部情報を推測せず、serverが公開した安全なdetailだけを表示する
+    // Display only the details the server has marked safe to expose
     const payload = (await response.json().catch(() => null)) as { detail?: string } | null;
     throw new ApiError(typeof payload?.detail === "string" ? payload.detail : "The request failed.", response.status);
   }

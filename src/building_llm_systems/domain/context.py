@@ -1,4 +1,4 @@
-"""保存済みstateからmodelへ送るcontextを選択する"""
+"""Select context for the model from stored state"""
 
 from building_llm_systems.models.experiments import ContextPolicy, ContextRecord, ContextResult
 
@@ -23,7 +23,7 @@ CONTEXT_RECORDS = [
 
 
 def assemble_context(policy: ContextPolicy) -> ContextResult:
-    """Policyごとの送信recordと欠落invariantを返す"""
+    """Return the records sent under each policy and any missing invariants"""
 
     if policy is ContextPolicy.FULL:
         return ContextResult(records=CONTEXT_RECORDS, lost=[])
@@ -32,7 +32,7 @@ def assemble_context(policy: ContextPolicy) -> ContextResult:
         return ContextResult(records=records, lost=_missing_invariants(records))
 
     if policy is ContextPolicy.SUMMARY_SAFE:
-        # 要約文の流暢さではなく、後段が必要とする不変条件を先に固定して圧縮する
+        # Identify downstream invariants before summarizing the state
         invariants = [record.invariant for record in CONTEXT_RECORDS if record.invariant]
         record = ContextRecord(
             id="summary-safe",
@@ -42,7 +42,7 @@ def assemble_context(policy: ContextPolicy) -> ContextResult:
         )
         return ContextResult(records=[record], lost=[])
 
-    # Compaction lossを説明だけでなく観測できるよう、簡易summaryでは制約を一つ意図的に欠落させる
+    # Deliberately omit one constraint in the simple summary to make information loss observable
     records = [
         ContextRecord(
             id="summary",

@@ -1,5 +1,6 @@
 import { TexText } from "@/components/content/tex-equation";
 import type { Chapter } from "@/frontend/src/types";
+import { useText } from "../../frontend/src/language";
 
 const lensLabels = {
   Ontology: "What are we modeling? (Ontology)",
@@ -7,13 +8,14 @@ const lensLabels = {
   "Normative ethics": "Which failures are unacceptable? (Normative ethics)",
 } satisfies Record<Chapter["philosophicalFrame"][number]["lens"], string>;
 
-// 概念上の論点が実装から離れないよう、各論点に検査可能な設計判断を対応させる
+// Pair each concept with a design choice that readers can test
 export function PhilosophicalFrame({ perspectives }: { perspectives: Chapter["philosophicalFrame"] }) {
+  const t = useText();
   return (
     <section className="philosophical-frame">
       <div className="philosophical-frame-heading">
-        <p className="eyebrow">Design questions</p>
-        <h3>Objects, observations and decision criteria</h3>
+        <p className="eyebrow">{t("Design questions")}</p>
+        <h3>{t("Objects, observations and decision criteria")}</h3>
       </div>
       <div className="philosophical-perspectives">
         {perspectives.map((perspective) => (
@@ -26,7 +28,7 @@ export function PhilosophicalFrame({ perspectives }: { perspectives: Chapter["ph
               <TexText text={perspective.position} />
             </p>
             <p className="perspective-consequence">
-              <strong>Design consequence</strong>
+              <strong>{t("Design consequence")}</strong>
               <br />
               <TexText text={perspective.designConsequence} />
             </p>

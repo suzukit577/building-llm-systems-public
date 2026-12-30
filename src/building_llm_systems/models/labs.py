@@ -1,4 +1,4 @@
-"""複数ケースで設計案を比較する評価スイートのREST契約"""
+"""REST contract for comparing designs across multiple cases"""
 
 from typing import Literal
 
@@ -8,7 +8,7 @@ from building_llm_systems.models.base import ApiModel
 
 
 class LabVariant(ApiModel):
-    """同じケース集合へ適用する一つの設計案"""
+    """One design to apply to the shared cases"""
 
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
     label: str
@@ -17,7 +17,7 @@ class LabVariant(ApiModel):
 
 
 class LabCase(ApiModel):
-    """比較対象となる架空の評価ケース"""
+    """A fictional evaluation case"""
 
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
     label: str
@@ -25,7 +25,7 @@ class LabCase(ApiModel):
 
 
 class LabSpecification(ApiModel):
-    """画面へ公開する評価スイートの固定条件"""
+    """Fixed suite conditions shown in the interface"""
 
     chapter_slug: str
     title: str
@@ -38,13 +38,13 @@ class LabSpecification(ApiModel):
 
 
 class LabComparisonRequest(ApiModel):
-    """固定した基準案と比較する候補案"""
+    """A candidate to compare against the fixed baseline"""
 
     candidate_id: str = Field(min_length=1, max_length=80)
 
 
 class LabCaseObservation(ApiModel):
-    """一ケースに対する設計案の判定と根拠"""
+    """Verdict and rationale for one design on a single case"""
 
     case_id: str
     passed: bool
@@ -53,7 +53,7 @@ class LabCaseObservation(ApiModel):
 
 
 class LabMetrics(ApiModel):
-    """ケース集合で観測した記述統計"""
+    """Descriptive statistics across the cases"""
 
     total: int = Field(gt=0)
     passed: int = Field(ge=0)
@@ -64,7 +64,7 @@ class LabMetrics(ApiModel):
 
 
 class LabRun(ApiModel):
-    """一つの設計案を全ケースへ適用した結果"""
+    """Results for one design on all cases"""
 
     variant: LabVariant
     observations: list[LabCaseObservation]
@@ -72,7 +72,7 @@ class LabRun(ApiModel):
 
 
 class LabComparison(ApiModel):
-    """基準案と候補案の比較、および事前規則による採否"""
+    """Baseline and candidate results with a verdict under the predefined rule"""
 
     specification: LabSpecification
     baseline: LabRun

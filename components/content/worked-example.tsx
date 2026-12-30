@@ -1,11 +1,13 @@
 import { TexText } from "@/components/content/tex-equation";
 import type { Chapter } from "@/frontend/src/types";
+import { useText } from "../../frontend/src/language";
 
-// 一つの状況を時系列で追い、概念がどの検査と判断へ変換されるかを具体化する
+// Follow one scenario in order to show how each concept informs a check or decision
 export function WorkedExample({ example }: { example: Chapter["workedExample"] }) {
+  const t = useText();
   return (
     <section className="worked-example">
-      <p className="eyebrow">Worked example</p>
+      <p className="eyebrow">{t("Worked example")}</p>
       <h3>{example.title}</h3>
       <p>
         <TexText text={example.situation} />
@@ -18,7 +20,7 @@ export function WorkedExample({ example }: { example: Chapter["workedExample"] }
         ))}
       </ol>
       <p className="worked-example-conclusion">
-        <strong>Decision</strong>
+        <strong>{t("Decision")}</strong>
         <br />
         <TexText text={example.conclusion} />
       </p>

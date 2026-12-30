@@ -1,9 +1,9 @@
 import { AlertCircle, CheckCircle2, Clock3, LoaderCircle, Play, RotateCcw, Sigma, XCircle } from "lucide-react";
 import { useId, useState } from "react";
-
 import { RunExecutionTrace } from "@/components/experiments/run-execution-trace";
 import { api } from "@/frontend/src/api/client";
 import type { ContractCheck, ExperimentRun, ResponseFormat, RunBatchAssessment, RunPolicy } from "@/frontend/src/types";
+import { useText } from "../../frontend/src/language";
 
 type ExperimentRunnerProps = {
   chapterSlug: string;
@@ -16,7 +16,7 @@ type ExperimentRunnerProps = {
   runPolicy: RunPolicy;
 };
 
-// Callを再現可能と見せかけず、request controlと変更不能な観測結果をrunnerから公開する
+// Expose request settings and immutable observations without promising repeatable model output
 export function ExperimentRunner({
   chapterSlug,
   defaultInstruction,
@@ -27,6 +27,7 @@ export function ExperimentRunner({
   allowedModels,
   runPolicy,
 }: ExperimentRunnerProps) {
+  const t = useText();
   const noticeId = useId();
   const [model, setModel] = useState(allowedModels[0]);
   const [instruction, setInstruction] = useState(defaultInstruction);
@@ -59,7 +60,7 @@ export function ExperimentRunner({
       setRuns((current) => [...result.runs, ...current]);
       setAssessments((current) => [...result.assessments, ...current]);
     } catch (reason) {
-      // 部分失敗でも保存済みrunを見失わないよう、安全なerror表示とは別に履歴を再取得する
+      // Refresh history separately from the safe error message to recover runs saved before a failure
       try {
         const refreshed = await api.runs.list(chapterSlug);
         setRuns(refreshed.runs);
@@ -74,9 +75,9 @@ export function ExperimentRunner({
           failedBatchAssessment ? refreshed.runs.filter((run) => run.batchId === failedBatchAssessment.batchId) : [],
         );
       } catch {
-        // 元の失敗理由を上書きせず、次回の再読込で履歴を復元する
+        // Keep the original failure visible and let the next refresh recover history
       }
-      setError(reason instanceof Error ? reason.message : "Could not run the experiment.");
+      setError(reason instanceof Error ? reason.message : t("Could not run the experiment."));
     } finally {
       setRunning(false);
     }
@@ -105,7 +106,7 @@ export function ExperimentRunner({
       <div className="runner-controls">
         <div className="control-row">
           <label>
-            Model
+            {t("Model")}
             <select disabled={running} onChange={(event) => setModel(event.target.value)} value={model}>
               {allowedModels.map((allowedModel) => (
                 <option key={allowedModel} value={allowedModel}>
@@ -115,7 +116,7 @@ export function ExperimentRunner({
             </select>
           </label>
           <label>
-            Repetitions
+            {t("Repetitions")}
             <input
               max={runPolicy.maxRepetitions}
               min={1}
@@ -127,11 +128,11 @@ export function ExperimentRunner({
         </div>
         {supportsStructuredOutput && (
           <fieldset className="response-format-control">
-            <legend>Response format</legend>
+            <legend>{t("Response format")}</legend>
             <div className="segmented-control">
               <FormatOption
                 current={responseFormat}
-                label="Text (no schema)"
+                label={t("Text (no schema)")}
                 onChange={setResponseFormat}
                 value="text"
               />
@@ -145,7 +146,7 @@ export function ExperimentRunner({
           </fieldset>
         )}
         <label>
-          Developer instructions
+          {t("Developer instructions")}
           <textarea
             maxLength={runPolicy.maxDeveloperInstructionChars}
             onChange={(event) => setInstruction(event.target.value)}
@@ -154,7 +155,7 @@ export function ExperimentRunner({
           />
         </label>
         <label>
-          Input
+          {t("Input")}
           <textarea
             maxLength={runPolicy.maxInputChars}
             onChange={(event) => setInput(event.target.value)}
@@ -163,16 +164,18 @@ export function ExperimentRunner({
           />
         </label>
         <p className="inline-alert" id={noticeId}>
-          The app sends your input and developer instructions to {local ? "Ollama on this computer" : "the OpenAI API"}{" "}
-          for {repetitions} {repetitions === 1 ? "call" : "calls"}.{" "}
-          {local ? "Start Ollama and install the selected model before running." : "API charges apply."} It saves inputs
-          and responses in SQLite on this computer. Use fictional examples only. Do not include personal or confidential
-          information.
+          {t("The app sends your input and developer instructions to")}{" "}
+          {local ? t("Ollama on this computer") : t("the OpenAI API")} {t("for")} {repetitions}{" "}
+          {repetitions === 1 ? "call" : "calls"}.{" "}
+          {local ? t("Start Ollama and install the selected model before running.") : t("API charges apply.")}{" "}
+          {t(
+            "It saves inputs and responses in SQLite on this computer. Use fictional examples only. Do not include personal or confidential information.",
+          )}
         </p>
         <div className="runner-actions">
-          <button className="icon-action" onClick={resetInputs} title="Reset inputs to defaults" type="button">
+          <button className="icon-action" onClick={resetInputs} title={t("Reset inputs to defaults")} type="button">
             <RotateCcw aria-hidden="true" size={17} />
-            <span className="sr-only">Reset inputs to defaults</span>
+            <span className="sr-only">{t("Reset inputs to defaults")}</span>
           </button>
           <button
             className="primary-action"
@@ -182,14 +185,14 @@ export function ExperimentRunner({
             type="button"
           >
             {running ? <LoaderCircle className="spin" size={17} /> : <Play size={17} />}
-            {running ? "Running…" : repetitions === 1 ? "Run once" : `Run ${repetitions} times`}
+            {running ? t("Running…") : repetitions === 1 ? t("Run once") : `Run ${repetitions} times`}
           </button>
         </div>
         {!local && !apiAvailable && (
           <p className="inline-alert">
             <AlertCircle size={16} />
             <span>
-              Set <code>OPENAI_API_KEY</code> on the server to use the OpenAI API.
+              {t("Set")} <code>OPENAI_API_KEY</code> {t("on the server to use the OpenAI API.")}
             </span>
           </p>
         )}
@@ -203,7 +206,7 @@ export function ExperimentRunner({
 
       <div className="run-results" aria-live="polite">
         <div className="results-heading">
-          <h3>Run results</h3>
+          <h3>{t("Run results")}</h3>
           <span>
             {runs.length} {runs.length === 1 ? "run" : "runs"}
           </span>
@@ -211,16 +214,22 @@ export function ExperimentRunner({
         {batches.length === 0 ? (
           <div className="empty-state">
             <Sigma aria-hidden="true" size={22} />
-            <p>Repeat the call under the same conditions and check whether the claims change along with the wording.</p>
+            <p>
+              {t(
+                "Repeat the call under the same conditions and check whether the claims change along with the wording.",
+              )}
+            </p>
           </div>
         ) : (
           <div className="run-list">
             {batches.map(({ assessment, batchRuns }, batchIndex) => (
               <section className="run-batch" key={assessment.batchId}>
                 <header>
-                  <strong>Batch {batches.length - batchIndex}</strong>
+                  <strong>
+                    {t("Batch")} {batches.length - batchIndex}
+                  </strong>
                   <span>
-                    {assessment.completedRuns} completed / {assessment.incompleteRuns} incomplete
+                    {assessment.completedRuns} {t("completed /")} {assessment.incompleteRuns} {t("incomplete")}
                   </span>
                 </header>
                 {batchRuns.map((run, index) => (
@@ -260,24 +269,35 @@ function FormatOption({
 }
 
 function RunResult({ run, index, checks }: { run: ExperimentRun; index: number; checks: ContractCheck[] }) {
+  const t = useText();
   return (
     <article className="run-result">
       <div className="run-meta">
-        <strong>Run {index}</strong>
-        <span className={`run-status ${run.status}`}>{run.status === "completed" ? "Completed" : "Incomplete"}</span>
+        <strong>
+          {t("Run")} {index}
+        </strong>
+        <span className={`run-status ${run.status}`}>
+          {run.status === "completed" ? t("Completed") : t("Incomplete")}
+        </span>
         <span>
           <Clock3 size={14} />
           {run.latencyMs} ms
         </span>
-        <span>{run.inputTokens + run.outputTokens} tokens</span>
+        <span>
+          {run.inputTokens + run.outputTokens} {t("tokens")}
+        </span>
       </div>
-      <p>{run.output || "No output to display."}</p>
-      {run.incompleteReason && <p className="incomplete-reason">Reason for interruption · {run.incompleteReason}</p>}
+      <p>{run.output || t("No output to display.")}</p>
+      {run.incompleteReason && (
+        <p className="incomplete-reason">
+          {t("Reason for interruption ·")} {run.incompleteReason}
+        </p>
+      )}
       {checks.length > 0 && <ContractAssessment checks={checks} />}
       <small>
         {new Date(run.createdAt).toLocaleString("en")} · {run.model} · {formatLabel(run.responseFormat)}
         {run.reasoningTokens !== null
-          ? ` · ${run.reasoningTokens} reasoning ${run.reasoningTokens === 1 ? "token" : "tokens"}`
+          ? ` · ${run.reasoningTokens} reasoning ${run.reasoningTokens === 1 ? "token" : t("tokens")}`
           : ""}
         {run.requestId ? ` · ${run.requestId}` : ""}
       </small>
@@ -286,8 +306,9 @@ function RunResult({ run, index, checks }: { run: ExperimentRun; index: number; 
 }
 
 function ContractAssessment({ checks }: { checks: ContractCheck[] }) {
+  const t = useText();
   return (
-    <ul className="contract-assessment" aria-label="Contract checks">
+    <ul className="contract-assessment" aria-label={t("Contract checks")}>
       {checks.map((check) => (
         <li className={check.passed ? "passed" : "failed"} key={`${check.layer}-${check.name}`}>
           {check.passed ? <CheckCircle2 aria-hidden="true" size={14} /> : <XCircle aria-hidden="true" size={14} />}

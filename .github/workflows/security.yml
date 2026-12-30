@@ -6,7 +6,7 @@ on:
     branches:
       - main
   schedule:
-    # 毎週火曜日02:23 JSTに新しく公開された脆弱性を再検査する
+    # Check for new advisories every Tuesday at 02:23 JST
     - cron: "23 17 * * 1"
   workflow_dispatch:
 

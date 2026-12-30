@@ -1,4 +1,4 @@
-"""uv.lockで固定したPython依存関係を既知脆弱性データベースと照合する"""
+"""Check dependencies pinned in uv.lock against published advisories"""
 
 import subprocess
 import sys
@@ -10,7 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> None:
-    """ローカルprojectを除く全依存グループを厳格監査する"""
+    """Audit every dependency group strictly, excluding the local project"""
 
     uv_executable = which("uv")
     if uv_executable is None:
@@ -18,7 +18,7 @@ def main() -> None:
 
     with TemporaryDirectory(prefix="building-llm-systems-audit-") as temporary_directory:
         requirements = Path(temporary_directory) / "requirements.txt"
-        # 実行ファイルと引数を固定し、shell展開と利用者入力を介さない
+        # Use fixed arguments and an explicit executable without shell expansion or user input
         subprocess.run(  # noqa: S603
             [
                 uv_executable,

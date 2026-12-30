@@ -1,4 +1,4 @@
-"""Budgetとrecovery policyを持つdeterministic agent loop"""
+"""A deterministic agent loop with a budget and recovery policy"""
 
 from building_llm_systems.models.experiments import (
     AgentLoopResult,
@@ -10,7 +10,7 @@ from building_llm_systems.models.experiments import (
 
 
 def simulate_agent_loop(step_budget: int, failure_at: int | None) -> AgentLoopResult:
-    """Failure injectionを含むloop traceを返す"""
+    """Return the loop trace including injected failures"""
 
     return simulate_agent_loop_policy(step_budget, failure_at, AgentRecoveryPolicy.CHECKPOINT_RESUME)
 
@@ -20,13 +20,13 @@ def simulate_agent_loop_policy(
     failure_at: int | None,
     policy: AgentRecoveryPolicy,
 ) -> AgentLoopResult:
-    """Recovery policyごとの終端状態と再開位置を返す"""
+    """Return the final state and resume point for a recovery policy"""
 
     result = _run_until_terminal(step_budget, failure_at)
     if failure_at is None or result.terminal is not AgentTerminal.BLOCKED:
         return result
     if policy is AgentRecoveryPolicy.BLIND_RETRY:
-        # 同条件の再試行が成功する比較モデルで、確定点ではなく失敗位置を再開点にする
+        # For the comparison where a retry succeeds, resume at the failed step instead of the last commit
         events = [
             *result.events,
             AgentStep(
@@ -41,7 +41,7 @@ def simulate_agent_loop_policy(
 
 
 def _run_until_terminal(step_budget: int, failure_at: int | None) -> AgentLoopResult:
-    """Checkpointを書き込みながら最初の終端まで進める"""
+    """Write checkpoints until the first terminal state"""
 
     events = [AgentStep(step=0, state=AgentState.READY, event="Goal received")]
     for step in range(1, step_budget + 1):
@@ -56,6 +56,6 @@ def _run_until_terminal(step_budget: int, failure_at: int | None) -> AgentLoopRe
             events.append(AgentStep(step=step, state=AgentState.COMPLETED, event="Goal achieved"))
             return AgentLoopResult(terminal=AgentTerminal.COMPLETED, resume_from=step, events=events)
 
-    # Budget消費はretryで隠す例外ではなく、想定されたcontrol結果として返す
+    # Return budget exhaustion as a control outcome so a retry cannot hide it
     events.append(AgentStep(step=step_budget, state=AgentState.BUDGET_EXHAUSTED, event="Step limit reached"))
     return AgentLoopResult(terminal=AgentTerminal.BUDGET_EXHAUSTED, resume_from=step_budget, events=events)

@@ -1,9 +1,9 @@
 import { CircleStop, Flag, Save } from "lucide-react";
 import { useState } from "react";
-
 import { BackendExchange } from "@/components/experiments/backend-exchange";
 import { useExperimentResult } from "@/frontend/src/hooks/use-experiment-result";
 import type { AgentState } from "@/frontend/src/types";
+import { useText } from "../../frontend/src/language";
 
 const stateLabels: Record<AgentState, string> = {
   READY: "Ready",
@@ -14,8 +14,9 @@ const stateLabels: Record<AgentState, string> = {
   BUDGET_EXHAUSTED: "Budget exhausted",
 };
 
-// 表示するresume pointを外部side effectの安全性と一致させるため、failureはcommit前に注入する
+// Inject failures before commit so the displayed resume point is safe for external effects
 export function AgentLoopExperiment() {
+  const t = useText();
   const [budget, setBudget] = useState(3);
   const [failureAt, setFailureAt] = useState(0);
   const request = {
@@ -27,12 +28,12 @@ export function AgentLoopExperiment() {
   return (
     <div className="deterministic-experiment">
       <header>
-        <span>Agent loop</span>
-        <h3>Test step limits, failures and recovery</h3>
+        <span>{t("Agent loop")}</span>
+        <h3>{t("Test step limits, failures and recovery")}</h3>
       </header>
       <div className="control-row compact">
         <label>
-          Step limit
+          {t("Step limit")}
           <input
             max={4}
             min={1}
@@ -42,12 +43,12 @@ export function AgentLoopExperiment() {
           />
         </label>
         <label>
-          Fail at
+          {t("Fail at")}
           <select onChange={(event) => setFailureAt(Number(event.target.value))} value={failureAt}>
-            <option value={0}>No failure</option>
-            <option value={1}>Step 1</option>
-            <option value={2}>Step 2</option>
-            <option value={3}>Step 3</option>
+            <option value={0}>{t("No failure")}</option>
+            <option value={1}>{t("Step 1")}</option>
+            <option value={2}>{t("Step 2")}</option>
+            <option value={3}>{t("Step 3")}</option>
           </select>
         </label>
       </div>
@@ -63,16 +64,16 @@ export function AgentLoopExperiment() {
       <div className="state-result stop">
         <CircleStop size={22} />
         <div>
-          <strong>{result ? (stateLabels[result.terminal] ?? result.terminal) : "Evaluating…"}</strong>
+          <strong>{result ? (stateLabels[result.terminal] ?? result.terminal) : t("Evaluating…")}</strong>
           <p>
             {result
               ? `Resume from the checkpoint at step ${result.resumeFrom}.`
-              : error || "Running the loop with a step limit…"}
+              : error || t("Running the loop with a step limit…")}
           </p>
         </div>
       </div>
       <BackendExchange error={error} request={request} resource="agent-loop-simulations" response={result} />
-      <p className="experiment-insight">Resume from the last checkpoint that matches the external state.</p>
+      <p className="experiment-insight">{t("Resume from the last checkpoint that matches the external state.")}</p>
     </div>
   );
 }

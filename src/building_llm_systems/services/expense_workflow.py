@@ -1,4 +1,4 @@
-"""旅費の提案を1段階ずつ記録し、最終判断を利用者の承認と分離する"""
+"""Record each expense proposal separately and require user approval after the final decision"""
 
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -10,7 +10,7 @@ from building_llm_systems.services.ollama import observe, retrieve
 
 
 def start(path: Path, request: ExpenseRequest) -> ExpenseRun:
-    """対象規程の検索結果を全方式で共用する"""
+    """Share retrieved policies across all methods"""
     case = CLAIMS[request.case_id]
     evidence, elapsed = retrieve(request)
     run = ExpenseRun(
@@ -28,7 +28,7 @@ def start(path: Path, request: ExpenseRequest) -> ExpenseRun:
 
 
 def advance(path: Path, run_id: UUID, step: int) -> ExpenseRun:
-    """リクエストで指定した段階だけを進め、同じ要求の再送時には保存済み結果を返す"""
+    """Advance only the requested step and reuse the stored result for repeats"""
     run = store.load(path, run_id)
     count = len(run.observations)
     if step < count:
@@ -50,7 +50,7 @@ def advance(path: Path, run_id: UUID, step: int) -> ExpenseRun:
 
 
 def decide(path: Path, run_id: UUID, approve: bool) -> ExpenseRun:
-    """利用者が承認した最終案だけを模擬申請として登録する"""
+    """Register only the final proposal approved by the user as a simulated submission"""
     run = store.load(path, run_id)
     if (approve and run.status == "submitted") or (not approve and run.status == "declined"):
         return run

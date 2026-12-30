@@ -1,4 +1,4 @@
-"""Experiment runのSQLite repository"""
+"""Store experiment runs in SQLite"""
 
 import sqlite3
 from datetime import datetime
@@ -37,9 +37,9 @@ ORDER BY created_at DESC, id DESC
 
 
 def save_run(path: Path, run: ExperimentRun) -> None:
-    """Provider費用が発生した一回の観測をstatusごと保存する"""
+    """Save one billable provider observation with its status"""
 
-    # 不完全応答も欠落させず、completedと混同しないstatusを付けて一度だけinsertする
+    # Insert each response once and mark incomplete observations separately from completed runs
     with connect(path) as connection:
         connection.execute(
             """
@@ -71,7 +71,7 @@ def save_run(path: Path, run: ExperimentRun) -> None:
 
 
 def list_runs(path: Path, chapter_slug: str | None = None, limit: int = 20) -> list[ExperimentRun]:
-    """直近limit件に含まれる各batchの保存済みrunを途中で切らず新しい順に返す"""
+    """Return complete batches touched by the latest limit rows, newest first"""
 
     with connect(path) as connection:
         rows = (

@@ -13,7 +13,7 @@ See the [repository agent policy](../AGENTS.md#抽象化の判定基準) for det
 5. Read the changed file list and diff. Review affected directories, modules and abstractions using `KEEP`, `MERGE` and `SPLIT`.
 6. If a module mixes reasons for change, external integration, persistence, state lifecycles, security or test boundaries, restructure within the scope of the request. Treat line counts only as a weak signal.
 7. Avoid speculative interfaces, single-purpose factories and pass-through wrappers with no policy.
-8. Use Japanese comments to explain non-obvious constraints, security boundaries and transitions.
+8. Use English comments to explain non-obvious constraints, security boundaries and transitions.
 9. Update code, teaching materials, REST contracts, documentation and generated artifacts together.
 10. Run relevant checks and record your structural decision and unverified items. Keep enduring limitations in [quality and verification](QUALITY.md).
 

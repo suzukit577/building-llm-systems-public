@@ -1,4 +1,4 @@
-"""旅費実験の入力、モデル提案、再開に必要な記録の形式を定める"""
+"""Inputs, model proposals and resume records for the expense experiment"""
 
 from typing import Literal
 from uuid import UUID
@@ -13,7 +13,7 @@ type Stage = Literal["no_context", "single", "analyst", "drafter", "reviewer", "
 
 
 class ExpenseRequest(ApiModel):
-    """任意の接続先や自由入力を受け付けず、架空の事例と検索条件に限定する"""
+    """Limit requests to fictional cases and retrieval options without accepting arbitrary destinations or free text"""
 
     model_config = ConfigDict(extra="forbid", strict=True)
     case_id: CaseId
@@ -23,7 +23,7 @@ class ExpenseRequest(ApiModel):
 
 
 class Evidence(ApiModel):
-    """検索結果の順位と、根拠に使える版かどうかを記録する"""
+    """Record each result's rank and whether its version can serve as evidence"""
 
     source: str
     text: str
@@ -32,7 +32,7 @@ class Evidence(ApiModel):
 
 
 class Proposal(ApiModel):
-    """モデルが提案できるのは保留か模擬申請だけで、実行権限は含めない"""
+    """The model may propose a hold or a simulated submission without authority to execute it"""
 
     model_config = ConfigDict(extra="forbid", strict=True)
     action: Literal["submit", "hold"]
@@ -42,7 +42,7 @@ class Proposal(ApiModel):
 
 
 class Observation(ApiModel):
-    """各役割の出力と実測値を後続の処理から独立して保持する"""
+    """Preserve each role's output and measurements independently of later steps"""
 
     stage: Stage
     proposal: Proposal
@@ -54,7 +54,7 @@ class Observation(ApiModel):
 
 
 class ExpenseRun(ApiModel):
-    """モデル呼び出しの間に保存する実験単位の状態"""
+    """State saved between model calls for a single experiment"""
 
     id: UUID
     request: ExpenseRequest

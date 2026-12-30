@@ -1,3 +1,3 @@
-"""型検証済みcurriculum dataのpackage"""
+"""Validated curriculum data"""
 
-# Python はパッケージに含めた chapters.json を実行時に読み、React は同じファイルをビルド時に取り込む
+# Python loads the packaged chapters.json at runtime and React imports it at build time

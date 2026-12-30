@@ -1,5 +1,4 @@
 import { AlertTriangle, BookMarked } from "lucide-react";
-
 import { AnalyticalFrame } from "@/components/content/analytical-frame";
 import { ChapterNarrative } from "@/components/content/chapter-narrative";
 import { PhilosophicalFrame } from "@/components/content/philosophical-frame";
@@ -7,13 +6,15 @@ import { ProcessFlow } from "@/components/content/process-flow";
 import { TexText } from "@/components/content/tex-equation";
 import { WorkedExample } from "@/components/content/worked-example";
 import type { Chapter } from "@/frontend/src/types";
+import { useText } from "../../frontend/src/language";
 
-// 章がsystemから切り離された説明文にならないよう、理論を観測可能な結果と隣接させる
+// Keep the theory next to the results readers can observe
 export function TheoryContent({ chapter }: { chapter: Chapter }) {
+  const t = useText();
   return (
     <>
       <section className="chapter-block" id="question">
-        <BlockLabel number="1" title="Question" />
+        <BlockLabel number="1" title={t("Question")} />
         <h2>
           <TexText text={chapter.question} />
         </h2>
@@ -21,7 +22,7 @@ export function TheoryContent({ chapter }: { chapter: Chapter }) {
           <TexText text={chapter.thesis} />
         </p>
         <ChapterNarrative narrative={chapter.narrative} />
-        <h3>Learning objectives</h3>
+        <h3>{t("Learning objectives")}</h3>
         <ul className="outcome-list">
           {chapter.outcomes.map((outcome) => (
             <li key={outcome}>
@@ -32,9 +33,9 @@ export function TheoryContent({ chapter }: { chapter: Chapter }) {
       </section>
 
       <section className="chapter-block" id="theory">
-        <BlockLabel number="2" title="Explanation" />
-        <h2>Which steps can you observe, and how do you decide?</h2>
-        <ProcessFlow steps={chapter.mentalModel} title="Processing steps and where to check them" />
+        <BlockLabel number="2" title={t("Explanation")} />
+        <h2>{t("Which steps can you observe, and how do you decide?")}</h2>
+        <ProcessFlow steps={chapter.mentalModel} title={t("Processing steps and where to check them")} />
 
         <div className="theory-sections">
           {chapter.theory.map((section) => (
@@ -52,15 +53,15 @@ export function TheoryContent({ chapter }: { chapter: Chapter }) {
         </div>
 
         <details className="chapter-deep-dive">
-          <summary>Assumptions, equations and terminology</summary>
+          <summary>{t("Assumptions, equations and terminology")}</summary>
           <div className="chapter-deep-dive-content">
             <PhilosophicalFrame perspectives={chapter.philosophicalFrame} />
             <AnalyticalFrame frame={chapter.analyticalFrame} />
 
             <div className="concept-section">
               <div className="concept-section-heading">
-                <p className="eyebrow">Key terms</p>
-                <h3>What the terms mean in code</h3>
+                <p className="eyebrow">{t("Key terms")}</p>
+                <h3>{t("What the terms mean in code")}</h3>
               </div>
               <div className="concept-grid">
                 {chapter.concepts.map((concept) => (
@@ -70,7 +71,7 @@ export function TheoryContent({ chapter }: { chapter: Chapter }) {
                       <TexText text={concept.definition} />
                     </p>
                     <p className="implication">
-                      <strong>Design implication</strong>
+                      <strong>{t("Design implication")}</strong>
                       <br />
                       <TexText text={concept.implication} />
                     </p>
@@ -86,20 +87,20 @@ export function TheoryContent({ chapter }: { chapter: Chapter }) {
         <aside className="counterexample">
           <AlertTriangle size={22} aria-hidden="true" />
           <div>
-            <p className="eyebrow">Common failure</p>
+            <p className="eyebrow">{t("Common failure")}</p>
             <h3>{chapter.counterexample.title}</h3>
             <p>
               <TexText text={chapter.counterexample.situation} />
             </p>
             <dl>
               <div>
-                <dt>Problem</dt>
+                <dt>{t("Problem")}</dt>
                 <dd>
                   <TexText text={chapter.counterexample.failure} />
                 </dd>
               </div>
               <div>
-                <dt>What to check</dt>
+                <dt>{t("What to check")}</dt>
                 <dd>
                   <TexText text={chapter.counterexample.lesson} />
                 </dd>

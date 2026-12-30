@@ -17,12 +17,12 @@ function useTexRenderer(element: HTMLElement | null, tex: string, displayMode: b
     }
     let cancelled = false;
 
-    // 数式がある画面でだけ組版器を読み込み、ホーム画面の初期JavaScriptへKaTeXを含めない
+    // Load KaTeX on pages with equations to keep it out of the initial home page bundle
     void import("katex").then(({ default: katex }) => {
       if (cancelled) {
         return;
       }
-      // 教材JSONだけを入力源とし、信頼コマンドは無効化して任意HTMLの生成を防ぐ
+      // Render only course JSON and disable trusted commands that can emit arbitrary HTML
       katex.render(tex, element, {
         displayMode,
         output: "htmlAndMathml",

@@ -1,3 +1,3 @@
-"""Providerから独立して再現可能なdomain experiment"""
+"""Reproducible domain experiments independent of the model provider"""
 
-# 各実験を個別モジュールに分け、フレームワークやHTTPなしでテストできる境界を保つ
+# Keep experiments independent of HTTP and framework setup so each can be tested alone

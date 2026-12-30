@@ -1,4 +1,4 @@
-"""OpenAI Responses APIを観測可能なrun recordへ変換する"""
+"""Convert OpenAI Responses API results into run records"""
 
 from datetime import UTC, datetime
 from time import perf_counter
@@ -18,25 +18,25 @@ TIMEOUT_SECONDS = 30.0
 
 
 class MissingApiKeyError(RuntimeError):
-    """OpenAI API keyが設定されていない状態"""
+    """The OpenAI API key is missing"""
 
 
 class ProviderRequestError(RuntimeError):
-    """Provider呼び出しが完了しなかった状態"""
+    """The provider call did not complete"""
 
 
 class OpenAIRunner:
-    """OpenAI clientと一回のmodel requestを結び付ける"""
+    """Bind an OpenAI client to a single model request"""
 
     def __init__(self, settings: Settings) -> None:
         api_key = settings.resolved_api_key()
         if not api_key:
             raise MissingApiKeyError
-        # 暗黙の再試行は費用と重複呼び出しを見えなくするため、再試行の判断をworkflowへ残す
+        # Leave retries to the workflow so duplicate calls and their costs stay visible
         self._client = OpenAI(api_key=api_key, max_retries=MAX_RETRIES, timeout=TIMEOUT_SECONDS)
 
     def execute(self, request: RunRequest, *, batch_id: str, instruction_sha256: str) -> ExperimentRun:
-        """一回のrequestを変更不能な観測recordへ変換する"""
+        """Convert one request into an immutable observation"""
 
         if request.model in LOCAL_MODELS:
             raise ProviderRequestError
@@ -45,12 +45,12 @@ class OpenAIRunner:
             "model": request.model,
             "instructions": request.developer_instruction,
             "input": request.input,
-            # 利用者入力だけで費用上限を広げられないよう、出力budgetはserver側で固定する
+            # Fix the output budget on the server so user input cannot raise it
             "max_output_tokens": MAX_OUTPUT_TOKENS,
             "store": PROVIDER_STORE,
         }
         if request.response_format == "json_schema":
-            # Local evaluatorと同じschemaをProviderにも渡し、形式と意味の検査を分離する
+            # Share the schema with the local evaluator and check semantics separately
             request_options["text"] = {
                 "format": {
                     "type": "json_schema",
@@ -62,14 +62,14 @@ class OpenAIRunner:
         try:
             response = self._client.responses.create(**request_options)
         except Exception as error:
-            # SDK由来の詳細を上位層へ渡さず、HTTP境界で一定の失敗へ変換できるようにする
+            # Hide SDK details so the HTTP boundary can return a consistent error
             raise ProviderRequestError from error
         usage = response.usage
         if usage is None:
-            # 未観測のtoken数を0件と誤記録せず、不完全な観測を保存対象から外す
+            # Discard observations with missing token counts to avoid recording false zeros
             raise ProviderRequestError
         if response.status not in {"completed", "incomplete"}:
-            # 同期呼び出しで終端していない応答やProvider失敗を観測runとして確定しない
+            # Exclude nonterminal responses and provider failures from confirmed runs
             raise ProviderRequestError
         response_status = cast(RunStatus, response.status)
         incomplete_reason = (

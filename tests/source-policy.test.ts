@@ -18,7 +18,7 @@ function sourceFiles(directory: string): string[] {
 
 function sourceComments(file: string, source: string): string[] {
   const { comments, errors } = parseSync(file, source);
-  // 構文エラーがあると、コメントをすべて取得できるとは限らない
+  // A syntax error can prevent the parser from collecting all comments
   expect(errors, `Failed to parse ${file}`).toEqual([]);
   return comments.map(({ value }) => value.trim());
 }
@@ -35,12 +35,13 @@ describe("source policy", () => {
     expect(sourceComments("example.tsx", source)).toEqual(["行末", "要素内"]);
   });
 
-  it.each(files)("%s has comments containing Japanese text and no trailing Japanese full stop", (file) => {
+  it.each(files)("%s has English comments", (file) => {
     const comments = sourceComments(file, readFileSync(file, "utf8"));
     expect(comments, `${file} has no code comment`).not.toHaveLength(0);
     for (const comment of comments) {
-      // コメントが設計上の理由を説明しているかはレビューで判断する
-      expect(comment).toMatch(japaneseText);
+      // Reviewers assess whether each comment explains the design choice
+      expect(comment).toMatch(/[a-z]/i);
+      expect(comment).not.toMatch(japaneseText);
       expect(comment).not.toMatch(/。$/);
     }
   });

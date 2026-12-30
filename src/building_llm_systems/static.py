@@ -1,4 +1,4 @@
-"""React SPAをFastAPIから配信するstatic adapter"""
+"""Serve the React application from FastAPI"""
 
 from collections.abc import MutableMapping
 from pathlib import Path
@@ -10,13 +10,13 @@ from starlette.staticfiles import StaticFiles
 
 
 class SpaStaticFiles(StaticFiles):
-    """Asset以外のGET routeをReact entrypointへfallbackする"""
+    """Serve the React entry point for non-asset GET routes"""
 
     async def get_response(self, path: str, scope: MutableMapping[str, Any]) -> Response:
         try:
             return await super().get_response(path, scope)
         except HTTPException as error:
-            # Browser routeだけをfallbackし、欠落assetをHTML 200で隠さない
+            # Limit the fallback to browser routes so missing assets still return errors
             if error.status_code != 404 or Path(path).suffix:
                 raise
             if self.directory is None:

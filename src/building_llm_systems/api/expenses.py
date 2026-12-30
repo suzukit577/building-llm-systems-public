@@ -1,4 +1,4 @@
-"""旅費実験の検索、再開、承認をモデル実行のAPIから分離する"""
+"""Keep expense lookup, resume and approval separate from model execution"""
 
 from collections.abc import Callable
 from sqlite3 import Error as DatabaseError
@@ -20,14 +20,14 @@ router = APIRouter(prefix="/api/v1/expenses", tags=["local expense experiment"])
 
 
 class Decision(ApiModel):
-    """真偽値以外を承認として解釈しない"""
+    """Accept only a boolean approval"""
 
     model_config = ConfigDict(extra="forbid", strict=True)
     approve: bool
 
 
 def _result(operation: Callable[[], ExpenseRun]) -> ExpenseRun:
-    """内部の応答本文や保存先の情報をエラーに含めない"""
+    """Keep internal response bodies and storage details out of errors"""
     try:
         return operation()
     except LocalModelError as exc:

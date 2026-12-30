@@ -28,7 +28,7 @@ export function getExperimentResource(chapterSlug: string) {
   return experiments[chapterSlug]?.resource ?? null;
 }
 
-// Modelに委ねない制御規則を操作し、applicationが保証する範囲を確認する
+// Let readers exercise the rules the application enforces independently of model output
 export function ChapterExperiment({ chapterSlug }: { chapterSlug: string }) {
   const definition = experiments[chapterSlug];
   if (!definition) return null;

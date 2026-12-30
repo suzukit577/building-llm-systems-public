@@ -8,7 +8,7 @@ type ProcessFlowProps = {
   title?: string;
 };
 
-// 箇条書きでは見落としやすい処理順と境界を、入力から出力へ向かう図として固定する
+// Trace inputs to outputs to show the order of operations and where responsibilities change
 export function ProcessFlow({ steps, title = "Process flow" }: ProcessFlowProps) {
   return (
     <figure className="process-diagram">

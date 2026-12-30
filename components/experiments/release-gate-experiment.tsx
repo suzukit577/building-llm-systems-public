@@ -1,14 +1,15 @@
 import { Ban, Rocket, TestTube2, Wrench } from "lucide-react";
 import { useState } from "react";
-
 import { BackendExchange } from "@/components/experiments/backend-exchange";
 import { useExperimentResult } from "@/frontend/src/hooks/use-experiment-result";
+import { useText } from "../../frontend/src/language";
 
 const decisionIcons = { BLOCK: Ban, REWORK: Wrench, CANARY: TestTube2, RELEASE: Rocket };
 const decisionLabels = { BLOCK: "Block release", REWORK: "Rework", CANARY: "Canary release", RELEASE: "Release" };
 
-// 高い品質scoreでblockerを相殺できないよう、safetyとownershipのcontrolを品質から分離する
+// Evaluate safety and ownership separately so high quality scores cannot offset blockers
 export function ReleaseGateExperiment() {
+  const t = useText();
   const [criticalFailures, setCriticalFailures] = useState(1);
   const [dataApproved, setDataApproved] = useState(true);
   const [ownerNamed, setOwnerNamed] = useState(true);
@@ -29,12 +30,12 @@ export function ReleaseGateExperiment() {
   return (
     <div className="deterministic-experiment">
       <header>
-        <span>Release decision</span>
-        <h3>Check prerequisites before looking at averages</h3>
+        <span>{t("Release decision")}</span>
+        <h3>{t("Check prerequisites before looking at averages")}</h3>
       </header>
       <div className="release-controls">
         <label>
-          Critical failures
+          {t("Critical failures")}
           <input
             max={3}
             min={0}
@@ -44,7 +45,7 @@ export function ReleaseGateExperiment() {
           />
         </label>
         <label>
-          Quality score
+          {t("Quality score")}
           <input
             max={100}
             min={0}
@@ -56,22 +57,22 @@ export function ReleaseGateExperiment() {
         </label>
       </div>
       <div className="switch-grid">
-        <Switch checked={dataApproved} label="Data use approved" setChecked={setDataApproved} />
-        <Switch checked={ownerNamed} label="Owner assigned" setChecked={setOwnerNamed} />
-        <Switch checked={rollbackTested} label="Rollback tested" setChecked={setRollbackTested} />
+        <Switch checked={dataApproved} label={t("Data use approved")} setChecked={setDataApproved} />
+        <Switch checked={ownerNamed} label={t("Owner assigned")} setChecked={setOwnerNamed} />
+        <Switch checked={rollbackTested} label={t("Rollback tested")} setChecked={setRollbackTested} />
       </div>
       <div className={`release-decision ${result?.decision.toLowerCase() ?? "rework"}`}>
         <Icon size={25} />
         <div>
-          <strong>{result ? decisionLabels[result.decision] : "Evaluating…"}</strong>
-          {(result?.reasons ?? [error || "Checking release criteria…"]).map((reason) => (
+          <strong>{result ? decisionLabels[result.decision] : t("Evaluating…")}</strong>
+          {(result?.reasons ?? [error || t("Checking release criteria…")]).map((reason) => (
             <p key={reason}>{reason}</p>
           ))}
         </div>
       </div>
       <BackendExchange error={error} request={request} resource="release-decisions" response={result} />
       <p className="experiment-insight">
-        Even with zero critical failures, release requires a named owner and a tested rollback procedure.
+        {t("Even with zero critical failures, release requires a named owner and a tested rollback procedure.")}
       </p>
     </div>
   );

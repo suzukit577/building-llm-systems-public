@@ -1,4 +1,4 @@
-"""ProviderやDBの実装詳細から独立した保存record"""
+"""Stored records independent of provider and database implementations"""
 
 from datetime import datetime
 from typing import Literal
@@ -12,7 +12,7 @@ ResponseFormat = Literal["text", "json_schema"]
 
 
 class ExperimentRun(ApiModel):
-    """一回のmodel requestから得た変更不能な観測record"""
+    """An immutable observation from a single model request"""
 
     model_config = ConfigDict(frozen=True)
 
@@ -35,7 +35,7 @@ class ExperimentRun(ApiModel):
 
     @model_validator(mode="after")
     def validate_observation_invariants(self) -> "ExperimentRun":
-        """Statusとtoken内訳の矛盾をAPI境界で拒否する"""
+        """Reject inconsistent statuses and token counts at the API boundary"""
 
         if self.status == "completed" and self.incomplete_reason is not None:
             raise ValueError("A completed response cannot have an incomplete reason.")

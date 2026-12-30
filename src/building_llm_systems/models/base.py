@@ -1,11 +1,11 @@
-"""Browser向けJSON modelの共通規約"""
+"""Common conventions for JSON returned to the browser"""
 
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 
 class ApiModel(BaseModel):
-    """Python内部のsnake_caseをbrowserではcamelCaseとして公開する"""
+    """Expose Python snake_case fields as camelCase in browser responses"""
 
-    # PythonとTypeScriptの慣習をAPI境界で変換し、各handlerでの手作業をなくす
+    # Translate field names at the API boundary to avoid manual conversions in handlers
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)

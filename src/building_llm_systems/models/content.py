@@ -1,4 +1,4 @@
-"""Chapter catalogのPydantic contract"""
+"""Pydantic models for the chapter catalog"""
 
 from typing import Literal, Self
 
@@ -8,7 +8,7 @@ from building_llm_systems.models.base import ApiModel
 
 
 class Concept(ApiModel):
-    """章内で導入する概念と設計上の含意"""
+    """A concept and its implications for design"""
 
     term: str
     definition: str
@@ -16,14 +16,14 @@ class Concept(ApiModel):
 
 
 class TheorySection(ApiModel):
-    """一つの論点を複数段落で説明するsection"""
+    """A section covering one topic in several paragraphs"""
 
     title: str
     paragraphs: list[str] = Field(min_length=1)
 
 
 class ChapterNarrative(ApiModel):
-    """一つの設計問題における現在の状態、圧力、判断"""
+    """The current state, pressures and decision for one design problem"""
 
     inherited_state: str = Field(min_length=31)
     new_pressure: str = Field(min_length=31)
@@ -31,7 +31,7 @@ class ChapterNarrative(ApiModel):
 
 
 class PhilosophicalPerspective(ApiModel):
-    """設計判断の前提となる存在、知識、規範への立場"""
+    """Assumptions about existence, knowledge and norms underlying a decision"""
 
     lens: Literal["Ontology", "Epistemology", "Normative ethics"]
     question: str
@@ -40,7 +40,7 @@ class PhilosophicalPerspective(ApiModel):
 
 
 class Formalization(ApiModel):
-    """TeXで記述した式と、実装へ接続する解釈"""
+    """A TeX expression and its interpretation in the implementation"""
 
     label: str
     tex: str
@@ -50,7 +50,7 @@ class Formalization(ApiModel):
     @field_validator("tex")
     @classmethod
     def require_ascii_tex(cls, value: str) -> str:
-        """KaTeX に渡す tex フィールドに ASCII 以外の文字があれば拒否する"""
+        """Reject non-ASCII characters in the tex field passed to KaTeX"""
 
         if not value.isascii():
             raise ValueError("Use ASCII characters in TeX.")
@@ -58,7 +58,7 @@ class Formalization(ApiModel):
 
 
 class AnalyticalFrame(ApiModel):
-    """章の議論を成立させる前提、形式化、適用限界"""
+    """Assumptions, formal model and limits of a chapter's argument"""
 
     assumptions: list[str] = Field(min_length=2)
     invariants: list[str] = Field(min_length=2)
@@ -67,7 +67,7 @@ class AnalyticalFrame(ApiModel):
 
 
 class Counterexample(ApiModel):
-    """直感的だが失敗する設計例"""
+    """An intuitive design that fails"""
 
     title: str
     situation: str
@@ -76,7 +76,7 @@ class Counterexample(ApiModel):
 
 
 class WorkedExample(ApiModel):
-    """抽象概念を一つの判断過程へ写した具体例"""
+    """An example tracing one concept through a decision"""
 
     title: str
     situation: str
@@ -85,7 +85,7 @@ class WorkedExample(ApiModel):
 
 
 class ExperimentSpec(ApiModel):
-    """変数と棄却条件を固定した実験仕様"""
+    """An experiment with fixed variables and rejection criteria"""
 
     title: str
     independent_variable: str
@@ -102,14 +102,14 @@ class ExperimentSpec(ApiModel):
 
 
 class ImplementationFile(ApiModel):
-    """参照実装を構成するソースファイルと責務"""
+    """Source files and responsibilities in the reference implementation"""
 
     path: str = Field(pattern=r"^(src|components|frontend|tests)/[a-zA-Z0-9_./-]+$")
     responsibility: str
 
 
 class ReferenceImplementation(ApiModel):
-    """章の設計判断を確認できる実装上の境界"""
+    """An implementation boundary where readers can check a design choice"""
 
     artifact: str
     purpose: str
@@ -119,7 +119,7 @@ class ReferenceImplementation(ApiModel):
     @field_validator("files")
     @classmethod
     def require_unique_files(cls, files: list[ImplementationFile]) -> list[ImplementationFile]:
-        """同じ参照先の重複で必要件数を満たしたように見せない"""
+        """Count distinct references so duplicates cannot satisfy a minimum"""
 
         paths = [item.path for item in files]
         if len(paths) != len(set(paths)):
@@ -128,7 +128,7 @@ class ReferenceImplementation(ApiModel):
 
 
 class ImplementationExercise(ApiModel):
-    """動作する参照実装へ小さな変更を加える演習"""
+    """A small change to the working reference implementation"""
 
     title: str
     estimated_minutes: int = Field(ge=30)
@@ -142,7 +142,7 @@ class ImplementationExercise(ApiModel):
 
     @model_validator(mode="after")
     def validate_exercise_contract(self) -> Self:
-        """演習の参照先とPython検証経路を一つのcontractとして検査する"""
+        """Check exercise references and the Python verification path together"""
 
         paths = [item.path for item in self.files]
         if len(paths) != len(set(paths)):
@@ -156,7 +156,7 @@ class ImplementationExercise(ApiModel):
 
 
 class Reference(ApiModel):
-    """章の主張を補強する外部資料"""
+    """External sources supporting the chapter's claims"""
 
     citation_key: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
     label: str
@@ -165,7 +165,7 @@ class Reference(ApiModel):
 
 
 class Chapter(ApiModel):
-    """技術ガイド、章ページ、APIが共有する章contract"""
+    """Chapter data shared by the technical guide, chapter view and API"""
 
     number: int = Field(ge=1, le=99)
     slug: str = Field(min_length=1, max_length=80)
@@ -196,7 +196,7 @@ class Chapter(ApiModel):
         cls,
         perspectives: list[PhilosophicalPerspective],
     ) -> list[PhilosophicalPerspective]:
-        """三つの問いを固定順で並べ、章ごとの比較可能性を保つ"""
+        """Keep all three questions in a fixed order for comparison across chapters"""
 
         if [item.lens for item in perspectives] != ["Ontology", "Epistemology", "Normative ethics"]:
             raise ValueError("Expected ontology, epistemology and normative ethics, in that order.")
@@ -204,7 +204,7 @@ class Chapter(ApiModel):
 
 
 class ExperimentPrompt(ApiModel):
-    """Provider比較で章ごとに固定するprompt"""
+    """A fixed chapter prompt for comparing providers"""
 
     developer_instruction: str
     input: str

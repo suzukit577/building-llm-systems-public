@@ -1,4 +1,4 @@
-"""FastAPI requestからapplication dependencyを解決する"""
+"""Resolve application dependencies from a FastAPI request"""
 
 from typing import Annotated, cast
 
@@ -8,9 +8,9 @@ from building_llm_systems.config import Settings
 
 
 def get_settings(request: Request) -> Settings:
-    """Application作成時に固定したsettingsを返す"""
+    """Return the settings bound when the application was created"""
 
-    # Testごとに明示settingsを注入できるよう、global singletonではなくapp stateを使う
+    # Use application state so each test can supply its own settings
     return cast(Settings, request.app.state.settings)
 
 

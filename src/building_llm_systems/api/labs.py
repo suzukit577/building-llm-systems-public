@@ -1,4 +1,4 @@
-"""複数ケース評価スイートを公開するRESTルーター"""
+"""Expose evaluation suites with multiple cases"""
 
 from fastapi import APIRouter, HTTPException
 
@@ -10,7 +10,7 @@ router = APIRouter(prefix="/api/v1/labs", tags=["evaluation labs"])
 
 @router.get("/{chapter_slug}", response_model=LabSpecification)
 def read_lab_specification(chapter_slug: str) -> LabSpecification:
-    """章の設計案、ケース集合、事前判断規則を返す"""
+    """Return the designs, cases and predefined decision rule for a chapter"""
 
     try:
         return get_lab_specification(chapter_slug)
@@ -20,7 +20,7 @@ def read_lab_specification(chapter_slug: str) -> LabSpecification:
 
 @router.post("/{chapter_slug}/comparisons", response_model=LabComparison)
 def create_lab_comparison(chapter_slug: str, request: LabComparisonRequest) -> LabComparison:
-    """基準案と候補案を固定ケースで比較する"""
+    """Compare the baseline and candidate on fixed cases"""
 
     try:
         return compare_lab_variant(chapter_slug, request.candidate_id)

@@ -1,4 +1,4 @@
-"""SQLite connection、schema、前進migration"""
+"""SQLite connections, schema and forward migrations"""
 
 import sqlite3
 from collections.abc import Iterator
@@ -44,7 +44,7 @@ ON experiment_runs (chapter_slug, created_at DESC);
 
 @contextmanager
 def connect(path: Path) -> Iterator[sqlite3.Connection]:
-    """Transactionとcloseを同じ境界で管理する短命connectionを返す"""
+    """Manage the transaction and close a short-lived connection in one scope"""
 
     path.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(path)
@@ -54,15 +54,15 @@ def connect(path: Path) -> Iterator[sqlite3.Connection]:
         with connection:
             yield connection
     finally:
-        # sqlite3のcontext managerはcloseしないため、repository境界で明示的に閉じる
+        # Close connections explicitly because the sqlite3 context manager only handles the transaction
         connection.close()
 
 
 def initialize_database(path: Path) -> None:
-    """WALを有効にし、既存dataを保持したまま最新schemaへ移行する"""
+    """Enable WAL and migrate existing data to the current schema"""
 
     with connect(path) as connection:
-        # Model runの書き込み中もlocal readを妨げにくくするため、WAL modeを使う
+        # Use WAL to allow local reads during model run writes
         connection.execute("PRAGMA journal_mode = WAL")
         _migrate(connection)
 
@@ -91,7 +91,7 @@ def _migrate(connection: sqlite3.Connection) -> None:
             raise RuntimeError("Unrecognized experiment_runs schema.")
         connection.executescript(LATEST_SCHEMA)
 
-    # 退役済みの評価基盤を既存local DBにも残さず、現行schemaの責任を一意にする
+    # Remove retired evaluation tables from existing databases when applying the current schema
     connection.executescript(
         """
         DROP TABLE IF EXISTS evaluation_observations;
@@ -99,12 +99,12 @@ def _migrate(connection: sqlite3.Connection) -> None:
         DROP TABLE IF EXISTS evaluation_jobs;
         """
     )
-    # 移行後の user_version には CURRENT_SCHEMA_VERSION の値を書き込む
+    # Set user_version to CURRENT_SCHEMA_VERSION after migration
     connection.execute(SET_SCHEMA_VERSION)
 
 
 def _migrate_legacy_runs(connection: sqlite3.Connection) -> None:
-    """Version管理前のrunを、一件ずつ独立した完了batchとして移行する"""
+    """Convert each run from the unversioned schema into its own completed batch"""
 
     connection.execute("ALTER TABLE experiment_runs RENAME TO legacy_experiment_runs")
     connection.executescript(LATEST_SCHEMA)

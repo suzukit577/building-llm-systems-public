@@ -1,11 +1,13 @@
 import { Braces, FlaskConical, ShieldCheck } from "lucide-react";
 import { useEffect } from "react";
-
 import { ChapterCard } from "@/components/chapter-card";
-import { chapters } from "@/frontend/src/content";
+import { useChapters } from "@/frontend/src/content";
+import { useText } from "../language";
 
-// 一覧は章本文を複製せず、中心問いと個別ページへの入口だけを所有する
+// Keep only the question and the chapter link in the index
 export function HandbookPage() {
+  const t = useText();
+  const chapters = useChapters();
   useEffect(() => {
     document.title = "Handbook | Building LLM Systems";
   }, []);
@@ -14,26 +16,31 @@ export function HandbookPage() {
     <main className="handbook-index">
       <header className="handbook-index-hero">
         <div className="content-width">
-          <p className="eyebrow">Handbook</p>
-          <h1>Eight design questions about what the application must control</h1>
+          <p className="eyebrow">{t("Handbook")}</p>
+          <h1>{t("Eight design questions about what the application must control")}</h1>
           <p>
-            Each chapter starts with a failure. Decide which checks the application should enforce, then test your
-            design on fixed cases with the Python implementation.
+            {t(
+              "Each chapter starts with a failure. Decide which checks the application should enforce, then test your design on fixed cases with the Python implementation.",
+            )}
           </p>
         </div>
       </header>
 
-      <section className="handbook-index-method" aria-label="Three questions in each chapter">
+      <section className="handbook-index-method" aria-label={t("Three questions in each chapter")}>
         <div className="content-width handbook-index-method-grid">
-          <GuideStep icon={<Braces />} label="Problem" text="What can go wrong if you use model output as it is?" />
+          <GuideStep
+            icon={<Braces />}
+            label={t("Problem")}
+            text="What can go wrong if you use model output as it is?"
+          />
           <GuideStep
             icon={<ShieldCheck />}
-            label="Responsibility"
+            label={t("Responsibility")}
             text="Who controls validation, permissions, state and stopping rules?"
           />
           <GuideStep
             icon={<FlaskConical />}
-            label="Experiment"
+            label={t("Experiment")}
             text="Which inputs and criteria should you use to compare designs?"
           />
         </div>
@@ -42,10 +49,10 @@ export function HandbookPage() {
       <section className="content-width handbook-index-chapters" aria-labelledby="guide-chapters-title">
         <div className="section-heading split-heading">
           <div>
-            <p className="eyebrow">Eight design questions</p>
-            <h2 id="guide-chapters-title">Choose a chapter</h2>
+            <p className="eyebrow">{t("Eight design questions")}</p>
+            <h2 id="guide-chapters-title">{t("Choose a chapter")}</h2>
           </div>
-          <p>Read in any order. Start with the chapter closest to your design problem.</p>
+          <p>{t("Read in any order. Start with the chapter closest to your design problem.")}</p>
         </div>
         <div className="chapter-grid">
           {chapters.map((chapter) => (
