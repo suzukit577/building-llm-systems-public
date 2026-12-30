@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  // UI sourceとPython package内の共有教材JSONを同じbuild graphへ含める
+  // Include the UI and the Python curriculum JSON in the same build graph
   root: "frontend",
   plugins: [react()],
   resolve: {
@@ -15,6 +15,10 @@ export default defineConfig({
   build: {
     outDir: "../dist",
     emptyOutDir: true,
+    // Keep the Japanese curriculum in a separate cacheable asset when the application changes
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: "chapters-ja", test: /chapters\.ja\.json$/ }] } },
+    },
   },
   server: {
     fs: { allow: [import.meta.dirname] },

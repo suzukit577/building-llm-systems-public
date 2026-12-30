@@ -1,3 +1,3 @@
-"""SQLiteなど外部stateとの接続境界"""
+"""Connections to SQLite and other external state"""
 
-# Domain moduleへI/Oを混在させないため、repository実装をこのpackageへ隔離する
+# Keep persistence here to isolate domain logic from I/O

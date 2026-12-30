@@ -1,4 +1,4 @@
-# lockfileと実行基盤を同じ周期で監視し、更新漏れをecosystemごとに追跡可能にする。
+# Review lockfiles and runners on the same schedule and track updates by ecosystem
 version: 2
 updates:
   - package-ecosystem: "uv"

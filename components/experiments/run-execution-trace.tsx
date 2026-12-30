@@ -1,6 +1,6 @@
 import { ArrowRight, Circle, CircleDashed, Database, ServerCog } from "lucide-react";
-
 import type { ExperimentRun, RunBatchAssessment, RunPolicy } from "@/frontend/src/types";
+import { useText } from "../../frontend/src/language";
 
 type RunExecutionTraceProps = {
   instructionLength: number;
@@ -13,7 +13,7 @@ type RunExecutionTraceProps = {
   running: boolean;
 };
 
-// Providerの変動とapplicationの固定処理を同じ図に置き、保証主体の混同を防ぐ
+// Show provider variability and deterministic application behavior in the same diagram
 export function RunExecutionTrace({
   instructionLength,
   inputLength,
@@ -24,29 +24,30 @@ export function RunExecutionTrace({
   repetitions,
   running,
 }: RunExecutionTraceProps) {
+  const t = useText();
   const local = policy.localModels.includes(model);
   return (
     <section className="execution-trace" aria-labelledby="execution-trace-title">
       <header>
         <div>
-          <p className="eyebrow">Backend execution path</p>
-          <h3 id="execution-trace-title">How the backend applies fixed rules to variable outputs</h3>
+          <p className="eyebrow">{t("Backend execution path")}</p>
+          <h3 id="execution-trace-title">{t("How the backend applies fixed rules to variable outputs")}</h3>
         </div>
         <code>POST /api/v1/runs</code>
       </header>
 
       <ol className="execution-path">
-        <TraceStep label="Browser" detail={`${model} / ${repetitions} ${repetitions === 1 ? "call" : "calls"}`} />
+        <TraceStep label={t("Browser")} detail={`${model} / ${repetitions} ${repetitions === 1 ? "call" : "calls"}`} />
         <ArrowRight aria-hidden="true" size={16} />
         <TraceStep label="FastAPI" detail="Pydantic validation" />
         <ArrowRight aria-hidden="true" size={16} />
         <TraceStep
           active={running}
           label={local ? "Ollama" : "OpenAI"}
-          detail={local ? "Local chat API" : "Responses API"}
+          detail={local ? t("Local chat API") : "Responses API"}
         />
         <ArrowRight aria-hidden="true" size={16} />
-        <TraceStep label="Normalize" detail="Tokens, time, IDs" />
+        <TraceStep label={t("Normalize")} detail="Tokens, time, IDs" />
         <ArrowRight aria-hidden="true" size={16} />
         <TraceStep label="SQLite" detail="Save with status" />
       </ol>
@@ -55,26 +56,30 @@ export function RunExecutionTrace({
         <section>
           <h4>
             <ServerCog aria-hidden="true" size={17} />
-            Server controls
+            {t("Server controls")}
           </h4>
           <table>
             <tbody>
               <PolicyRow
-                label="Input length"
+                label={t("Input length")}
                 value={`${inputLength.toLocaleString()} / ${policy.maxInputChars.toLocaleString()} characters`}
               />
               <PolicyRow
-                label="Developer instructions"
+                label={t("Developer instructions")}
                 value={`${instructionLength.toLocaleString()} / ${policy.maxDeveloperInstructionChars.toLocaleString()} characters`}
               />
               <PolicyRow
-                label="Provider response storage"
+                label={t("Provider response storage")}
                 value={
-                  local ? "Check local Ollama settings" : policy.providerStore ? "Enabled" : "Disabled (store=false)"
+                  local
+                    ? t("Check local Ollama settings")
+                    : policy.providerStore
+                      ? t("Enabled")
+                      : t("Disabled (store=false)")
                 }
               />
               <PolicyRow
-                label="Call limits"
+                label={t("Call limits")}
                 value={`${local ? policy.localTimeoutSeconds : policy.timeoutSeconds} s timeout / ${policy.maxRetries} ${policy.maxRetries === 1 ? "retry" : "retries"} / up to ${policy.maxOutputTokens} output tokens`}
               />
             </tbody>
@@ -84,22 +89,22 @@ export function RunExecutionTrace({
         <section>
           <h4>
             <Database aria-hidden="true" size={17} />
-            Latest batch
+            {t("Latest batch")}
           </h4>
           {latestRuns.length === 0 || !latestAssessment ? (
             <p className="trace-empty">
-              After a run, compare distinct outputs and latency here. Each run also shows token usage.
+              {t("After a run, compare distinct outputs and latency here. Each run also shows token usage.")}
             </p>
           ) : (
             <dl className="run-observations">
-              <Metric label="Runs" value={`${latestRuns.length}`} />
+              <Metric label={t("Runs")} value={`${latestRuns.length}`} />
               <Metric
-                label="Completed / incomplete"
+                label={t("Completed / incomplete")}
                 value={`${latestAssessment.completedRuns} / ${latestAssessment.incompleteRuns}`}
               />
-              <Metric label="Distinct completed outputs" value={`${latestAssessment.uniqueOutputs}`} />
+              <Metric label={t("Distinct completed outputs")} value={`${latestAssessment.uniqueOutputs}`} />
               <Metric
-                label="Latency"
+                label={t("Latency")}
                 value={
                   latestAssessment.latencyMs
                     ? `${latestAssessment.latencyMs.minimum}–${latestAssessment.latencyMs.maximum} ms`
@@ -112,13 +117,16 @@ export function RunExecutionTrace({
       </div>
 
       <p className="persistence-note">
-        SQLite stores {policy.localPersistedFields.join(", ")}. It excludes {policy.localExcludedFields.join(", ")}.{" "}
+        {t("SQLite stores")} {policy.localPersistedFields.join(", ")}
+        {t(". It excludes")} {policy.localExcludedFields.join(", ")}.{" "}
         {local ? (
           "The server contacts Ollama on 127.0.0.1. Local logging depends on your Ollama settings."
         ) : (
           <>
-            The <code>store=false</code> setting prevents the provider from creating a stored response. It does not
-            control abuse monitoring logs or local SQLite storage.
+            {t("The")} <code>store=false</code>{" "}
+            {t(
+              "setting prevents the provider from creating a stored response. It does not control abuse monitoring logs or local SQLite storage.",
+            )}
           </>
         )}
       </p>

@@ -1,4 +1,4 @@
-"""Rankingとauthority filterを分離するretrieval fixture"""
+"""A retrieval fixture with independent ranking and authority filters"""
 
 from building_llm_systems.models.experiments import EvidenceAuthority, EvidenceCandidate, RetrievalResult
 
@@ -39,9 +39,9 @@ EVIDENCE_CANDIDATES = [
 
 
 def retrieve_evidence(top_k: int, approved_only: bool) -> RetrievalResult:
-    """固定scoreの候補へauthority filterとtop-kを適用する"""
+    """Apply the authority filter and top-k cutoff to candidates with fixed scores"""
 
-    # Rankingとauthority policyだけを分離して観察するためscoreを固定し、production retrieverとは扱わない
+    # Use fixed fixture scores to isolate ranking and authority from production retrieval
     candidates = (
         [item for item in EVIDENCE_CANDIDATES if item.authority is EvidenceAuthority.APPROVED]
         if approved_only

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// 読み順の簡素化がdesktopとmobileの実画面で維持されることを確認する
+// Check reading order in both desktop and mobile browsers
 test("home states the purpose and exposes eight chapters", async ({ page }) => {
   const response = await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");

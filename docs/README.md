@@ -46,3 +46,9 @@ These records describe the versions and operational decisions reviewed on partic
 ## In the application
 
 Choose one of eight design questions at `/handbook`. Each `/chapters/<slug>` page brings together the explanation, design experiments and reference implementation. Both views read `src/building_llm_systems/content/chapters.json` so the chapter text and implementation map stay together.
+
+## Implementation and review
+
+- [AGENTS.md](../AGENTS.md) · [日本語](ja/maintainers/AGENTS.md)
+- [REVIEW.md](../REVIEW.md) · [日本語](ja/maintainers/REVIEW.md)
+- [CLAUDE.md](../CLAUDE.md) · [日本語](ja/maintainers/CLAUDE.md)

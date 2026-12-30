@@ -1,4 +1,4 @@
-"""共有JSONからchapterとpromptを検証して読み込む"""
+"""Load and validate chapters and prompts from shared JSON"""
 
 from functools import lru_cache
 from importlib.resources import files
@@ -10,22 +10,22 @@ from building_llm_systems.models.content import Chapter, ExperimentPrompt
 
 @lru_cache(maxsize=1)
 def chapters() -> tuple[Chapter, ...]:
-    """Curriculum順を保持したchapter catalogを返す"""
+    """Return the chapter catalog in curriculum order"""
 
     raw = files("building_llm_systems.content").joinpath("chapters.json").read_text(encoding="utf-8")
-    # 起動時に全章を検証し、壊れた教材を一部だけ表示する状態を避ける
+    # Validate all chapters at startup to avoid serving a partially broken curriculum
     return tuple(TypeAdapter(list[Chapter]).validate_json(raw))
 
 
 @lru_cache(maxsize=1)
 def experiment_prompts() -> dict[str, ExperimentPrompt]:
-    """章slugをkeyとする固定promptを返す"""
+    """Return fixed prompts keyed by chapter slug"""
 
     raw = files("building_llm_systems.content").joinpath("experiment_prompts.json").read_text(encoding="utf-8")
     return TypeAdapter(dict[str, ExperimentPrompt]).validate_json(raw)
 
 
 def get_chapter(slug: str) -> Chapter | None:
-    """Slugに一致する章を返す"""
+    """Look up the chapter with the given slug"""
 
     return next((chapter for chapter in chapters() if chapter.slug == slug), None)

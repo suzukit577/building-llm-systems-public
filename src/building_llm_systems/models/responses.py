@@ -1,4 +1,4 @@
-"""API response envelopeを固定する"""
+"""Shared API response envelopes"""
 
 from typing import Literal
 
@@ -8,7 +8,7 @@ from building_llm_systems.models.records import ExperimentRun
 
 
 class NumericRange(ApiModel):
-    """Batch内の分布を過度に要約しない三点要約"""
+    """Three points describing the distribution within a batch"""
 
     minimum: int
     median: float
@@ -16,14 +16,14 @@ class NumericRange(ApiModel):
 
 
 class RunContractAssessment(ApiModel):
-    """一つの実モデル出力へ適用した契約検査"""
+    """Contract checks on one observed model output"""
 
     run_id: str
     checks: list[ContractCheck]
 
 
 class RunBatchAssessment(ApiModel):
-    """保存済みrunから決定的に再計算できるbatch評価"""
+    """A batch assessment that can be recomputed deterministically from stored runs"""
 
     batch_id: str
     chapter_slug: str
@@ -36,14 +36,14 @@ class RunBatchAssessment(ApiModel):
 
 
 class RunsResponse(ApiModel):
-    """Run一覧response"""
+    """Response containing the list of runs"""
 
     runs: list[ExperimentRun]
     assessments: list[RunBatchAssessment]
 
 
 class RunPolicyResponse(ApiModel):
-    """Model runへserverが強制する制約とlocal保存境界"""
+    """Server limits and local persistence rules for model runs"""
 
     max_developer_instruction_chars: int
     max_input_chars: int
@@ -59,7 +59,7 @@ class RunPolicyResponse(ApiModel):
 
 
 class RuntimeConfigResponse(ApiModel):
-    """Browserへ公開してよいruntime capability"""
+    """Runtime capabilities safe to report to the browser"""
 
     api_available: bool
     allowed_models: list[str]
@@ -67,6 +67,6 @@ class RuntimeConfigResponse(ApiModel):
 
 
 class HealthResponse(ApiModel):
-    """Process healthcheck用response"""
+    """Process health check response"""
 
     status: Literal["ok"]

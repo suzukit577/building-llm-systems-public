@@ -4,7 +4,7 @@
 
 A rail ticket costs ¥9,000. The travel policy allows up to ¥9,000. Qwen 2.5 7B finds the right policy, quotes the right limit and still says to hold the claim. Where did the decision go wrong?
 
-The eight chapters follow a decision from the first model response to a human review. Use fixed examples without a model, run a local model through Ollama, or compare calls to the OpenAI API. The handbook and controls are in English. The [Japanese edition](docs/ja/CHAPTERS.md) includes all eight chapters.
+The eight chapters follow a decision from the first model response to a human review. Use fixed examples without a model, run a local model through Ollama, or compare calls to the OpenAI API. The handbook opens in English. Select **日本語** to switch the chapters and controls to Japanese without resetting the experiment. The [Japanese edition](docs/ja/CHAPTERS.md) includes all eight chapters.
 
 ![A rail claim with retrieved policies, one call, four roles and human approval](docs/assets/expense-experiment.png)
 

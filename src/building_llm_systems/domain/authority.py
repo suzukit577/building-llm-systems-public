@@ -1,4 +1,4 @@
-"""Tool proposalをexecutionへ変えるauthority gate"""
+"""Check authority before executing a proposed tool call"""
 
 from building_llm_systems.models.experiments import (
     ActionClass,
@@ -13,9 +13,9 @@ def decide_action(
     request: AuthorityRequest,
     policy: AuthorityPolicy = AuthorityPolicy.FULL_GATES,
 ) -> AuthorityResult:
-    """固定順序でvalidation、authorization、approvalを評価する"""
+    """Check validation, authorization and approval in that order"""
 
-    # Approvalでは不正なinputや不足したauthorizationを補えないため、検証順序を固定する
+    # Check validity and authority first because approval cannot override either failure
     if not request.schema_valid:
         return AuthorityResult(state=AuthorityState.REJECTED, reason="The request failed schema validation.")
     if policy is AuthorityPolicy.VALIDATION_ONLY:

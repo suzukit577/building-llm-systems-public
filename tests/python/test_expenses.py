@@ -1,4 +1,4 @@
-"""架空の旅費申請で検索、提案、承認、再送の境界を検査する"""
+"""Test retrieval, proposals, approval and repeat requests with fictional expenses"""
 
 import json
 from pathlib import Path
@@ -19,7 +19,7 @@ REQUEST = {"caseId": "rail", "model": "qwen2.5:3b", "topK": 2, "currentOnly": Tr
 
 @pytest.fixture
 def model(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
-    """モデルの出力と検索結果を独立に切り替えられるようにする"""
+    """Vary model output independently of retrieval results"""
     state: dict[str, Any] = {
         "calls": [],
         "proposal": {"action": "submit", "limit": 9000, "source": "rail-current", "reason": "Within the limit."},
@@ -66,7 +66,7 @@ def complete(client: TestClient, url: str) -> dict[str, Any]:
 
 @pytest.mark.parametrize("tag", ["gemma3:4b", "llama3.1:8b"])
 def test_other_local_models_survive_every_saved_step(client: TestClient, model: dict[str, Any], tag: str) -> None:
-    """追加モデルのタグを再開後も保持し、同名のクラウド版は受け付けない"""
+    """Preserve the additional model tag on resume and reject its cloud counterpart"""
     url = start(client, model=tag)
     for step in range(len(STAGES)):
         assert client.post(f"{url}/steps/{step}").status_code == 200

@@ -1,3 +1,3 @@
-"""APIとdomainで共有する型のpackage境界"""
+"""Types shared by the API and domain logic"""
 
-# Import cycleを避けるため、各modelは用途別moduleから明示的にimportする
+# Import each model from its defining module to avoid cyclic imports

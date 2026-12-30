@@ -1,4 +1,4 @@
-"""SQLite 文へ実行時の値を直接補間しない規約を検証する"""
+"""Check that SQLite statements avoid direct interpolation of runtime values"""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ SQL_METHODS = {"execute", "executemany", "executescript"}
 
 
 def test_sql_statements_are_not_built_from_runtime_values() -> None:
-    """SQL の構造へ未検証の実行時値を混ぜる文字列構築を拒否する"""
+    """Reject string construction that mixes unchecked runtime values into SQL structure"""
 
     problems: list[str] = []
     for path in sorted(SOURCE_ROOT.rglob("*.py")):

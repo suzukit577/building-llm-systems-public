@@ -1,4 +1,4 @@
-"""ローカルのOllamaだけを使い、モデル出力と利用量を検証する"""
+"""Validate outputs and usage from the local Ollama instance"""
 
 import json
 from datetime import UTC, datetime
@@ -19,7 +19,7 @@ EMBED_MODEL = "nomic-embed-text-v2-moe:latest"
 
 
 class LocalModelError(RuntimeError):
-    """モデルの内部応答や接続情報を画面に出さずに失敗を伝える"""
+    """Report failures without exposing internal responses or connection details"""
 
 
 class _Embedding(BaseModel):
@@ -43,7 +43,7 @@ class _Completion(BaseModel):
 
 
 def _post(path: str, body: dict[str, object]) -> bytes:
-    """プロキシやリダイレクトを経由せず、固定のループバック接続に限定する"""
+    """Use a fixed loopback connection without proxies or redirects"""
     connection = HTTPConnection("127.0.0.1", 11434, timeout=LOCAL_TIMEOUT_SECONDS)
     try:
         connection.request("POST", path, json.dumps(body), {"Content-Type": "application/json"})
@@ -61,7 +61,7 @@ def _post(path: str, body: dict[str, object]) -> bytes:
 
 
 def retrieve(request: ExpenseRequest) -> tuple[list[Evidence], int]:
-    """質問と規程を1回のリクエストで埋め込み、切り詰めを許さない"""
+    """Embed the query and policies in one request without truncation"""
     inputs = ["search_query: " + CLAIMS[request.case_id].question]
     inputs.extend("search_document: " + text for _, text, _ in policies())
     start = perf_counter()
@@ -88,7 +88,7 @@ _TASKS: dict[Stage, str] = {
 
 
 def observe(run: ExpenseRun, stage: Stage) -> Observation:
-    """単独判断と4段階の判断を分離し、前の役割の出力は未検証の資料として渡す"""
+    """Separate the single decision from the four stages and treat earlier outputs as unverified evidence"""
     prior = [
         {"role": row.stage, "proposal": row.proposal.model_dump()}
         for row in run.observations
@@ -134,10 +134,10 @@ def observe(run: ExpenseRun, stage: Stage) -> Observation:
 
 
 class OllamaRunner:
-    """章の反復実験をローカルで実行し、出力上限に達した応答も区別して保存する"""
+    """Run chapter trials locally and mark responses that reached the output limit"""
 
     def execute(self, request: RunRequest, *, batch_id: str, instruction_sha256: str) -> ExperimentRun:
-        """サーバーの許可リストにあるローカルモデルに限り、章の入力をそのまま渡す"""
+        """Pass the original chapter input only to local models allowed by the server"""
         if request.model not in LOCAL_MODELS:
             raise LocalModelError
         body: dict[str, object] = {

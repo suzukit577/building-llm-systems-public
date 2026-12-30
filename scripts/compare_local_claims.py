@@ -1,4 +1,4 @@
-"""旅費の4例を同じ設定で実行し、判断、根拠、所要時間とトークンを方式別に集計する"""
+"""Run four expense cases with identical settings and summarize decisions, evidence, latency and tokens by method"""
 
 import argparse
 import json
@@ -16,7 +16,7 @@ from building_llm_systems.services.expense_workflow import advance, start
 
 
 def summarize(runs: list[ExpenseRun]) -> dict[str, object]:
-    """各方式の最後の提案を採点し、そこまでに要した呼び出しを合算する"""
+    """Score the last proposal and count every call needed to produce it"""
     metrics = {}
     for method, span in (("no_context", slice(0, 1)), ("single", slice(1, 2)), ("four_roles", slice(2, 6))):
         groups = [run.observations[span] for run in runs]
@@ -43,7 +43,7 @@ def summarize(runs: list[ExpenseRun]) -> dict[str, object]:
 
 
 def compare(model: ChatModel) -> dict[str, object]:
-    """一時DBで各段階を保存する。申請の承認や外部APIの呼び出しは行わない"""
+    """Record each step in a temporary database without approving expenses or calling external APIs"""
     with TemporaryDirectory() as directory:
         path = Path(directory) / "claims.db"
         initialize_database(path)

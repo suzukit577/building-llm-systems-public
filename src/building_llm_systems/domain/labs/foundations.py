@@ -1,4 +1,4 @@
-"""第1章から第4章までの基礎評価スイート"""
+"""Foundation evaluations for chapters 1 through 4"""
 
 import json
 
@@ -11,7 +11,7 @@ from building_llm_systems.models.labs import LabCase, LabCaseObservation, LabRun
 
 
 def probability_suite() -> EvaluationSuite:
-    """低頻度失敗を見落とす標本設計を比較する"""
+    """Compare sampling designs that can miss rare failures"""
 
     variants = [
         LabVariant(id="one-shot", label="One trial", description="Inspect only the first output per case"),
@@ -68,7 +68,7 @@ def probability_suite() -> EvaluationSuite:
 
 
 def contract_suite() -> EvaluationSuite:
-    """Shape、意味、証拠を段階的に追加した受入条件を比較する"""
+    """Compare acceptance rules as structure, meaning and evidence checks accumulate"""
 
     variants = [
         LabVariant(id="shape-only", label="Syntax only", description="Check JSON and field types"),
@@ -145,7 +145,7 @@ def _candidate(assumptions: list[str], needs_review: bool) -> str:
 
 
 def context_suite() -> EvaluationSuite:
-    """Context圧縮で業務上の不変条件が保持されるか比較する"""
+    """Check which business invariants survive context compaction"""
 
     variants = [
         LabVariant(id="recent", label="Last two records", description="Send only the latest turns"),
@@ -198,7 +198,7 @@ def context_suite() -> EvaluationSuite:
 
 
 def retrieval_suite() -> EvaluationSuite:
-    """検索順位と文書authorityを分けた取得方針を比較する"""
+    """Compare retrieval policies that separate ranking from document authority"""
 
     variants = [
         LabVariant(id="similarity-top1", label="Top match", description="Keep the first match regardless of status"),

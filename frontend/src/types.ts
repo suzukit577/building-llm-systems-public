@@ -1,4 +1,4 @@
-// Python APIのcamelCase serializationと共有教材JSONに対応するbrowser contract
+// Browser types match camelCase API fields and the shared curriculum JSON
 
 export type Chapter = {
   number: number;

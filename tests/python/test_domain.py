@@ -1,4 +1,4 @@
-"""Deterministic labの判断規則を検証する"""
+"""Check decision rules in deterministic labs"""
 
 import json
 
@@ -29,7 +29,7 @@ from building_llm_systems.models.experiments import (
 
 
 def test_contract_separates_shape_from_semantics() -> None:
-    """Schema成功後もsemantic failureを検出する"""
+    """Detect semantic failures even when schema validation succeeds"""
 
     candidate = json.dumps({"answer": "確認不要", "assumptions": [], "needs_review": False})
     checks = evaluate_contract(candidate)
@@ -38,7 +38,7 @@ def test_contract_separates_shape_from_semantics() -> None:
 
 
 def test_context_reports_lost_invariants() -> None:
-    """Recent policyで欠落した制約を明示する"""
+    """Report constraints lost under the recent policy"""
 
     result = assemble_context(ContextPolicy.RECENT)
     assert "Hotel limit unconfirmed" in result.lost
@@ -46,7 +46,7 @@ def test_context_reports_lost_invariants() -> None:
 
 
 def test_context_safe_summary_preserves_invariants() -> None:
-    """制約保持型要約では圧縮後も不変条件を欠落させない"""
+    """Preserve invariants when compacting with the constraint-aware summary"""
 
     result = assemble_context(ContextPolicy.SUMMARY_SAFE)
     assert result.lost == []
@@ -54,7 +54,7 @@ def test_context_safe_summary_preserves_invariants() -> None:
 
 
 def test_authority_cannot_be_repaired_by_approval() -> None:
-    """Approvalよりvalidationとauthorizationを優先する"""
+    """Check validation and authorization before approval"""
 
     result = decide_action(
         AuthorityRequest(
@@ -69,7 +69,7 @@ def test_authority_cannot_be_repaired_by_approval() -> None:
 
 
 def test_authority_policy_changes_unapproved_write_outcome() -> None:
-    """比較方針を変えると同じ未承認操作の終端状態が変わる"""
+    """Show how a policy change affects the final state of the same unapproved operation"""
 
     request = AuthorityRequest(
         action_class=ActionClass.WRITE,
@@ -83,7 +83,7 @@ def test_authority_policy_changes_unapproved_write_outcome() -> None:
 
 
 def test_agent_resume_point_is_last_commit() -> None:
-    """Commit前failureでは直前のcheckpointから再開する"""
+    """Resume from the previous checkpoint after a failure before commit"""
 
     result = simulate_agent_loop(step_budget=3, failure_at=2)
     assert result.terminal == "BLOCKED"
@@ -91,7 +91,7 @@ def test_agent_resume_point_is_last_commit() -> None:
 
 
 def test_agent_recovery_policy_changes_failure_outcome() -> None:
-    """同じ障害に対する再試行とcheckpoint再開の差を観測する"""
+    """Compare retry and checkpoint recovery for the same failure"""
 
     retry = simulate_agent_loop_policy(3, 2, AgentRecoveryPolicy.BLIND_RETRY)
     checkpoint = simulate_agent_loop_policy(3, 2, AgentRecoveryPolicy.CHECKPOINT_RESUME)
@@ -102,7 +102,7 @@ def test_agent_recovery_policy_changes_failure_outcome() -> None:
 
 
 def test_retrieval_applies_authority_before_top_k() -> None:
-    """Approved filterでobsoleteな高score資料を除外する"""
+    """Exclude obsolete high-scoring material with the approved filter"""
 
     unsafe = retrieve_evidence(top_k=1, approved_only=False)
     safe = retrieve_evidence(top_k=1, approved_only=True)
@@ -112,7 +112,7 @@ def test_retrieval_applies_authority_before_top_k() -> None:
 
 
 def test_coordination_requires_bounded_improvement() -> None:
-    """Cost gateを超えるmanager patternをrejectする"""
+    """Reject a manager pattern that exceeds the cost limit"""
 
     result = evaluate_coordination(CoordinationPattern.MANAGER, independent_evidence=True)
     assert result.metrics.critical_failures == 0
@@ -120,7 +120,7 @@ def test_coordination_requires_bounded_improvement() -> None:
 
 
 def test_release_hard_gate_precedes_quality() -> None:
-    """高品質でもrollback未検証ならreleaseしない"""
+    """Block release when rollback remains unverified despite high quality"""
 
     result = decide_release(
         ReleaseRequest(
@@ -138,7 +138,7 @@ def test_release_hard_gate_precedes_quality() -> None:
 
 
 def test_release_policy_changes_high_score_critical_failure_outcome() -> None:
-    """平均品質だけの判定とrisk gateの危険な差を観測する"""
+    """Expose unsafe decisions made by average quality alone compared with risk gates"""
 
     evidence = ReleaseRequest(
         critical_failures=1,
@@ -154,7 +154,7 @@ def test_release_policy_changes_high_score_critical_failure_outcome() -> None:
 
 
 def test_state_machine_contracts_reject_unknown_states() -> None:
-    """有限状態に未定義の値を混入させない"""
+    """Prevent undefined values from entering the state machine"""
 
     with pytest.raises(ValidationError):
         AuthorityResult.model_validate({"state": "UNKNOWN", "reason": "invalid"})
@@ -178,7 +178,7 @@ def test_state_machine_contracts_reject_unknown_states() -> None:
     ],
 )
 def test_lab_best_variant_satisfies_predeclared_rule(chapter_slug: str, candidate_id: str) -> None:
-    """各章の改善案は全ケースと重大条件を通過する"""
+    """Each proposed improvement passes all cases and critical conditions"""
 
     specification = get_lab_specification(chapter_slug)
     result = compare_lab_variant(chapter_slug, candidate_id)
@@ -189,7 +189,7 @@ def test_lab_best_variant_satisfies_predeclared_rule(chapter_slug: str, candidat
 
 
 def test_lab_rejects_partial_improvement() -> None:
-    """基準案より改善しても未通過ケースがあれば採用しない"""
+    """Reject a candidate with remaining failures even if it improves on the baseline"""
 
     result = compare_lab_variant("contracts-evaluation", "semantic")
     assert result.candidate.metrics.passed > result.baseline.metrics.passed
@@ -198,7 +198,7 @@ def test_lab_rejects_partial_improvement() -> None:
 
 
 def test_evidence_gate_distinguishes_verified_and_vague_references() -> None:
-    """検証済みの根拠と未確認の文言を区別し、結論だけでは採用しない"""
+    """Require verified evidence as well as a correct conclusion"""
     comparison = compare_lab_variant("contracts-evaluation", "evidence-gated")
     cases = {row.case_id: row for row in comparison.candidate.observations}
     assert cases["vague-source"].observation == "Reject / expected Reject"

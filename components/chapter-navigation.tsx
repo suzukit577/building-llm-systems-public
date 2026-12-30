@@ -1,3 +1,5 @@
+import { useText } from "../frontend/src/language";
+
 const sections = [
   ["question", "Question"],
   ["theory", "Explanation"],
@@ -7,17 +9,18 @@ const sections = [
   ["evaluate", "Evaluation"],
 ] as const;
 
-// 完了状態を保存せず、長い章の現在地を移動するための目次だけを提供する
+// Use headings to navigate long chapters without storing completion state
 export function ChapterNavigation() {
+  const t = useText();
   return (
-    <nav aria-label="Chapter sections" className="chapter-navigation">
-      <p className="chapter-navigation-title">In this chapter</p>
+    <nav aria-label={t("Chapter sections")} className="chapter-navigation">
+      <p className="chapter-navigation-title">{t("In this chapter")}</p>
       <ol>
         {sections.map(([id, label], index) => (
           <li key={id}>
             <a href={`#${id}`}>
               <span>{index + 1}</span>
-              {label}
+              {t(label)}
             </a>
           </li>
         ))}

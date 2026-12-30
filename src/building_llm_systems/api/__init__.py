@@ -1,3 +1,3 @@
-"""FastAPI routerのpackage境界"""
+"""FastAPI routers"""
 
-# Endpointごとにmoduleを分け、HTTP validationとdomain logicを混在させない
+# Keep HTTP validation in the endpoint modules and business rules in the domain layer

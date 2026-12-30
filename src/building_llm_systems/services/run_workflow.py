@@ -1,4 +1,4 @@
-"""Model requestの反復と観測recordの逐次保存を調整する"""
+"""Coordinate repeated requests and persist observations in order"""
 
 import sqlite3
 from hashlib import sha256
@@ -13,7 +13,7 @@ from building_llm_systems.services.openai_runner import OpenAIRunner, ProviderRe
 
 
 class RunBatchError(RuntimeError):
-    """Batch途中のprovider failureと保存済み件数"""
+    """A provider failure during a batch and the number of saved runs"""
 
     def __init__(self, saved_count: int) -> None:
         super().__init__("model run batch failed")
@@ -21,7 +21,7 @@ class RunBatchError(RuntimeError):
 
 
 class RunStorageError(RuntimeError):
-    """応答受領後にDB保存を確認できなかった時点までの保存確認済み件数"""
+    """Number of confirmed writes before storage of a received response became uncertain"""
 
     def __init__(self, saved_count: int) -> None:
         super().__init__("model run storage failed")
@@ -29,9 +29,9 @@ class RunStorageError(RuntimeError):
 
 
 def execute_and_record_runs(request: RunRequest, settings: Settings) -> list[ExperimentRun]:
-    """各callの完了直後にrecordを保存してから次の反復へ進む"""
+    """Save each completed call before starting the next one"""
 
-    # ローカル実行の失敗を課金のある外部呼び出しへ切り替えない
+    # Keep local failures local to avoid unexpected provider charges
     runner = OllamaRunner() if request.model in LOCAL_MODELS else OpenAIRunner(settings)
     runs: list[ExperimentRun] = []
     batch_id = str(uuid4())
@@ -40,7 +40,7 @@ def execute_and_record_runs(request: RunRequest, settings: Settings) -> list[Exp
         try:
             run = runner.execute(request, batch_id=batch_id, instruction_sha256=instruction_sha256)
         except (ProviderRequestError, LocalModelError) as error:
-            # 後続callが失敗しても、すでに費用が発生した観測recordは失わない
+            # Preserve billable observations even if a later call fails
             raise RunBatchError(saved_count=len(runs)) from error
         try:
             save_run(settings.database_path, run)

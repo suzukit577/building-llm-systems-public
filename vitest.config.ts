@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  // Applicationとtestで同じ絶対importを解決し、環境差による偽の成功を防ぐ
+  // Resolve absolute imports consistently in the application and tests
   test: {
     environment: "node",
     include: ["tests/**/*.test.{ts,mjs}"],

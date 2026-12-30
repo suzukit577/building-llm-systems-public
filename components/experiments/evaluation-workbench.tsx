@@ -1,12 +1,13 @@
 import { AlertCircle, FlaskConical, LoaderCircle } from "lucide-react";
 import { useState } from "react";
-
 import { EvaluationResults } from "@/components/experiments/evaluation-results";
 import { api } from "@/frontend/src/api/client";
 import type { LabComparison, LabSpecification } from "@/frontend/src/types";
+import { useText } from "../../frontend/src/language";
 
-// 単一の成功例ではなく、固定したケース集合と判断規則で設計変更を評価する
+// Compare designs on fixed cases with a rule chosen in advance
 export function EvaluationWorkbench({ specification }: { specification: LabSpecification }) {
+  const t = useText();
   const candidates = specification.variants.filter((variant) => variant.id !== specification.baselineId);
   const baseline = specification.variants.find((variant) => variant.id === specification.baselineId);
   const [candidateId, setCandidateId] = useState(candidates[0]?.id ?? "");
@@ -21,7 +22,7 @@ export function EvaluationWorkbench({ specification }: { specification: LabSpeci
     try {
       setComparison(await api.labs.compare(specification.chapterSlug, candidateId));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not run the comparison.");
+      setError(reason instanceof Error ? reason.message : t("Could not run the comparison."));
     } finally {
       setRunning(false);
     }
@@ -31,8 +32,8 @@ export function EvaluationWorkbench({ specification }: { specification: LabSpeci
     <section className="evaluation-workbench" aria-labelledby="evaluation-workbench-title">
       <header>
         <div>
-          <span>Fixed cases</span>
-          <h3 id="evaluation-workbench-title">Compare designs on the same cases</h3>
+          <span>{t("Fixed cases")}</span>
+          <h3 id="evaluation-workbench-title">{t("Compare designs on the same cases")}</h3>
           <p>{specification.title}</p>
         </div>
         <code>POST /api/v1/labs/{specification.chapterSlug}/comparisons</code>
@@ -40,15 +41,18 @@ export function EvaluationWorkbench({ specification }: { specification: LabSpeci
 
       <div className="lab-setup">
         <div className="lab-fixed-conditions">
-          <Definition label="Fixed baseline" value={baseline?.label ?? specification.baselineId} />
-          <Definition label="Source of results" value={evidenceKindLabel(candidate?.evidenceKind ?? "simulated")} />
-          <Definition label="Test cases" value={`${specification.cases.length}`} />
-          <Definition label="Cost limit" value={`${specification.costLimit} units`} />
-          <Definition label="Latency limit" value={`${specification.latencyLimit} units`} />
+          <Definition label={t("Fixed baseline")} value={baseline?.label ?? specification.baselineId} />
+          <Definition
+            label={t("Source of results")}
+            value={evidenceKindLabel(candidate?.evidenceKind ?? "simulated")}
+          />
+          <Definition label={t("Test cases")} value={`${specification.cases.length}`} />
+          <Definition label={t("Cost limit")} value={`${specification.costLimit} units`} />
+          <Definition label={t("Latency limit")} value={`${specification.latencyLimit} units`} />
         </div>
         <div className="lab-candidate-control">
           <label>
-            Candidate
+            {t("Candidate")}
             <select
               onChange={(event) => {
                 setCandidateId(event.target.value);
@@ -66,13 +70,13 @@ export function EvaluationWorkbench({ specification }: { specification: LabSpeci
           <p>{candidate?.description}</p>
           <button className="primary-action" disabled={running || !candidateId} onClick={runComparison} type="button">
             {running ? <LoaderCircle className="spin" size={17} /> : <FlaskConical size={17} />}
-            {running ? "Comparing…" : "Compare fixed cases"}
+            {running ? t("Comparing…") : t("Compare fixed cases")}
           </button>
         </div>
       </div>
 
       <p className="lab-decision-rule">
-        <strong>Decision rule set before the comparison</strong>
+        <strong>{t("Decision rule set before the comparison")}</strong>
         {specification.decisionRule}
       </p>
       {error && (

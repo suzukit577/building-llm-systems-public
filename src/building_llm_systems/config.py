@@ -1,4 +1,4 @@
-"""Runtime設定とsecret解決を一か所へ集約する"""
+"""Resolve runtime configuration and secrets in one place"""
 
 from pathlib import Path
 
@@ -7,9 +7,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Environmentから読み込むserver設定"""
+    """Server settings loaded from the environment"""
 
-    # Testや組み込み利用で環境変数より明示値を優先できるよう、field名での初期化も許可する
+    # Allow field names so tests and embedded callers can override environment values
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
@@ -23,10 +23,10 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
 
     def resolved_api_key(self) -> str | None:
-        """dotenvまたはOS環境変数から空でないAPI keyを解決する"""
+        """Resolve a nonempty API key from dotenv or the process environment"""
 
         if not self.openai_api_key:
             return None
-        # Example fileの空値を「API利用可能」と誤判定しないよう、空白だけの値も未設定として扱う
+        # Treat blank and whitespace-only example values as missing keys
         value = self.openai_api_key.get_secret_value().strip()
         return value or None

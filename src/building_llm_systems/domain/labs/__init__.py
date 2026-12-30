@@ -1,1 +1,1 @@
-"""章ごとの複数ケース評価スイート"""
+"""Evaluation suites with multiple cases per chapter"""

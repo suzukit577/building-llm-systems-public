@@ -1,4 +1,4 @@
-"""Runtime設定の読込境界を検証する"""
+"""Test runtime settings resolution"""
 
 from pathlib import Path
 
@@ -8,7 +8,7 @@ from building_llm_systems.config import Settings
 
 
 def test_settings_reads_api_key_from_explicit_env_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """OS環境変数がない場合は指定したdotenv fileからAPI keyを読む"""
+    """Read the API key from the specified dotenv file when the environment omits it"""
 
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     env_file = tmp_path / ".env"
@@ -20,7 +20,7 @@ def test_settings_reads_api_key_from_explicit_env_file(tmp_path: Path, monkeypat
 
 
 def test_os_environment_takes_precedence_over_env_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """OS環境変数とdotenv fileが競合した場合はOS環境変数を優先する"""
+    """Prefer the process environment when it conflicts with dotenv"""
 
     env_file = tmp_path / ".env"
     env_file.write_text("OPENAI_API_KEY=file-value\n", encoding="utf-8")
@@ -32,7 +32,7 @@ def test_os_environment_takes_precedence_over_env_file(tmp_path: Path, monkeypat
 
 
 def test_blank_api_key_keeps_provider_disabled(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Exampleどおりの空値をprovider利用可能として扱わない"""
+    """Treat the example's empty value as an unavailable provider"""
 
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     env_file = tmp_path / ".env"

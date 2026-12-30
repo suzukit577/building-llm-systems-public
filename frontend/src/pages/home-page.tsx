@@ -1,12 +1,14 @@
 import { ArrowRight, BookOpen, Braces, Gauge, ShieldCheck } from "lucide-react";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-
 import { ChapterCard } from "@/components/chapter-card";
-import { chapters } from "@/frontend/src/content";
+import { useChapters } from "@/frontend/src/content";
+import { useText } from "../language";
 
-// 中心目的、三つの責任、各章の順に絞り、独立した機能紹介を増やさない
+// Lead with the goal, the three responsibilities and the chapters
 export function HomePage() {
+  const t = useText();
+  const chapters = useChapters();
   useEffect(() => {
     document.title = "Building LLM Systems";
   }, []);
@@ -16,33 +18,33 @@ export function HomePage() {
       <section className="project-intro">
         <div className="content-width intro-grid">
           <div>
-            <p className="eyebrow">Technical study and runnable reference implementation</p>
+            <p className="eyebrow">{t("Technical study and runnable reference implementation")}</p>
             <h1>Building LLM Systems</h1>
             <p className="intro-copy">
-              Which decisions should your application keep under its control? Use the handbook and experiments to
-              explore how to validate model output, enforce permissions, manage state, evaluate results and decide when
-              to stop.
+              {t(
+                "Which decisions should your application keep under its control? Use the handbook and experiments to explore how to validate model output, enforce permissions, manage state, evaluate results and decide when to stop.",
+              )}
             </p>
             <div className="intro-actions">
               <Link className="primary-action" to="/handbook">
                 <BookOpen size={17} aria-hidden="true" />
-                Read the handbook
+                {t("Read the handbook")}
               </Link>
               <a className="secondary-action" href="#chapters">
-                Choose a chapter
+                {t("Choose a chapter")}
                 <ArrowRight size={18} aria-hidden="true" />
               </a>
             </div>
             <p className="local-link">
-              <a href="/chapters/retrieval-evidence#expense">Try the local travel claim experiment</a> · Ollama
+              <a href="/chapters/retrieval-evidence#expense">{t("Try the local travel claim experiment")}</a> · Ollama
             </p>
           </div>
           <div className="intro-status">
             <div>
               <strong>8</strong>
-              <span>chapters</span>
+              <span>{t("chapters")}</span>
             </div>
-            <p>Each chapter explores one design question through an explanation, fixed cases and Python code.</p>
+            <p>{t("Each chapter explores one design question through an explanation, fixed cases and Python code.")}</p>
           </div>
         </div>
       </section>
@@ -50,24 +52,24 @@ export function HomePage() {
       <section className="principles-band" aria-labelledby="principles-title">
         <div className="content-width">
           <div className="section-heading">
-            <p className="eyebrow">Scope</p>
-            <h2 id="principles-title">Three responsibilities in an LLM system</h2>
+            <p className="eyebrow">{t("Scope")}</p>
+            <h2 id="principles-title">{t("Three responsibilities in an LLM system")}</h2>
           </div>
           <div className="principle-grid">
             <Principle
               icon={<Gauge />}
-              title="Observe"
-              body="Record inputs, outputs, evidence, usage and causes of failure separately."
+              title={t("Observe")}
+              body={t("Record inputs, outputs, evidence, usage and causes of failure separately.")}
             />
             <Principle
               icon={<Braces />}
-              title="Evaluate"
-              body="Track contract compliance, task success and critical failures as separate measures."
+              title={t("Evaluate")}
+              body={t("Track contract compliance, task success and critical failures as separate measures.")}
             />
             <Principle
               icon={<ShieldCheck />}
-              title="Control"
-              body="Give the application control over permissions, budgets, stopping rules and storage."
+              title={t("Control")}
+              body={t("Give the application control over permissions, budgets, stopping rules and storage.")}
             />
           </div>
         </div>
@@ -76,12 +78,13 @@ export function HomePage() {
       <section className="chapter-section content-width" id="chapters" aria-labelledby="chapters-title">
         <div className="section-heading split-heading">
           <div>
-            <p className="eyebrow">Eight design questions</p>
-            <h2 id="chapters-title">Handbook</h2>
+            <p className="eyebrow">{t("Eight design questions")}</p>
+            <h2 id="chapters-title">{t("Handbook")}</h2>
           </div>
           <p>
-            Explore how probability, contracts, context, evidence, permissions, state, coordination and operations shape
-            these responsibilities.
+            {t(
+              "Explore how probability, contracts, context, evidence, permissions, state, coordination and operations shape these responsibilities.",
+            )}
           </p>
         </div>
         <div className="chapter-grid">

@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { useText } from "../../frontend/src/language";
 
 type BackendExchangeProps = {
   error: string;
@@ -7,17 +8,22 @@ type BackendExchangeProps = {
   response: unknown;
 };
 
-// 視覚表現だけでなくwire上の値を示し、ReactとPythonの責務境界を検査できるようにする
+// Expose the wire values so readers can inspect the contract between React and Python
 export function BackendExchange({ error, request, resource, response }: BackendExchangeProps) {
+  const t = useText();
   const responseBody = error ? { detail: error } : (response ?? { status: "requesting" });
 
   return (
     <details className="backend-exchange">
-      <summary>Inspect the REST request and response</summary>
+      <summary>{t("Inspect the REST request and response")}</summary>
       <div>
-        <ExchangeBody label="Request" meta={`POST /api/v1/experiments/${resource}`} value={request} />
+        <ExchangeBody label={t("Request")} meta={`POST /api/v1/experiments/${resource}`} value={request} />
         <ArrowRight aria-hidden="true" size={18} />
-        <ExchangeBody label="Response" meta={error ? "error" : response ? "200 OK" : "pending"} value={responseBody} />
+        <ExchangeBody
+          label={t("Response")}
+          meta={error ? "error" : response ? "200 OK" : "pending"}
+          value={responseBody}
+        />
       </div>
     </details>
   );

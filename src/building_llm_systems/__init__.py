@@ -1,4 +1,4 @@
-"""Building LLM SystemsのPython runtime package"""
+"""Python runtime for Building LLM Systems"""
 
-# Public APIを意図せず固定しないため、version以外はpackage rootから再exportしない
+# Re-export only the version to keep internal modules out of the public API
 __version__ = "0.2.0"

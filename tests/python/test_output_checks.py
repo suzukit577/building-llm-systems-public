@@ -1,4 +1,4 @@
-"""保存済み実モデル出力の再評価を検証する"""
+"""Check reevaluation of stored model outputs"""
 
 from datetime import UTC, datetime
 
@@ -10,7 +10,7 @@ from building_llm_systems.models.records import ExperimentRun
 
 
 def test_assessment_excludes_incomplete_runs_from_completed_metrics() -> None:
-    """打ち切りを出力差や待ち時間の完了標本へ混ぜない"""
+    """Exclude truncated responses from completed output and latency samples"""
 
     runs = [
         _run("run-1", '{"answer":"保留","assumptions":["未確認"],"needs_review":true}'),
@@ -30,7 +30,7 @@ def test_assessment_excludes_incomplete_runs_from_completed_metrics() -> None:
 
 
 def test_run_rejects_reasoning_tokens_larger_than_total_output() -> None:
-    """Provider usageの矛盾を永続化前に拒否する"""
+    """Reject inconsistent provider usage before persistence"""
 
     with pytest.raises(ValidationError):
         _run("run-1", "{}", reasoning_tokens=9)

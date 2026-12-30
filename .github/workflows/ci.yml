@@ -7,7 +7,7 @@ on:
       - main
   workflow_dispatch:
 
-# 検査はソース読取だけで完結するため、既定トークンへ書込権限を与えない。
+# The checks only need read access to repository contents
 permissions:
   contents: read
 

@@ -1,4 +1,4 @@
-"""OpenAI境界の費用・保存・retry controlを検証する"""
+"""Test cost, storage and retry controls at the OpenAI boundary"""
 
 import sqlite3
 from datetime import UTC, datetime
@@ -21,13 +21,13 @@ def test_runner_applies_server_side_provider_controls(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """Browser入力から出力budgetや保存設定を変更できない"""
+    """Prevent browser input from overriding output budgets or storage settings"""
 
     client_options: dict[str, Any] = {}
     request_options: dict[str, Any] = {}
 
     class FakeResponses:
-        """SDKへ渡す引数だけを記録するtest double"""
+        """Capture only the arguments passed to the SDK"""
 
         def create(self, **kwargs: Any) -> SimpleNamespace:
             request_options.update(kwargs)
@@ -44,7 +44,7 @@ def test_runner_applies_server_side_provider_controls(
             )
 
     class FakeOpenAI:
-        """実networkへ接続せずclient初期化設定を観測する"""
+        """Inspect client configuration without a network connection"""
 
         def __init__(self, **kwargs: Any) -> None:
             client_options.update(kwargs)
@@ -86,16 +86,16 @@ def test_runner_rejects_response_without_usage(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """未観測のtoken数を0として有効なrunへ変換しない"""
+    """Reject missing token counts instead of treating them as observed zeros"""
 
     class FakeResponses:
-        """Usageを含まないprovider応答を返すtest double"""
+        """Return a provider response without usage data"""
 
         def create(self, **_: Any) -> SimpleNamespace:
             return SimpleNamespace(output_text="OK", usage=None, _request_id="req_test")
 
     class FakeOpenAI:
-        """実networkへ接続せず不完全な応答を返すclient"""
+        """Return an incomplete response without connecting to the network"""
 
         def __init__(self, **_: Any) -> None:
             self.responses = FakeResponses()
@@ -126,7 +126,7 @@ def test_runner_records_incomplete_response_without_treating_it_as_completed(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """費用が発生した不完全応答を理由付きで観測recordへ残す"""
+    """Record incomplete billable responses and the reason for truncation"""
 
     class FakeResponses:
         def create(self, **_: Any) -> SimpleNamespace:
@@ -175,7 +175,7 @@ def test_runner_uses_contract_schema_for_structured_output(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """第2章の構造化出力とlocal evaluatorが同じschemaを使う"""
+    """Use the same schema for structured output and local evaluation in chapter two"""
 
     request_options: dict[str, Any] = {}
 
@@ -226,7 +226,7 @@ def test_runner_uses_contract_schema_for_structured_output(
 
 
 def test_structured_output_is_limited_to_contract_chapter() -> None:
-    """章の独立変数でないformatを他章へ持ち込まない"""
+    """Keep the format experiment confined to its designated chapter"""
 
     with pytest.raises(ValidationError):
         RunRequest(
@@ -245,7 +245,7 @@ def test_workflow_keeps_saved_runs_on_provider_or_storage_failure(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    """2回目の呼び出し失敗または保存時の主キー重複で停止し、1件目を保持する"""
+    """Preserve the first observation when the second call fails or duplicates a primary key"""
 
     settings = Settings(
         database_path=tmp_path / "app.db",
@@ -262,7 +262,7 @@ def test_workflow_keeps_saved_runs_on_provider_or_storage_failure(
     )
 
     class FakeRunner:
-        """2回目に呼び出しを失敗させるか、重複IDを返して保存エラーを起こす"""
+        """Fail the second call or return a duplicate ID to trigger a write failure"""
 
         def __init__(self, _: Settings) -> None:
             self.calls = 0

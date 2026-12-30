@@ -60,7 +60,7 @@ describe("chapter catalog", () => {
   it("keeps every formalization as valid TeX", () => {
     for (const chapter of chapters) {
       for (const statement of chapter.analyticalFrame.formalization) {
-        // 各章の tex が ASCII だけで書かれ、KaTeX の厳格モードで組版できることを確かめる
+        // Check that every chapter uses ASCII TeX that renders in strict KaTeX mode
         expect([...statement.tex].every((character) => character.charCodeAt(0) <= 127)).toBe(true);
         expect(() =>
           katex.renderToString(statement.tex, {
@@ -82,7 +82,7 @@ describe("chapter catalog", () => {
 
     expect(expressions.length).toBeGreaterThan(40);
     for (const expression of expressions) {
-      // 本文内の記号も表示数式と同じ組版経路へ通し、Unicodeの見た目依存表記を混在させない
+      // Render inline symbols through the same path as display math to avoid relying on Unicode glyphs
       expect([...expression].every((character) => character.charCodeAt(0) <= 127)).toBe(true);
       expect(() =>
         katex.renderToString(expression, {

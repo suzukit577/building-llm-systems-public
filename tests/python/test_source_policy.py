@@ -1,4 +1,4 @@
-"""Python module境界と日本語comment規約を自動検査する"""
+"""Check English comments and docstrings in Python source files"""
 
 import ast
 import io
@@ -28,14 +28,15 @@ def _docstrings(source: str) -> list[str]:
     return [value for node in ast.walk(tree) if isinstance(node, nodes) and (value := ast.get_docstring(node))]
 
 
-def test_python_comments_and_docstrings_are_japanese() -> None:
-    """全commentとdocstringへ日本語の説明を要求する"""
+def test_python_comments_and_docstrings_use_english() -> None:
+    """Require English text in all comments and docstrings"""
 
     for path in _source_files():
         source = path.read_text(encoding="utf-8")
         explanations = [*_comments(source), *_docstrings(source)]
-        # Module purposeを次の保守者へ残すため、少なくとも一つの説明を必須にする
+        # Require at least one explanation of the module for future maintainers
         assert explanations, f"{path} has no comment or docstring"
         for explanation in explanations:
-            assert JAPANESE_TEXT.search(explanation), f"{path} contains non-Japanese explanation: {explanation}"
+            assert re.search("[a-zA-Z]", explanation), f"{path} lacks English text: {explanation}"
+            assert not JAPANESE_TEXT.search(explanation), f"{path} contains Japanese prose: {explanation}"
             assert not explanation.rstrip().endswith("。"), f"{path} contains terminal punctuation: {explanation}"

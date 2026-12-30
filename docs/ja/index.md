@@ -47,3 +47,9 @@ LLMの出力をどう記録し、評価し、次の処理に使うかを扱う�
 ## データ処理の実践
 
 [保存・再実行・復旧の手順](maintainers/DATA_ENGINEERING_PRACTICE.md)から、対象の契約と合成入力による検証へ進む。
+
+## 作業とレビューの手順
+
+- [作業指針](maintainers/AGENTS.md)
+- [コードレビューの手順](maintainers/REVIEW.md)
+- [レビュー用の作業指示](maintainers/CLAUDE.md)

@@ -1,4 +1,4 @@
-"""架空の旅費規程を検索し、適用額と出典をモデルの提案と照合する"""
+"""Check a model proposal against retrieved limits and citations from fictional travel rules"""
 
 import math
 from dataclasses import dataclass
@@ -10,7 +10,7 @@ STAGES: tuple[Stage, ...] = ("no_context", "single", "analyst", "drafter", "revi
 
 @dataclass(frozen=True)
 class Claim:
-    """実験の判定に使う現行の上限と、検索候補に混ぜる旧版を定める"""
+    """Define current spending limits and obsolete versions for retrieval"""
 
     description: str
     amount: int
@@ -19,7 +19,7 @@ class Claim:
 
     @property
     def question(self) -> str:
-        """同じ質問を全方式に渡す"""
+        """Give every method the same question"""
         return f"Can I submit a claim for {self.description} costing JPY {self.amount} on 15 November 2026?"
 
 
@@ -32,7 +32,7 @@ CLAIMS: dict[CaseId, Claim] = {
 
 
 def policies() -> list[tuple[str, str, bool]]:
-    """現行の根拠がない例にも、誤引用を検出する旧版を用意する"""
+    """Keep an outdated document even for cases lacking current evidence to detect invalid citations"""
     records = []
     for name, case in CLAIMS.items():
         for current, limit in ((False, case.old_limit), (True, case.limit)):
@@ -47,7 +47,7 @@ def policies() -> list[tuple[str, str, bool]]:
 
 
 def rank(vectors: list[list[float]], current_only: bool, top_k: int) -> list[Evidence]:
-    """先頭の質問ベクトルと各規程の余弦類似度を計算し、版を絞ってから上位を採る"""
+    """Compare the first query vector with each policy by cosine similarity and filter versions before ranking"""
     corpus = policies()
     if len(vectors) != len(corpus) + 1 or not vectors[0]:
         raise ValueError("Missing embedding.")
@@ -66,7 +66,7 @@ def rank(vectors: list[list[float]], current_only: bool, top_k: int) -> list[Evi
 
 
 def assess(run: ExpenseRun, proposal: Proposal, stage: Stage) -> tuple[bool, bool]:
-    """結論の正否と、提示された現行版が金額を裏付けるかを独立に判定する"""
+    """Score the decision and support from the cited current rule independently"""
     name = run.request.case_id
     case = CLAIMS[name]
     expected = "submit" if case.limit is not None and case.amount <= case.limit else "hold"
@@ -85,7 +85,7 @@ def assess(run: ExpenseRun, proposal: Proposal, stage: Stage) -> tuple[bool, boo
 
 
 def may_submit(run: ExpenseRun) -> bool:
-    """申請時に保存した提案を再検査し、現在の事例と合わない申請を拒否する"""
+    """Recheck saved proposals against the current case before submission"""
     case = CLAIMS[run.request.case_id]
     if (
         tuple(row.stage for row in run.observations) != STAGES

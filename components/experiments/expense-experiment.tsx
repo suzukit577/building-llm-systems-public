@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-
 import { api } from "@/frontend/src/api/client";
 import { type ExpenseRequest, type ExpenseRun, expenseModels } from "@/frontend/src/types";
+import { useText } from "../../frontend/src/language";
 import "@/styles/expense.css";
 
 const lastRun = "expense-run-id";
@@ -36,6 +36,7 @@ function readLastId() {
 }
 
 export function ExpenseExperiment({ chapter }: { chapter: number }) {
+  const t = useText();
   const [run, setRun] = useState<ExpenseRun | null>(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -52,7 +53,7 @@ export function ExpenseExperiment({ chapter }: { chapter: number }) {
     setBusy(label);
     try {
       const next = await operation();
-      // 応答喪失を模擬するときもサーバー側の確定処理は完了させる
+      // Let the server finish committing even when simulating a lost response
       if (hideResponse) {
         setLost(true);
         setSimulate(false);
@@ -87,12 +88,14 @@ export function ExpenseExperiment({ chapter }: { chapter: number }) {
 
   return (
     <section id="expense" className="expense" aria-labelledby="expense-title">
-      <p className="eyebrow">Local experiment · Chapters 4–7</p>
-      <h3 id="expense-title">Should this travel claim go through?</h3>
+      <p className="eyebrow">{t("Local experiment · Chapters 4–7")}</p>
+      <h3 id="expense-title">{t("Should this travel claim go through?")}</h3>
       <p>{focus[chapter]}</p>
       <p>
-        Ollama needs the selected model and <code>nomic-embed-text-v2-moe</code> on this computer. Each new run searches
-        seven fictional policies. You choose when to run the six model calls.
+        {t("Ollama needs the selected model and")} <code>nomic-embed-text-v2-moe</code>{" "}
+        {t(
+          "on this computer. Each new run searches seven fictional policies. You choose when to run the six model calls.",
+        )}
       </p>
       <form
         onSubmit={(event) => {
@@ -108,19 +111,19 @@ export function ExpenseExperiment({ chapter }: { chapter: number }) {
         }}
       >
         <fieldset disabled={Boolean(busy)}>
-          <legend>New run</legend>
+          <legend>{t("New run")}</legend>
           <div className="expense-grid">
             <label>
-              Claim
+              {t("Claim")}
               <select name="case">
-                <option value="rail">Rail · ¥9,000</option>
-                <option value="hotel">Hotel · ¥12,000</option>
-                <option value="taxi">Taxi · ¥5,200</option>
-                <option value="meals">Dinner · ¥3,500</option>
+                <option value="rail">{t("Rail · ¥9,000")}</option>
+                <option value="hotel">{t("Hotel · ¥12,000")}</option>
+                <option value="taxi">{t("Taxi · ¥5,200")}</option>
+                <option value="meals">{t("Dinner · ¥3,500")}</option>
               </select>
             </label>
             <label>
-              Chat model
+              {t("Chat model")}
               <select name="model">
                 {expenseModels.map((model) => (
                   <option key={model}>{model}</option>
@@ -128,7 +131,7 @@ export function ExpenseExperiment({ chapter }: { chapter: number }) {
               </select>
             </label>
             <label>
-              Max. results
+              {t("Max. results")}
               <select name="k" defaultValue="2">
                 {[1, 2, 3, 4].map((k) => (
                   <option key={k}>{k}</option>
@@ -138,11 +141,11 @@ export function ExpenseExperiment({ chapter }: { chapter: number }) {
           </div>
           <label className="expense-choice">
             <input type="checkbox" name="current" defaultChecked />
-            Current policies only
+            {t("Current policies only")}
           </label>
           <div className="expense-actions">
             <button type="submit" className="primary-action">
-              Search policies
+              {t("Search policies")}
             </button>
             {savedId && (
               <button
@@ -150,7 +153,7 @@ export function ExpenseExperiment({ chapter }: { chapter: number }) {
                 className="secondary-action"
                 onClick={() => void perform("Restoring the saved run…", () => api.expenses.read(savedId))}
               >
-                Load saved run
+                {t("Load saved run")}
               </button>
             )}
           </div>
@@ -161,7 +164,7 @@ export function ExpenseExperiment({ chapter }: { chapter: number }) {
       <p role="status">
         {busy ||
           (lost
-            ? "Simulated response loss after approval. Retry approval or load the saved run to check the outcome."
+            ? t("Simulated response loss after approval. Retry approval or load the saved run to check the outcome.")
             : run && messages[run.status])}
       </p>
       {run?.status === "running" && (
@@ -172,7 +175,7 @@ export function ExpenseExperiment({ chapter }: { chapter: number }) {
             type="button"
             onClick={() => void perform("Running…", () => advance(run, false))}
           >
-            Run next call
+            {t("Run next call")}
           </button>
           <button
             disabled={Boolean(busy)}
@@ -180,17 +183,20 @@ export function ExpenseExperiment({ chapter }: { chapter: number }) {
             type="button"
             onClick={() => void perform("Running…", () => advance(run, true))}
           >
-            Run remaining calls
+            {t("Run remaining calls")}
           </button>
         </div>
       )}
       {run?.status === "awaiting_approval" && (
         <fieldset disabled={Boolean(busy)}>
-          <legend>Human review · ¥{run.amount.toLocaleString("en-US")}</legend>
+          <legend>
+            {t("Human review · ¥")}
+            {run.amount.toLocaleString("en-US")}
+          </legend>
           {!lost && (
             <label className="expense-choice">
               <input type="checkbox" checked={simulate} onChange={(event) => setSimulate(event.target.checked)} />
-              Simulate a lost response after approval
+              {t("Simulate a lost response after approval")}
             </label>
           )}
           <div className="expense-actions">
@@ -199,7 +205,7 @@ export function ExpenseExperiment({ chapter }: { chapter: number }) {
               className="primary-action"
               onClick={() => void perform("Saving…", () => api.expenses.decide(run.id, true), simulate)}
             >
-              {lost ? "Retry approval" : "Approve mock claim"}
+              {lost ? t("Retry approval") : t("Approve mock claim")}
             </button>
             {!lost && (
               <button
@@ -207,7 +213,7 @@ export function ExpenseExperiment({ chapter }: { chapter: number }) {
                 className="secondary-action"
                 onClick={() => void perform("Saving…", () => api.expenses.decide(run.id, false))}
               >
-                Decline claim
+                {t("Decline claim")}
               </button>
             )}
           </div>
@@ -218,18 +224,19 @@ export function ExpenseExperiment({ chapter }: { chapter: number }) {
 }
 
 function ExpenseTrace({ run }: { run: ExpenseRun }) {
+  const t = useText();
   const team = run.observations.slice(2);
   return (
     <div className="expense-trace">
       <strong>{run.question}</strong>
       <p>
-        {run.request.model} · {run.request.currentOnly ? "Current only" : "All versions"} · Up to {run.request.topK}{" "}
-        matches · Search took {run.retrievalMs} ms
+        {run.request.model} · {run.request.currentOnly ? t("Current only") : t("All versions")} {t("· Up to")}{" "}
+        {run.request.topK} {t("matches · Search took")} {run.retrievalMs} ms
       </p>
       <ol>
         {run.evidence.map((item) => (
           <li key={item.source}>
-            <strong>{item.source}</strong> · cosine {item.similarity.toFixed(3)}
+            <strong>{item.source}</strong> {t("· cosine")} {item.similarity.toFixed(3)}
             <br />
             {item.text}
           </li>
@@ -237,33 +244,36 @@ function ExpenseTrace({ run }: { run: ExpenseRun }) {
       </ol>
       {run.observations.length > 0 && (
         <>
-          <h4>Saved calls · {run.observations.length} of 6</h4>
+          <h4>
+            {t("Saved calls ·")} {run.observations.length} {t("of 6")}
+          </h4>
           <p>
-            Check the action and the cited limit separately. For dinner, the correct response is a hold with no
-            citation. The score excludes the written reason.
+            {t(
+              "Check the action and the cited limit separately. For dinner, the correct response is a hold with no citation. The score excludes the written reason.",
+            )}
           </p>
           {run.observations.map((row) => (
             <details key={row.stage}>
               <summary>
                 <strong>{stages[row.stage]}</strong> · {row.proposal.action} ·{" "}
-                {row.correct ? "correct action" : "wrong action"} ·{" "}
-                {row.supported ? "evidence check passed" : "evidence check failed"}
+                {row.correct ? t("correct action") : t("wrong action")} ·{" "}
+                {row.supported ? t("evidence check passed") : t("evidence check failed")}
               </summary>
               <p>
-                {row.proposal.source || "No source"} ·{" "}
-                {row.proposal.limit === null ? "No limit cited" : `¥${row.proposal.limit.toLocaleString("en-US")}`} ·{" "}
-                {row.latencyMs} ms · {row.inputTokens} input / {row.outputTokens} output tokens
+                {row.proposal.source || t("No source")} ·{" "}
+                {row.proposal.limit === null ? t("No limit cited") : `¥${row.proposal.limit.toLocaleString("en-US")}`} ·{" "}
+                {row.latencyMs} ms · {row.inputTokens} {t("input /")} {row.outputTokens} {t("output tokens")}
               </p>
               <p>{row.proposal.reason}</p>
             </details>
           ))}
           {team.length === 4 && (
             <p className="expense-total">
-              One call · {run.observations[1].latencyMs} ms ·{" "}
-              {run.observations[1].inputTokens + run.observations[1].outputTokens} tokens
+              {t("One call ·")} {run.observations[1].latencyMs} ms ·{" "}
+              {run.observations[1].inputTokens + run.observations[1].outputTokens} {t("tokens")}
               <br />
-              Four roles · {team.reduce((sum, row) => sum + row.latencyMs, 0)} ms ·{" "}
-              {team.reduce((sum, row) => sum + row.inputTokens + row.outputTokens, 0)} tokens
+              {t("Four roles ·")} {team.reduce((sum, row) => sum + row.latencyMs, 0)} ms ·{" "}
+              {team.reduce((sum, row) => sum + row.inputTokens + row.outputTokens, 0)} {t("tokens")}
             </p>
           )}
         </>

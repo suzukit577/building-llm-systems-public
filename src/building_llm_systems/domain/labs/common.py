@@ -1,4 +1,4 @@
-"""評価スイートに共通する集計と採否判定"""
+"""Aggregate case outcomes and decide whether to accept a candidate"""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -17,7 +17,7 @@ Evaluator = Callable[[str], LabRun]
 
 @dataclass(frozen=True)
 class EvaluationSuite:
-    """公開仕様と実行関数を結び付ける内部レジストリの要素"""
+    """Bind the public specification to its internal runner"""
 
     specification: LabSpecification
     evaluate: Evaluator
@@ -30,7 +30,7 @@ def summarize(
     cost_units: float,
     latency_units: int,
 ) -> LabRun:
-    """ケース結果から比較可能な記述統計を作る"""
+    """Compute comparable descriptive statistics from case results"""
 
     passed = sum(observation.passed for observation in observations)
     critical = sum(observation.critical for observation in observations)
@@ -49,7 +49,7 @@ def summarize(
 
 
 def compare(suite: EvaluationSuite, candidate_id: str) -> LabComparison:
-    """事前に固定した上限と重大条件を使って候補案を判定する"""
+    """Evaluate the candidate against predefined limits and critical conditions"""
 
     specification = suite.specification
     variant_ids = {variant.id for variant in specification.variants}
@@ -82,6 +82,6 @@ def compare(suite: EvaluationSuite, candidate_id: str) -> LabComparison:
 
 
 def find_variant(specification: LabSpecification, variant_id: str) -> LabVariant:
-    """仕様内の設計案を返し、実装と表示名の対応を一意に保つ"""
+    """Resolve a design in the specification so each implementation has one display name"""
 
     return next(variant for variant in specification.variants if variant.id == variant_id)

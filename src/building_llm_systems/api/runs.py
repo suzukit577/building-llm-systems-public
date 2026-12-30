@@ -1,4 +1,4 @@
-"""章ごとの比較実験を実行・参照するrouter"""
+"""Run and inspect chapter comparisons"""
 
 import logging
 
@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 @router.get("", response_model=RunsResponse)
 def get_runs(settings: SettingsDependency, chapter: str | None = Query(default=None)) -> RunsResponse:
-    """任意のchapter filterでrunを読む"""
+    """Read runs with an optional chapter filter"""
 
     runs = list_runs(settings.database_path, chapter)
     return RunsResponse(runs=runs, assessments=assess_run_batches(runs))
@@ -27,7 +27,7 @@ def get_runs(settings: SettingsDependency, chapter: str | None = Query(default=N
 
 @router.post("", response_model=RunsResponse, status_code=status.HTTP_201_CREATED)
 def create_runs(request: RunRequest, settings: SettingsDependency) -> RunsResponse:
-    """同じrequestを逐次実行して観測recordを保存する"""
+    """Repeat the request sequentially and store each observation"""
 
     if get_chapter(request.chapter_slug) is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid experiment input.")
@@ -44,7 +44,7 @@ def create_runs(request: RunRequest, settings: SettingsDependency) -> RunsRespon
             detail=f"Could not verify storage. Confirmed saves: {error.saved_count}. Check history before retrying.",
         ) from error
     except RunBatchError as error:
-        # Provider errorへrequest本文が含まれ得るため、logとbrowserの両方で詳細を公開しない
+        # Provider errors may include request bodies, so omit details from logs and browser responses
         logger.warning("Model request failed")
         detail = "The model request failed."
         if request.model in LOCAL_MODELS:

@@ -1,5 +1,6 @@
 import { TexEquation, TexText } from "@/components/content/tex-equation";
 import type { Chapter } from "@/frontend/src/types";
+import { useText } from "../../frontend/src/language";
 
 type FrameListProps = {
   title: string;
@@ -21,22 +22,23 @@ function FrameList({ title, items }: FrameListProps) {
   );
 }
 
-// 前提と限界を式の近くに置き、形式化だけが無条件の保証として読まれることを防ぐ
+// Keep assumptions and limits next to each formula to qualify its guarantees
 export function AnalyticalFrame({ frame }: { frame: Chapter["analyticalFrame"] }) {
+  const t = useText();
   return (
     <div className="analytical-frame">
       <div className="analytical-frame-intro">
         <div className="analytical-frame-heading">
-          <p className="eyebrow">Analysis</p>
-          <h3>Assumptions, invariants, formalization and limits</h3>
+          <p className="eyebrow">{t("Analysis")}</p>
+          <h3>{t("Assumptions, invariants, formalization and limits")}</h3>
         </div>
         <div className="analytical-frame-grid">
-          <FrameList items={frame.assumptions} title="Assumptions" />
-          <FrameList items={frame.invariants} title="Invariants" />
+          <FrameList items={frame.assumptions} title={t("Assumptions")} />
+          <FrameList items={frame.invariants} title={t("Invariants")} />
         </div>
       </div>
       <div className="formalization">
-        <h4>Formalization</h4>
+        <h4>{t("Formalization")}</h4>
         {frame.formalization.map((statement) => (
           <article key={statement.label}>
             <h5>{statement.label}</h5>
@@ -45,14 +47,14 @@ export function AnalyticalFrame({ frame }: { frame: Chapter["analyticalFrame"] }
               <TexText text={statement.interpretation} />
             </p>
             <p className="formalization-use">
-              <strong>How to use this in a design</strong>
+              <strong>{t("How to use this in a design")}</strong>
               <br />
               <TexText text={statement.designUse} />
             </p>
           </article>
         ))}
       </div>
-      <FrameList items={frame.limits} title="Limits of applicability" />
+      <FrameList items={frame.limits} title={t("Limits of applicability")} />
     </div>
   );
 }

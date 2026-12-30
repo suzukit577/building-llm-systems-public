@@ -1,4 +1,4 @@
-"""外部入力へ適用するvalidation contract"""
+"""Validation rules for external input"""
 
 from typing import Literal, cast, get_args
 
@@ -18,7 +18,7 @@ MAX_OUTPUT_TOKENS = 800
 
 
 class RunRequest(ApiModel):
-    """章ごとの比較実行で許可するモデルと入力"""
+    """Models and inputs permitted for chapter comparisons"""
 
     chapter_slug: str = Field(min_length=1, max_length=80)
     model: AllowedModel
@@ -29,7 +29,7 @@ class RunRequest(ApiModel):
 
     @model_validator(mode="after")
     def validate_response_format_scope(self) -> "RunRequest":
-        """構造化出力を契約評価章だけの独立変数に限定する"""
+        """Vary structured output only in the chapter on contract evaluation"""
 
         if self.response_format == "json_schema" and self.chapter_slug != "contracts-evaluation":
             raise ValueError("Structured output is available only in the contracts chapter.")
