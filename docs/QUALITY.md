@@ -193,3 +193,9 @@ Automated tests and fixed cases give no assurance about unfamiliar inputs, popul
 Injecting an exception during a temporary database transaction verified rollback of uncommitted rows, retention of previous rows, connection closure and writes after reconnection. `npm run check` passed with 69 pytest tests, 14 Vitest tests, Biome, Ruff, TypeScript, mypy and the build. Live API calls, real databases and recovery from power loss remained unverified.
 
 The [storage, rerun and recovery procedure](maintainers/DATA_ENGINEERING_PRACTICE.md) was added. The structural decision was `KEEP` and `NO_CHANGE`. Runtime modules, dependencies and external transfer boundaries were unchanged.
+
+## Retrying at the rail limit
+
+A simulated provider always proposes submission and cites the correct 9,000 yen limit. In each run, mark one response as truncated using the provider’s finish reason. Repeat for each of the six stages. The API must return 502, leave the saved run unchanged and accept a retry at the same step. Each finished trace has six observations from seven attempts.
+
+At 8,999 and 9,000 yen, the run waits for approval. At 9,001 yen, the citation still supports the stated limit, but the proposed action is wrong. The application holds the claim and returns 409 on approval. Run `uv run --locked pytest tests/python/test_expenses.py -k every_stage` for all 18 combinations. This tests the workflow with synthetic replies. It does not measure a model's accuracy.

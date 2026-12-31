@@ -1,6 +1,7 @@
 """Test retrieval, proposals, approval and repeat requests with fictional expenses"""
 
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -8,7 +9,7 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from building_llm_systems.domain.expense import STAGES, policies
+from building_llm_systems.domain.expense import CLAIMS, STAGES, policies
 from building_llm_systems.infrastructure import expense_repository as store
 from building_llm_systems.infrastructure.database import connect
 from building_llm_systems.services import ollama
@@ -158,3 +159,45 @@ def test_fixed_inputs_and_invalid_embeddings(client: TestClient, model: dict[str
         model["vectors"] = vectors
         assert client.post(ROOT, json=REQUEST).status_code == 502
     assert not model["calls"]
+
+
+@pytest.mark.parametrize("interrupted", STAGES)
+@pytest.mark.parametrize("amount", [8999, 9000, 9001])
+def test_every_stage_resumes_without_moving_the_inclusive_limit(
+    client: TestClient,
+    model: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    amount: int,
+    interrupted: str,
+    tmp_path: Path,
+) -> None:
+    """Interrupt exactly one response and retry the same step at three adjacent amounts."""
+    monkeypatch.setitem(CLAIMS, "rail", replace(CLAIMS["rail"], amount=amount))
+    url = start(client)
+    for index, stage in enumerate(STAGES):
+        endpoint = f"{url}/steps/{index}"
+        if stage == interrupted:
+            before = client.get(url).json()
+            model["stop"] = "length"
+            assert client.post(endpoint).status_code == 502
+            assert client.get(url).json() == before
+            model["stop"] = "stop"
+        assert client.post(endpoint).status_code == 200
+        if stage == interrupted:
+            assert model["calls"][-2] == model["calls"][-1]
+    saved = client.get(url).json()
+    assert [row["stage"] for row in saved["observations"]] == list(STAGES)
+    assert len(model["calls"]) == len(STAGES) + 1
+    assert saved["observations"][-1]["supported"] is True
+    assert saved["observations"][-1]["correct"] is (amount <= 9000)
+    decision = client.post(f"{url}/decision", json={"approve": True})
+    if amount <= 9000:
+        assert saved["status"] == "awaiting_approval"
+        assert decision.status_code == 200
+        assert decision.json()["status"] == "submitted"
+    else:
+        assert saved["status"] == "held"
+        assert decision.status_code == 409
+    with connect(tmp_path / "app.db") as db:
+        submitted = [tuple(row) for row in db.execute("SELECT run_id, amount_yen FROM mock_claims")]
+    assert submitted == ([(saved["id"], amount)] if amount <= 9000 else [])
